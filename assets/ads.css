@@ -1,0 +1,43 @@
+/* 원샷 아케이드 광고 슬롯 스타일 (기본 숨김 · 승인 후에만 표시) */
+.ad-slot { box-sizing: border-box; width: 100%; }
+.ad-slot[hidden] { display: none !important; }
+
+.ad-slot.ad-active {
+  display: block;
+  width: 100%;
+  max-width: 728px;
+  margin: 14px auto;
+  padding: 4px 0 2px;
+  text-align: center;
+}
+.ad-slot.ad-active::before {
+  content: "광고";
+  display: block;
+  margin-bottom: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #8a94a3;
+}
+.ad-slot.ad-active ins { min-height: 90px; }
+
+.ad-slot.ad-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 728px;
+  min-height: 90px;
+  margin: 14px auto;
+  border: 1.5px dashed #c3cad5;
+  border-radius: 12px;
+  background: rgba(127, 140, 155, 0.06);
+  color: #8a94a3;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ad-slot.ad-placeholder { border-color: #3a4657; color: #7f8b9c; }
+}

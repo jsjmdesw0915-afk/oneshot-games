@@ -1,0 +1,3903 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>원샷 스트라이커 — 축구 선수 키우기 게임 | 원샷 아케이드</title>
+<meta name="description" content="한 방의 손맛으로 축구 선수 커리어를 키우는 무료 웹게임. 17세 동네 조기축구에서 레전드 전당까지, 게이지 골드 존 슛과 감아차기·대포알·파넨카 특수 슛으로 성장하세요.">
+<meta name="theme-color" content="#1a6e39">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="원샷 아케이드">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="원샷 스트라이커 — 축구 선수 키우기 게임">
+<meta property="og:description" content="17세 동네 조기축구에서 레전드 전당까지. 게이지 골드 존 슛과 특수 슛으로 키우는 무료 축구 선수 키우기 웹게임.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="원샷 스트라이커 — 축구 선수 키우기 게임">
+<meta name="twitter:description" content="17세 동네 조기축구에서 레전드 전당까지. 무료 축구 선수 키우기 웹게임.">
+<!-- OG 주소: 커스텀 도메인이 정해지면 아래 주석을 풀고 실제 주소로 바꿔 주세요. (README-배포가이드.md 참고)
+<meta property="og:url" content="https://example.com/oneshot-games/striker/">
+-->
+<!-- ADSENSE_VERIFY_CODE_HERE: 애드센스 사이트 확인용 <script> 코드를 붙여 넣는 자리 -->
+<link rel="stylesheet" href="../assets/ads.css">
+<script src="../assets/ads-config.js" defer></script>
+<script src="../assets/ads.js" defer></script>
+<style>
+/* ============================================================
+   웹 배포용 추가 스타일 (아케이드 홈 링크 · 광고 슬롯 간격)
+   게임 원본 화면/로직에는 영향을 주지 않습니다.
+   ============================================================ */
+a.small-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+a.arcade-home { flex: 0 0 auto; padding: 0 12px; }
+a.arcade-home-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(127, 140, 155, 0.5);
+  color: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  opacity: 0.9;
+}
+a.arcade-home-link:active { transform: scale(0.98); }
+.pane-career .ad-slot { margin-top: 6px; flex: none; }
+</style>
+<style>
+/*
+  Three possible looks:
+  1. Floodlit night stadium scoreboard (dark charcoal & neon yellow LEDs)
+  2. Sunlit grass football pitch with chalk lines, mowed turf stripes & brass scoreboard
+  3. Locker room tactic whiteboard with dry-erase markers & magnets
+
+  Chosen look: Sunlit grass football pitch (#1a6e39 / #1f7d42 mowed stripes) with crisp white
+  chalk markings, warm cream scoreboard panel, deep ink text (#0e1f14), and match-day gold (#ffd166).
+  Fits a 17-to-35 football career game built to feel vibrant and readable in short vertical video clips.
+*/
+
+:root {
+  --turf-a: #1a6e39;
+  --turf-b: #1e7a40;
+  --turf-deep: #114725;
+  --chalk: rgba(255, 255, 255, 0.88);
+  --chalk-soft: rgba(255, 255, 255, 0.28);
+  --board: #fffdf5;
+  --board-ink: #102016;
+  --board-muted: #4b5d52;
+  --gold: #f5b700;
+  --gold-ink: #2b1d00;
+  --danger: #e63946;
+  --accent: #0077b6;
+  --shadow: 0 10px 26px rgba(6, 28, 14, 0.34);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --turf-a: #104927;
+    --turf-b: #14542e;
+    --turf-deep: #092b17;
+    --board: #14221a;
+    --board-ink: #f4f8f5;
+    --board-muted: #9eb3a6;
+    --shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  color: #fff;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--turf-a) 0px,
+    var(--turf-a) 46px,
+    var(--turf-b) 46px,
+    var(--turf-b) 92px
+  );
+  overflow-x: hidden;
+}
+
+.pitch-wrap {
+  position: relative;
+  min-height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 14px 14px calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Top chalk scoreboard */
+.scoreboard {
+  background: var(--board);
+  color: var(--board-ink);
+  border-radius: 18px;
+  padding: 14px 16px 12px;
+  box-shadow: var(--shadow);
+  border: 2px solid var(--chalk);
+}
+
+.sb-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.game-title {
+  font-family: "Black Han Sans", Jua, Pretendard, sans-serif;
+  font-size: 24px;
+  letter-spacing: -0.5px;
+  margin: 0;
+  line-height: 1.05;
+}
+
+.club-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--board-muted);
+  white-space: nowrap;
+}
+
+.sb-main {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.ovr-box {
+  background: #102016;
+  color: #ffd166;
+  border-radius: 14px;
+  padding: 8px 14px;
+  text-align: center;
+  min-width: 78px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ovr-box { background: #ffd166; color: #161100; }
+}
+
+.ovr-label {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+
+.ovr-num {
+  font-family: "Barlow Condensed", "Black Han Sans", sans-serif;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 0.95;
+  transition: transform 0.2s ease;
+}
+
+.ovr-num.bump { transform: scale(1.18); }
+
+.sb-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  font-size: 13px;
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.meta-k {
+  font-size: 11px;
+  color: var(--board-muted);
+  font-weight: 600;
+}
+
+.meta-v {
+  font-weight: 800;
+  font-size: 15px;
+}
+
+/* Stamina bar */
+.stamina-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stamina-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--board-muted);
+  min-width: 34px;
+}
+
+.stamina-track {
+  flex: 1;
+  height: 11px;
+  border-radius: 999px;
+  background: rgba(16, 32, 22, 0.14);
+  overflow: hidden;
+}
+
+@media (prefers-color-scheme: dark) {
+  .stamina-track { background: rgba(255, 255, 255, 0.16); }
+}
+
+.stamina-fill {
+  height: 100%;
+  width: 100%;
+  background: #2bb673;
+  border-radius: 999px;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.stamina-fill.warn { background: #f5b700; }
+.stamina-fill.low { background: #e63946; }
+
+.stamina-val {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  min-width: 38px;
+  text-align: right;
+}
+
+/* Chalk field interactive stage */
+.field-stage {
+  position: relative;
+  border: 2.5px solid var(--chalk);
+  border-radius: 18px;
+  padding: 14px 12px 16px;
+  background: linear-gradient(180deg, rgba(17, 71, 37, 0.45), rgba(17, 71, 37, 0.22));
+  overflow: hidden;
+}
+
+.goal-svg {
+  width: 100%;
+  max-height: 128px;
+  display: block;
+}
+
+.commentary {
+  margin-top: 8px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  padding: 4px 8px;
+}
+
+/* v3: hold-aim-release shooting panel */
+.shot-panel {
+  display: none;
+  margin-top: 10px;
+  background: rgba(10, 32, 18, 0.72);
+  border: 2px solid var(--chalk);
+  border-radius: 14px;
+  padding: 12px;
+}
+.shot-panel.active { display: block; }
+.shot-panel.charging { border-color: #ffd166; }
+
+.shot-head {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-bottom: 10px;
+}
+.shot-title {
+  text-align: center;
+  font-weight: 800;
+  font-size: 13.5px;
+  margin: 0;
+  color: #ffd166;
+  line-height: 1.25;
+}
+.clutch-chip {
+  display: none;
+  font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+  background: #e63946; color: #fff; white-space: nowrap;
+  animation: clutchBlink 0.7s ease-in-out infinite;
+}
+.clutch-chip.show { display: inline-block; }
+@keyframes clutchBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+.power-track {
+  position: relative;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  overflow: hidden;
+}
+.good-zone { position: absolute; top: 0; bottom: 0; background: rgba(43, 214, 123, 0.5); }
+.gold-zone { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, #ffb703, #fff3b0 50%, #ffb703); box-shadow: 0 0 14px #ffd166; }
+.power-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.36)); }
+.power-marker {
+  position: absolute; top: -3px; bottom: -3px; left: 0%; width: 7px; margin-left: -3.5px;
+  border-radius: 999px; background: #ffffff; box-shadow: 0 0 10px #fff;
+}
+.power-track.in-good .power-marker { background: #eafff2; box-shadow: 0 0 10px #b8ffd6; }
+.power-track.in-gold .power-marker { background: #fff6c2; box-shadow: 0 0 12px #ffd166, 0 0 24px #ffb703; }
+.power-legend { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; opacity: 0.9; margin-top: 4px; padding: 0 3px; }
+.lg-good { color: #7cf0b0; }
+.lg-gold { color: #ffd166; }
+
+.shoot-btn {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 56px;
+  border: none;
+  border-radius: 12px;
+  background: #ffd166;
+  color: #1f1700;
+  font-family: "Black Han Sans", Pretendard, sans-serif;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #b88700;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  touch-action: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: transform 0.07s ease;
+}
+.shoot-btn small { font-family: Pretendard, sans-serif; font-size: 11px; font-weight: 700; color: #543e00; }
+.shoot-btn:active, .shoot-btn.holding { transform: translateY(3px); box-shadow: 0 2px 0 #b88700, 0 0 22px rgba(255, 209, 102, 0.85); }
+
+.shot-hint { text-align: center; font-size: 11.5px; font-weight: 700; margin-top: 6px; opacity: 0.92; line-height: 1.35; }
+.shot-hint.warn { color: #ffd166; animation: hintShake 0.32s ease; }
+@keyframes hintShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+/* Stat pills */
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.stat-chip {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid var(--chalk-soft);
+  border-radius: 12px;
+  padding: 8px 6px;
+  text-align: center;
+  backdrop-filter: blur(2px);
+}
+
+.stat-chip .sk { font-size: 11px; opacity: 0.9; font-weight: 600; }
+.stat-chip .sv {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* Actions */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.act-btn {
+  min-height: 56px;
+  border: 2px solid var(--chalk);
+  border-radius: 14px;
+  background: var(--board);
+  color: var(--board-ink);
+  font-family: Pretendard, sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  padding: 8px 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 5px 0 rgba(8, 34, 17, 0.48);
+  transition: transform 0.08s ease;
+}
+
+.act-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(8, 34, 17, 0.48); }
+.act-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.act-sub { font-size: 11px; font-weight: 600; color: var(--board-muted); }
+
+.act-match {
+  grid-column: span 2;
+  min-height: 58px;
+  background: #ffd166;
+  color: #1f1700;
+  border-color: #fff3c4;
+  font-family: "Black Han Sans", Pretendard, sans-serif;
+  font-size: 20px;
+  letter-spacing: 0.01em;
+}
+.act-match .act-sub { color: #543e00; font-family: Pretendard, sans-serif; }
+
+/* League ticker & log */
+.ticker {
+  background: rgba(9, 32, 18, 0.62);
+  border: 1.5px solid var(--chalk-soft);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ticker-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.log-item {
+  opacity: 0.94;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.16);
+  padding-bottom: 3px;
+}
+.log-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+/* Footer controls */
+.footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.small-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--chalk-soft);
+  background: rgba(9, 32, 18, 0.55);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.small-btn:active { transform: scale(0.97); }
+
+/* Reset / Retire inline confirm box */
+.confirm-box {
+  display: none;
+  background: var(--board);
+  color: var(--board-ink);
+  border: 2px solid var(--chalk);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+  gap: 8px;
+  flex-direction: column;
+}
+.confirm-box.show { display: flex; }
+.confirm-btns { display: flex; gap: 8px; }
+.confirm-btns button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+}
+.btn-cancel { background: rgba(16, 32, 22, 0.12); color: var(--board-ink); }
+.btn-danger { background: #e63946; color: #fff; }
+.btn-gold { background: #ffd166; color: #1f1700; }
+
+/* Ball animation & arcade juice */
+.field-stage.shake-soft { animation: stageShakeSoft 0.28s ease-out; }
+.field-stage.shake-hard { animation: stageShakeHard 0.42s ease-out; }
+@keyframes stageShakeSoft {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-4px, 2px); }
+  40% { transform: translate(4px, -2px); }
+  65% { transform: translate(-2px, 1px); }
+}
+@keyframes stageShakeHard {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  15% { transform: translate(-7px, 4px) rotate(-0.8deg); }
+  30% { transform: translate(7px, -4px) rotate(0.8deg); }
+  45% { transform: translate(-5px, -2px) rotate(-0.5deg); }
+  65% { transform: translate(4px, 3px) rotate(0.3deg); }
+  82% { transform: translate(-2px, 0px); }
+}
+
+.fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.goal-wrap {
+  position: relative;
+}
+
+.goal-banner {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%) scale(0.4);
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  font-family: "Black Han Sans", Jua, Pretendard, sans-serif;
+  font-size: 34px;
+  letter-spacing: 0.01em;
+  width: 94%;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.06;
+  text-shadow: 0 5px 0 rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 209, 102, 0.75);
+}
+.goal-banner.goal { color: #ffffff; }
+.goal-banner.perfect { color: #ffd166; font-size: 32px; }
+.goal-banner.save { color: #ff6b6b; font-size: 28px; text-shadow: 0 4px 0 rgba(0, 0, 0, 0.55); }
+.goal-banner.pop { animation: bannerPop 0.95s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards; }
+@keyframes bannerPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(-6deg); }
+  18% { opacity: 1; transform: translate(-50%, -55%) scale(1.18) rotate(2deg); }
+  36% { opacity: 1; transform: translate(-50%, -52%) scale(1.0) rotate(0deg); }
+  80% { opacity: 1; transform: translate(-50%, -58%) scale(1.04) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, -74%) scale(0.9) rotate(0deg); }
+}
+
+.stat-toast {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  transform: translate(-50%, 0);
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  font-weight: 900;
+  font-size: 15px;
+  color: #fff6c2;
+  background: rgba(12, 34, 20, 0.85);
+  border: 1.5px solid #ffd166;
+  border-radius: 999px;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+.stat-toast.pop { animation: toastRise 1.15s ease-out forwards; }
+@keyframes toastRise {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.85); }
+  20% { opacity: 1; transform: translate(-50%, -4px) scale(1.04); }
+  75% { opacity: 1; transform: translate(-50%, -16px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -30px) scale(0.95); }
+}
+
+.goal-net.ripple { animation: netRipple 0.42s ease-out; transform-origin: center top; }
+@keyframes netRipple {
+  0% { transform: scaleY(1) scaleX(1); }
+  25% { transform: scaleY(1.18) scaleX(1.04); }
+  55% { transform: scaleY(0.94) scaleX(0.98); }
+  100% { transform: scaleY(1) scaleX(1); }
+}
+
+.player-kick { animation: playerKick 0.24s ease-out; transform-origin: 180px 114px; }
+@keyframes playerKick {
+  0% { transform: translate(0, 0) scale(1); }
+  35% { transform: translate(0, -8px) scale(1.12); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+.keeper-g { will-change: transform; }
+.keeper-g.dive { transition: transform 0.24s cubic-bezier(0.18, 0.9, 0.3, 1.15); }
+@keyframes keeperIdle {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(0, -2.5px); }
+}
+.keeper-body { animation: keeperIdle 0.85s ease-in-out infinite; }
+
+/* v3: on-goal aim guides & impact fx */
+.goal-svg.enabled { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
+.goal-svg .spot { opacity: 0; transition: opacity 0.25s ease; }
+.goal-svg.spots-on .spot { opacity: 0.85; }
+.goal-svg .spot-ring {
+  fill: rgba(255, 209, 102, 0.14); stroke: #ffd166; stroke-width: 1.8; stroke-dasharray: 4 3;
+  animation: spotPulse 1.1s ease-in-out infinite;
+}
+.goal-svg .spot.hot .spot-ring { fill: rgba(255, 209, 102, 0.5); stroke: #fff3b0; stroke-width: 2.6; }
+@keyframes spotPulse { 0%, 100% { stroke-opacity: 0.55; } 50% { stroke-opacity: 1; } }
+.spot-ic { font-size: 11px; text-anchor: middle; pointer-events: none; }
+#openZone { opacity: 0; transition: opacity 0.25s ease; pointer-events: none; }
+.goal-svg.spots-on #openZone { animation: openGlow 1.25s ease-in-out infinite; }
+@keyframes openGlow { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.95; } }
+#aimMarker .reticle-ring { transition: stroke 0.15s ease; }
+#aimMarker.sweet .reticle-ring { stroke: #ffd166; fill: rgba(255, 209, 102, 0.24); stroke-width: 2.8; }
+#aimMarker.sweet .reticle-dot { fill: #ffd166; }
+#keeperTell { font-family: Pretendard, sans-serif; pointer-events: none; transition: opacity 0.2s ease; }
+#trajPath { pointer-events: none; }
+
+.field-stage.aiming { border-color: #ffd166; box-shadow: inset 0 0 26px rgba(255, 209, 102, 0.22); }
+.field-stage.clutch { box-shadow: inset 0 0 46px rgba(230, 57, 70, 0.4); border-color: #ff8a8a; }
+.goal-wrap.zoom-punch { animation: zoomPunch 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2); transform-origin: 50% 40%; }
+@keyframes zoomPunch { 0% { transform: scale(1); } 22% { transform: scale(1.075); } 100% { transform: scale(1); } }
+.goal-svg.slowmo { filter: drop-shadow(0 0 9px rgba(255, 209, 102, 0.6)); }
+
+.flash-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: radial-gradient(circle at 50% 34%, rgba(255, 232, 140, 0.65), rgba(255, 255, 255, 0) 68%);
+  opacity: 0;
+}
+.flash-overlay.flash { animation: screenFlash 0.35s ease-out; }
+@keyframes screenFlash {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+.prompt-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: rgba(255, 209, 102, 0.22);
+  border: 1.5px solid #ffd166;
+  color: #fff6d6;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ==== v2: league ladder, special shots, offers, trophies, cups ==== */
+.chip-row { display: inline-flex; gap: 4px; align-items: center; }
+.club-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.streak-chip, .hard-chip {
+  display: none;
+  font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+}
+.streak-chip { background: #ffd166; color: #1f1700; }
+.streak-chip.show { display: inline-block; }
+.hard-chip { background: #e63946; color: #fff; }
+.hard-chip.show { display: inline-block; }
+
+.meta-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mini-card {
+  width: 100%; min-width: 0; text-align: left; font-family: inherit;
+  background: rgba(9, 32, 18, 0.62); border: 1.5px solid var(--chalk-soft);
+  border-radius: 14px; padding: 10px 12px; color: #fff;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px; min-height: 82px;
+}
+.mini-card.clickable { cursor: pointer; }
+.mini-card.clickable:active { transform: scale(0.98); }
+.mc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.mc-label { font-size: 12px; font-weight: 800; }
+.mc-val { font-family: "Barlow Condensed", Pretendard, sans-serif; font-size: 17px; font-weight: 800; color: #ffd166; white-space: nowrap; }
+.mc-track { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+.mc-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #2bb673, #ffd166); transition: width 0.3s ease; }
+.mc-sub { font-size: 11px; line-height: 1.32; opacity: 0.9; }
+
+.cup-card { display: flex; flex-direction: column; gap: 8px; background: rgba(9, 32, 18, 0.62); border: 1.5px solid var(--chalk-soft); border-radius: 14px; padding: 10px 12px; }
+.cup-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cup-row + .cup-row { border-top: 1px dashed rgba(255, 255, 255, 0.18); padding-top: 8px; }
+.cup-info { min-width: 0; }
+.cup-name { font-size: 13px; font-weight: 800; }
+.cup-status { font-size: 11.5px; opacity: 0.9; margin-top: 2px; line-height: 1.35; }
+.cup-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.cup-btn {
+  min-height: 44px; min-width: 74px; padding: 0 12px; border-radius: 12px; border: none;
+  background: #ffd166; color: #1f1700; font-family: "Black Han Sans", Pretendard, sans-serif; font-size: 14px; cursor: pointer;
+  white-space: nowrap;
+}
+.cup-btn:active { transform: translateY(2px); }
+.cup-btn:disabled { background: rgba(255, 255, 255, 0.16); color: rgba(255, 255, 255, 0.72); font-family: Pretendard, sans-serif; font-weight: 700; font-size: 12px; cursor: not-allowed; transform: none; }
+.cup-quit { display: inline-block; min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1.5px solid var(--chalk-soft); background: transparent; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.cup-quit:active { transform: scale(0.96); }
+.mini-card { appearance: none; -webkit-appearance: none; }
+
+.modal-mask {
+  position: fixed; inset: 0; z-index: 40; display: none;
+  align-items: center; justify-content: center;
+  background: rgba(4, 16, 9, 0.74);
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+  padding-top: calc(14px + env(safe-area-inset-top));
+}
+.modal-mask.show { display: flex; }
+.modal-sheet {
+  width: 100%; max-width: 480px; max-height: 86dvh; overflow-y: auto;
+  background: var(--board); color: var(--board-ink);
+  border-radius: 18px; padding: 16px; box-shadow: var(--shadow);
+  border: 2px solid var(--chalk);
+  -webkit-overflow-scrolling: touch;
+}
+.modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: "Black Han Sans", Jua, Pretendard, sans-serif; font-size: 20px; }
+.modal-close { min-height: 44px; padding: 0 14px; border-radius: 12px; border: none; background: #102016; color: #ffd166; font-weight: 800; font-size: 14px; cursor: pointer; }
+.modal-sub { font-size: 12px; color: var(--board-muted); font-weight: 700; margin-top: 6px; line-height: 1.45; }
+
+.badge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.badge { display: flex; align-items: center; gap: 8px; border-radius: 12px; padding: 8px 9px; background: rgba(16, 32, 22, 0.06); border: 1.5px solid rgba(16, 32, 22, 0.14); min-width: 0; }
+.badge.on { background: #fff3c4; border-color: #f5b700; }
+.badge.locked { opacity: 0.5; filter: grayscale(1); }
+.badge-ic { font-size: 20px; width: 26px; text-align: center; flex-shrink: 0; }
+.badge-tx { min-width: 0; }
+.badge-name { font-size: 12px; font-weight: 800; line-height: 1.2; }
+.badge-desc { font-size: 10.5px; color: var(--board-muted); line-height: 1.28; margin-top: 2px; }
+@media (prefers-color-scheme: dark) {
+  .badge { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.16); }
+  .badge.on { background: rgba(255, 209, 102, 0.22); border-color: #ffd166; }
+  .modal-close { background: #ffd166; color: #161100; }
+}
+
+.ladder-title { font-size: 13px; font-weight: 800; margin: 16px 0 6px; }
+.ladder-row { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 5px 6px; border-radius: 8px; }
+.ladder-row.done { opacity: 0.55; }
+.ladder-row.cur { background: rgba(245, 183, 0, 0.3); font-weight: 800; }
+.ladder-ovr { font-family: "Barlow Condensed", sans-serif; font-weight: 800; width: 46px; flex-shrink: 0; }
+.ladder-name { flex: 1; min-width: 0; }
+.ladder-mult { font-family: "Barlow Condensed", sans-serif; font-weight: 700; color: var(--board-muted); }
+
+.offer-title { font-family: "Black Han Sans", Jua, Pretendard, sans-serif; font-size: 22px; text-align: center; }
+.offer-sub { font-size: 12px; color: var(--board-muted); text-align: center; margin: 6px 0 6px; font-weight: 700; line-height: 1.4; }
+.offer-card {
+  display: block; width: 100%; text-align: left; border: 2px solid rgba(16, 32, 22, 0.2);
+  border-radius: 14px; padding: 12px 14px; margin-top: 8px;
+  background: rgba(16, 32, 22, 0.05); color: var(--board-ink);
+  font-family: inherit; cursor: pointer; min-height: 44px;
+}
+.offer-card:active { transform: scale(0.985); }
+.offer-card.challenge { border-color: #f5b700; background: rgba(245, 183, 0, 0.18); }
+@media (prefers-color-scheme: dark) {
+  .offer-card { border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.06); }
+  .offer-card.challenge { border-color: #ffd166; background: rgba(255, 209, 102, 0.16); }
+}
+.offer-tag { font-size: 11px; font-weight: 800; color: var(--board-muted); }
+.offer-card.challenge .offer-tag { color: #a06800; }
+@media (prefers-color-scheme: dark) { .offer-card.challenge .offer-tag { color: #ffd166; } }
+.offer-club { font-family: "Black Han Sans", Jua, Pretendard, sans-serif; font-size: 22px; line-height: 1.15; }
+.offer-line { font-size: 12px; font-weight: 700; margin-top: 2px; }
+.offer-desc { font-size: 11.5px; color: var(--board-muted); margin-top: 4px; line-height: 1.35; }
+
+@media (min-width: 760px) {
+  .pitch-wrap { padding-top: 24px; max-width: 560px; }
+}
+
+/* ============================================================
+   v4: 한 화면(Above the fold) 수납 — 스크롤 0 경기 화면 + 탭
+   "경기" 탭이 기본 화면이며, 골대·게이지·꾹 눌러 슛 버튼이
+   100dvh 안에 모두 들어온다. 상세 정보는 선수·기록 / 트로피 탭으로 이동.
+   ============================================================ */
+[hidden] { display: none !important; }
+
+html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior: none; }
+
+.app {
+  height: 100vh;
+  height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: calc(4px + env(safe-area-inset-top)) 10px calc(4px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+
+/* 1. 초컴팩트 상단 바 (2줄) */
+.topbar {
+  flex-shrink: 0;
+  background: var(--board);
+  color: var(--board-ink);
+  border: 2px solid var(--chalk);
+  border-radius: 14px;
+  padding: 5px 9px 6px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tb-line { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.tb-ovr {
+  display: inline-flex; align-items: baseline; gap: 4px; flex-shrink: 0;
+  background: #102016; color: #ffd166; border-radius: 9px; padding: 1px 8px 2px;
+}
+@media (prefers-color-scheme: dark) { .tb-ovr { background: #ffd166; color: #161100; } }
+.tb-ovr .ovr-label { font-family: "Barlow Condensed", sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; opacity: 0.85; }
+.ovr-num {
+  font-family: "Barlow Condensed", "Black Han Sans", sans-serif;
+  font-size: 23px; font-weight: 800; line-height: 1; display: inline-block;
+  transition: transform 0.2s ease;
+}
+.ovr-num.bump { transform: scale(1.18); }
+.tb-club { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tb-chips { margin-left: auto; display: inline-flex; gap: 4px; flex-shrink: 0; }
+.tb-bottom { font-size: 12px; }
+.tb-item { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; flex-shrink: 0; }
+.tb-item b { font-weight: 800; font-size: 12.5px; }
+.tb-k { font-size: 11px; color: var(--board-muted); font-weight: 700; }
+.tb-stamina { display: inline-flex; align-items: center; gap: 5px; flex: 1; min-width: 0; justify-content: flex-end; }
+.tb-stamina .stamina-label { font-size: 11px; min-width: 0; }
+.tb-stamina .stamina-track { flex: 1; max-width: 72px; min-width: 34px; height: 8px; }
+.tb-stamina .stamina-val { font-family: "Barlow Condensed", sans-serif; font-size: 13px; font-weight: 700; min-width: 0; }
+.stamina-fill { display: block; }
+
+/* 2~4. 경기 화면: 피치 + 게이지 + 슛 버튼 */
+.stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.pane { flex: 1; min-height: 0; }
+.pane-play {
+  display: flex; flex-direction: column; gap: 6px;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.pane-play .field-stage {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  padding: 6px 6px 4px;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.pane-play .goal-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.pane-play .goal-svg { width: 100%; height: 100%; max-height: none; display: block; touch-action: none; }
+.pane-play .commentary {
+  flex-shrink: 0; margin-top: 4px; min-height: 32px; padding: 2px 6px;
+  font-size: 12.5px; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.pane-play .shot-panel {
+  display: block; flex-shrink: 0; margin-top: 0; padding: 8px 10px;
+  background: rgba(10, 32, 18, 0.74);
+  border: 2px solid var(--chalk);
+  border-radius: 14px;
+}
+.pane-play .shot-panel:not(.active) .power-track,
+.pane-play .shot-panel:not(.active) .power-legend { opacity: 0.6; }
+.pane-play .shot-head { margin-bottom: 5px; }
+.pane-play .shot-title { font-size: 12.5px; }
+.pane-play .power-track { height: 24px; }
+.pane-play .power-legend { margin-top: 2px; font-size: 10px; }
+.pane-play .shoot-btn { margin-top: 7px; min-height: 54px; font-size: 19px; }
+.pane-play .shoot-btn:disabled { opacity: 0.5; filter: grayscale(0.5); box-shadow: 0 3px 0 #b88700; }
+.pane-play .shot-hint { margin-top: 7px; font-size: 11px; line-height: 1.3; }
+
+/* 5. 하단 탭 바 */
+.tabbar {
+  flex-shrink: 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+  padding: 3px;
+  background: rgba(8, 28, 15, 0.78);
+  border: 1.5px solid var(--chalk-soft);
+  border-radius: 14px;
+}
+.tab {
+  min-height: 40px; border: none; border-radius: 11px;
+  background: transparent; color: #fff;
+  font-family: Pretendard, sans-serif; font-weight: 800; font-size: 13px;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  opacity: 0.74; cursor: pointer; padding: 0 4px; white-space: nowrap;
+  appearance: none; -webkit-appearance: none;
+}
+.tab:active { transform: scale(0.97); }
+.tab.on { background: #ffd166; color: #1f1700; opacity: 1; box-shadow: 0 2px 0 #b88700; }
+
+/* 선수·기록 / 트로피 탭 (스크롤 허용) */
+.pane-career, .pane-trophy {
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 9px;
+  padding: 1px 1px 6px;
+}
+.facts-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.fact {
+  font-size: 12px; font-weight: 700; color: #fff;
+  background: rgba(9, 32, 18, 0.62); border: 1.5px solid var(--chalk-soft);
+  border-radius: 999px; padding: 5px 11px; display: inline-flex; align-items: center; gap: 5px;
+}
+.fact b { color: #ffd166; font-size: 13px; }
+.sk-track { height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); overflow: hidden; margin-top: 4px; }
+.sk-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #2bb673, #ffd166); transition: width 0.3s ease; }
+.sheet-card {
+  background: var(--board); color: var(--board-ink);
+  border: 2px solid var(--chalk); border-radius: 16px; padding: 13px 14px;
+  box-shadow: var(--shadow);
+}
+
+/* ============================================================
+   v5: 슛 누르면 게이지 등장 + 한 화면 선수 육성 4버튼 + 부상 결장
+   ============================================================ */
+.injury-chip, .risk-chip {
+  display: none; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+}
+.injury-chip { background: #e63946; color: #fff; }
+.injury-chip.show { display: inline-block; }
+.risk-chip { background: #e63946; color: #fff; animation: riskBlink 0.8s ease-in-out infinite; }
+.risk-chip.show { display: inline-block; }
+@keyframes riskBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+.stamina-fill.low { animation: lowPulse 0.8s ease-in-out infinite; }
+@keyframes lowPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.5); } }
+
+.injury-banner {
+  flex-shrink: 0; background: #b3261e; color: #fff; border: 1.5px solid #ff9a94;
+  border-radius: 11px; padding: 4px 8px; font-size: 11.5px; font-weight: 800;
+  text-align: center; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.injury-banner b { color: #ffe08a; }
+
+/* 게이지는 슛을 누르는 순간에만 펼쳐진다 */
+.gauge-box { display: none; padding-top: 2px; }
+.shot-panel.active .gauge-box { display: block; animation: gaugeIn 0.2s ease-out; }
+@keyframes gaugeIn {
+  0% { opacity: 0; transform: translateY(-8px) scaleY(0.55); }
+  100% { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+.gauge-box .shot-title { display: none; }
+.shot-hint { display: none; }
+.shot-panel.active .shot-hint { display: block; }
+.field-stage .field-clutch { position: absolute; right: 8px; top: 6px; z-index: 6; }
+/* 게이지가 열리는 동안엔 육성 버튼 자리를 게이지가 대신한다(피치가 튀지 않도록) */
+.pane-play.gauge-open .train-row { display: none; }
+
+.pane-play .shot-panel { background: transparent; border: none; padding: 0; }
+.pane-play .shot-panel.active {
+  background: rgba(10, 32, 18, 0.76); border: 2px solid var(--chalk); padding: 5px 9px 5px;
+}
+.pane-play .shot-panel.active.charging { border-color: #ffd166; }
+.pane-play .shot-panel:not(.active) .shoot-btn { margin-top: 0; min-height: 58px; font-size: 21px; }
+.pane-play .shot-panel.active .shoot-btn { margin-top: 6px; }
+.pane-play .shot-panel.active .shot-hint { margin-top: 5px; }
+.sb-main { display: block; line-height: 1.12; }
+.shoot-btn small { line-height: 1.2; }
+
+.shoot-btn.caution { background: #ffe08a; box-shadow: 0 5px 0 #c08a00; }
+.shoot-btn.caution small { color: #5a4200; }
+.shoot-btn.risk { background: #ffb1aa; color: #3a0705; box-shadow: 0 5px 0 #a52a22; animation: riskBtn 0.9s ease-in-out infinite; }
+.shoot-btn.risk small { color: #6b1410; }
+@keyframes riskBtn { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.12); } }
+.shoot-btn.armed {
+  background: #fff3b0; box-shadow: 0 4px 0 #b88700, 0 0 22px rgba(255, 209, 102, 0.9);
+  transform: translateY(2px);
+}
+.pane-play .shoot-btn.injured:disabled {
+  opacity: 1; filter: none; background: #f3c9c6; color: #5a0f0c;
+  border: 2px solid #e63946; box-shadow: 0 4px 0 #b23a33; cursor: not-allowed;
+}
+.pane-play .shoot-btn.injured:disabled small { color: #7c201b; }
+.pane-play .shoot-btn:disabled.armed, .pane-play .shoot-btn:disabled.holding { transform: none; }
+
+/* 한 줄 선수 육성(훈련) 4버튼 */
+.train-row { flex-shrink: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.tr-btn {
+  min-width: 0; min-height: 50px; padding: 4px 3px 4px; border-radius: 12px;
+  border: 1.5px solid var(--chalk-soft); background: rgba(9, 32, 18, 0.74); color: #fff;
+  font-family: Pretendard, sans-serif; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  box-shadow: 0 3px 0 rgba(6, 24, 13, 0.55); appearance: none; -webkit-appearance: none;
+  touch-action: manipulation; overflow: hidden;
+}
+.tr-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(6, 24, 13, 0.55); }
+.tr-btn:disabled { opacity: 0.38; cursor: not-allowed; box-shadow: none; }
+.tr-top { display: flex; align-items: baseline; justify-content: center; gap: 3px; max-width: 100%; white-space: nowrap; }
+.tr-name { font-size: 11.5px; font-weight: 800; letter-spacing: -0.3px; }
+.tr-num { font-family: "Barlow Condensed", Pretendard, sans-serif; font-size: 16px; font-weight: 800; color: #ffd166; line-height: 1; }
+.tr-sub { font-size: 9.2px; font-weight: 700; opacity: 0.88; white-space: nowrap; letter-spacing: -0.25px; line-height: 1.1; }
+.tr-btn.maxed .tr-sub { color: #ff9a94; opacity: 1; }
+.tr-btn.rest { border-color: #9be3bb; }
+.tr-btn.rest .tr-name { color: #c8ffe0; }
+.tr-btn.rest.rehab {
+  background: #ffd166; border-color: #fff3c4; color: #1f1700;
+  opacity: 1; animation: rehabPulse 1.1s ease-in-out infinite;
+}
+.tr-btn.rest.rehab .tr-name { color: #1f1700; }
+.tr-btn.rest.rehab .tr-sub { color: #543e00; opacity: 1; }
+@keyframes rehabPulse {
+  0%, 100% { box-shadow: 0 3px 0 #b88700, 0 0 8px rgba(255, 209, 102, 0.4); }
+  50% { box-shadow: 0 3px 0 #b88700, 0 0 22px rgba(255, 209, 102, 0.95); }
+}
+
+/* ============================================================
+   v6: 매운맛 밸런스 — 쫄깃 게이지 · 키퍼 심리전 · 긴장 연출
+   ============================================================ */
+.field-stage.clutch .power-track {
+  border-color: #ff8a8a;
+  animation: clutchTrack 0.58s ease-in-out infinite;
+}
+@keyframes clutchTrack {
+  0%, 100% { box-shadow: 0 0 0 rgba(230, 57, 70, 0); }
+  50% { box-shadow: 0 0 16px rgba(255, 90, 90, 0.9), inset 0 0 10px rgba(230, 57, 70, 0.32); }
+}
+.power-track.in-gold { border-color: #ffd166; }
+.gold-zone { min-width: 2px; }
+.keeper-g.reading { filter: drop-shadow(0 0 7px #ff6b6b); }
+#keeperTell.read { fill: #ff8a8a; }
+.field-stage.clutch .field-clutch { box-shadow: 0 0 10px rgba(230, 57, 70, 0.6); }
+
+/* ============================================================
+   v7: 첫 화면 컵(챔스·월드컵) 현황 배지 한 줄
+   ============================================================ */
+.cup-strip { flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pane-play.gauge-open .cup-strip { display: none; }
+.cup-badge {
+  min-width: 0; min-height: 44px; padding: 4px 8px 4px;
+  display: flex; flex-direction: column; justify-content: center; gap: 1px;
+  border-radius: 12px; border: 1.5px solid var(--chalk-soft);
+  background: rgba(9, 32, 18, 0.74); color: #fff;
+  font-family: Pretendard, sans-serif; text-align: left;
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  box-shadow: 0 3px 0 rgba(6, 24, 13, 0.55);
+  touch-action: manipulation; overflow: hidden;
+}
+.cup-badge:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(6, 24, 13, 0.55); }
+.cb-line1 { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+.cb-name { display: inline-flex; align-items: baseline; gap: 3px; font-size: 12.5px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; min-width: 0; overflow: hidden; }
+.cb-wins { font-family: "Barlow Condensed", Pretendard, sans-serif; font-size: 13px; font-weight: 800; color: #ffd166; line-height: 1; }
+.cb-pill { flex-shrink: 0; font-size: 10px; font-weight: 800; line-height: 1.35; border-radius: 999px; padding: 1px 6px; white-space: nowrap; background: rgba(255, 255, 255, 0.14); color: #d7e3da; }
+.cb-sub { font-size: 10px; font-weight: 700; line-height: 1.25; color: rgba(255, 255, 255, 0.82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cup-badge.locked .cb-pill { background: rgba(255, 255, 255, 0.12); color: #d7e3da; }
+.cup-badge.ready { border-color: #ffd166; background: linear-gradient(180deg, rgba(118, 84, 0, 0.62), rgba(38, 30, 6, 0.82)); animation: cupReady 1.5s ease-in-out infinite; }
+.cup-badge.ready .cb-pill { background: #ffd166; color: #1f1700; }
+.cup-badge.ready .cb-sub { color: #fff3c4; }
+@keyframes cupReady {
+  0%, 100% { box-shadow: 0 3px 0 rgba(6, 24, 13, 0.55), 0 0 0 rgba(255, 209, 102, 0); }
+  50% { box-shadow: 0 3px 0 rgba(6, 24, 13, 0.55), 0 0 16px rgba(255, 209, 102, 0.9); }
+}
+.cup-badge.active { border-color: #ff8a8a; background: linear-gradient(180deg, rgba(122, 26, 26, 0.66), rgba(44, 10, 10, 0.84)); animation: cupActive 0.9s ease-in-out infinite; }
+.cup-badge.active .cb-pill { background: #e63946; color: #fff; }
+.cup-badge.active .cb-sub { color: #ffe1df; }
+@keyframes cupActive {
+  0%, 100% { box-shadow: 0 3px 0 rgba(6, 24, 13, 0.55), 0 0 0 rgba(230, 57, 70, 0); }
+  50% { box-shadow: 0 3px 0 rgba(6, 24, 13, 0.55), 0 0 16px rgba(255, 110, 110, 0.95); }
+}
+.cup-badge.done-won { border-color: #ffd166; background: linear-gradient(180deg, rgba(96, 72, 10, 0.6), rgba(30, 24, 6, 0.82)); }
+.cup-badge.done-won .cb-pill { background: #ffd166; color: #1f1700; }
+.cup-badge.done-won .cb-sub { color: #fff3c4; }
+.cup-badge.done-out .cb-pill { background: rgba(255, 255, 255, 0.2); color: #ffd6d3; }
+@media (prefers-reduced-motion: reduce) {
+  .cup-badge.ready, .cup-badge.active { animation: none; }
+}
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- 1. 초컴팩트 상단 바: OVR · 클럽 · 주차 · 골 · 몸값 · 체력 -->
+  <header class="topbar" id="topbar">
+    <div class="tb-line tb-top">
+      <span class="tb-ovr"><span class="ovr-label">OVR</span><b class="ovr-num" id="ovrNum">45</b></span>
+      <span class="tb-club" id="clubName">동네 조기축구</span>
+      <span class="tb-chips">
+        <span class="injury-chip" id="injuryChip">🏥 부상 3주</span>
+        <span class="hard-chip" id="hardChip">🔥 도전</span>
+        <span class="streak-chip" id="streakChip">🔥 2연속 골</span>
+      </span>
+    </div>
+    <div class="tb-line tb-bottom">
+      <span class="tb-item" id="ageWeek">17세 · 1주차</span>
+      <span class="tb-item"><span class="tb-k">통산</span><b id="goalsNum">0골</b></span>
+      <span class="tb-item"><span class="tb-k">몸값</span><b id="marketVal">0.1억</b></span>
+      <span class="tb-stamina" id="tbStamina">
+        <span class="stamina-label" id="staminaLabel">체력</span>
+        <span class="risk-chip" id="riskChip">⚠️ 부상 위험</span>
+        <div class="stamina-track"><div class="stamina-fill" id="staminaFill"></div></div>
+        <span class="stamina-val" id="staminaVal">100%</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <!-- 2~5. 경기 탭: 피치 + 슛 게이지 + 꾹 눌러 슛! + 직전 결과/힌트 -->
+    <section class="pane pane-play" id="panePlay">
+
+      <div class="field-stage" id="fieldStage">
+        <div class="flash-overlay" id="flashOverlay"></div>
+        <canvas class="fx-canvas" id="fxCanvas"></canvas>
+        <div class="goal-wrap">
+          <div class="goal-banner" id="goalBanner">GOAL!!</div>
+          <div class="stat-toast" id="statToast">슈팅 +3</div>
+          <svg class="goal-svg" id="goalSvg" viewBox="94 0 172 128" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <radialGradient id="openGrad" cx="50%" cy="45%" r="62%">
+            <stop offset="0%" stop-color="#fff6c2" stop-opacity="0.8"/>
+            <stop offset="65%" stop-color="#ffd166" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#ffd166" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="360" height="128" fill="none"/>
+        <!-- Penalty box chalk -->
+        <rect x="46" y="18" width="268" height="106" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
+        <!-- Goal posts + net -->
+        <g id="goalNet" class="goal-net">
+          <rect x="108" y="8" width="144" height="36" fill="rgba(255,255,255,0.14)" stroke="#ffffff" stroke-width="4" rx="2"/>
+          <g stroke="rgba(255,255,255,0.34)" stroke-width="1">
+            <line x1="126" y1="8" x2="126" y2="44"/>
+            <line x1="144" y1="8" x2="144" y2="44"/>
+            <line x1="162" y1="8" x2="162" y2="44"/>
+            <line x1="180" y1="8" x2="180" y2="44"/>
+            <line x1="198" y1="8" x2="198" y2="44"/>
+            <line x1="216" y1="8" x2="216" y2="44"/>
+            <line x1="234" y1="8" x2="234" y2="44"/>
+            <line x1="108" y1="20" x2="252" y2="20"/>
+            <line x1="108" y1="32" x2="252" y2="32"/>
+          </g>
+        </g>
+        <!-- Open-side glow (the side the keeper is not on) -->
+        <rect id="openZone" x="112" y="11" width="62" height="31" rx="8" fill="url(#openGrad)" stroke="rgba(255,246,194,0.7)" stroke-width="1.4" stroke-dasharray="5 4"/>
+        <!-- Sweet spots: left = 감아차기, center = 대포알, right = 파넨카 -->
+        <g id="sweetSpots">
+          <g class="spot" id="spotLeft" transform="translate(126,19)">
+            <circle class="spot-ring" r="10"/>
+            <text class="spot-ic" y="4">🍌</text>
+          </g>
+          <g class="spot" id="spotCenter" transform="translate(180,16)">
+            <circle class="spot-ring" r="10"/>
+            <text class="spot-ic" y="4">🚀</text>
+          </g>
+          <g class="spot" id="spotRight" transform="translate(234,19)">
+            <circle class="spot-ring" r="10"/>
+            <text class="spot-ic" y="4">🥄</text>
+          </g>
+        </g>
+        <!-- Keeper -->
+        <g id="keeper" class="keeper-g" transform="translate(180, 42)">
+          <g id="keeperScale">
+            <g class="keeper-body">
+              <rect id="keeperShirt" x="-13" y="-12" width="26" height="17" rx="4" fill="#ff9f1c" stroke="#1b1b1b" stroke-width="1.8"/>
+              <line id="keeperArmL" x1="-13" y1="-6" x2="-20" y2="-11" stroke="#ff9f1c" stroke-width="4" stroke-linecap="round"/>
+              <line id="keeperArmR" x1="13" y1="-6" x2="20" y2="-11" stroke="#ff9f1c" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="-21" cy="-12" r="4.2" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.2"/>
+              <circle cx="21" cy="-12" r="4.2" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.2"/>
+              <circle cx="0" cy="-18" r="6" fill="#ffd9b3" stroke="#1b1b1b" stroke-width="1.5"/>
+            </g>
+          </g>
+        </g>
+        <text id="keeperTell" x="180" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#ffd166" opacity="0">왼쪽 예측!</text>
+        <!-- Trajectory preview -->
+        <path id="trajPath" d="" fill="none" stroke="#fff6c2" stroke-width="2.4" stroke-dasharray="2 6" stroke-linecap="round" opacity="0"/>
+        <!-- Target reticle (drawn above the keeper) -->
+        <g id="aimMarker" opacity="0" transform="translate(126, 19)">
+          <circle class="reticle-ring" cx="0" cy="0" r="11" fill="rgba(255, 255, 255, 0.08)" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="5 3"/>
+          <circle class="reticle-dot" cx="0" cy="0" r="2.6" fill="#ffffff"/>
+        </g>
+        <!-- Penalty spot -->
+        <circle cx="180" cy="86" r="3" fill="#fff"/>
+        <!-- Ball shadow & ball -->
+        <ellipse id="ballShadow" cx="180" cy="95" rx="9" ry="3.2" fill="rgba(0,0,0,0.34)"/>
+        <g id="ball" transform="translate(180, 86)">
+          <circle cx="0" cy="0" r="10" fill="#ffffff" stroke="#111" stroke-width="2"/>
+          <polygon points="0,-5 4.8,-1.5 3,4.2 -3,4.2 -4.8,-1.5" fill="#111"/>
+        </g>
+        <!-- Player silhouette -->
+        <g id="playerWrap">
+          <g transform="translate(180, 114)">
+            <ellipse cx="0" cy="4" rx="14" ry="4" fill="rgba(0,0,0,0.28)"/>
+            <rect x="-9" y="-12" width="18" height="16" rx="4" fill="#e63946" stroke="#fff" stroke-width="1.5"/>
+          </g>
+        </g>
+      </svg>
+        </div>
+        <div class="commentary" id="commentary">17세 유스의 첫 주! 슛! 버튼을 누르면 게이지가 나타나요.</div>
+        <span class="clutch-chip field-clutch" id="clutchChip">🔥 클러치 샷</span>
+      </div>
+
+      <div class="injury-banner" id="injuryBanner" hidden>🏥 <b id="injuryBannerName">햄스트링</b> · <span id="injuryBannerWeeks">3주</span> 결장 중 — 아래 재활 치료로 회복!</div>
+
+      <!-- v7: 첫 화면 컵 대회 배지 한 줄 (챔스 · 월드컵) -->
+      <div class="cup-strip" id="cupStrip" aria-label="컵 대회 현황">
+        <button type="button" class="cup-badge locked" id="cupBadgeUcl" data-cup="ucl">
+          <span class="cb-line1">
+            <span class="cb-name">🏆 챔스 <b class="cb-wins" id="cupBadgeUclWins">0회</b></span>
+            <span class="cb-pill" id="cupBadgeUclPill">잠김</span>
+          </span>
+          <span class="cb-sub" id="cupBadgeUclSub">프리미어리그 입성 시 개방</span>
+        </button>
+        <button type="button" class="cup-badge locked" id="cupBadgeWc" data-cup="wc">
+          <span class="cb-line1">
+            <span class="cb-name">🌍 월드컵 <b class="cb-wins" id="cupBadgeWcWins">0회</b></span>
+            <span class="cb-pill" id="cupBadgeWcPill">잠김</span>
+          </span>
+          <span class="cb-sub" id="cupBadgeWcSub">월드컵 국가대표 입성 시 개방</span>
+        </button>
+      </div>
+
+      <div class="shot-panel" id="shotPanel">
+        <div class="gauge-box" id="gaugeBox">
+          <span class="shot-title" id="shotTitle" hidden>🎯 골드에서 떼면 퍼펙트!</span>
+          <div class="power-track" id="powerTrack">
+            <div class="good-zone" id="goodZone"></div>
+            <div class="gold-zone" id="goldZone"></div>
+            <div class="power-fill" id="powerFill"></div>
+            <div class="power-marker" id="powerMarker"></div>
+          </div>
+          <div class="power-legend"><span>약함</span><span class="lg-good">굿 존</span><span class="lg-gold">★ 골드 = 특수 슛</span></div>
+        </div>
+        <button type="button" class="shoot-btn" id="shootBtn"><span class="sb-main" id="shootBtnMain">⚽ 슛! (경기 출전)</span><small id="shootBtnSub">누르면 게이지 등장 · 골드에서 떼면 발사</small></button>
+        <div class="shot-hint" id="shotHint">골드일 때 손을 떼거나 한 번 더 탭하면 발사!</div>
+      </div>
+
+      <div class="train-row" id="trainRow" aria-label="선수 육성">
+        <button type="button" class="tr-btn" data-act="shoot"><span class="tr-top"><span class="tr-name">슈팅+</span><b class="tr-num" id="trShoot">46</b></span><span class="tr-sub" id="trShootSub">+2~4 · 체력-18</span></button>
+        <button type="button" class="tr-btn" data-act="pace"><span class="tr-top"><span class="tr-name">스피드+</span><b class="tr-num" id="trPace">45</b></span><span class="tr-sub" id="trPaceSub">+2~4 · 체력-18</span></button>
+        <button type="button" class="tr-btn" data-act="vision"><span class="tr-top"><span class="tr-name">시야+</span><b class="tr-num" id="trVision">44</b></span><span class="tr-sub" id="trVisionSub">+2~4 · 체력-16</span></button>
+        <button type="button" class="tr-btn rest" data-act="rest" id="trRest"><span class="tr-top"><span class="tr-name" id="trRestName">휴식/회복</span></span><span class="tr-sub" id="trRestSub">체력 +38</span></button>
+      </div>
+
+    </section>
+
+    <!-- 선수·기록 탭: 스탯·시즌 목표·훈련·컵·커리어 속보 -->
+    <section class="pane pane-career" id="paneCareer" hidden>
+
+      <div class="facts-row">
+        <span class="fact">💰 최고 몸값 <b id="bestVal">0.1억</b></span>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-chip"><div class="sk">슈팅</div><div class="sv" id="sShoot">46</div><div class="sk-track"><div class="sk-fill" id="sShootFill"></div></div></div>
+        <div class="stat-chip"><div class="sk">스피드</div><div class="sv" id="sPace">45</div><div class="sk-track"><div class="sk-fill" id="sPaceFill"></div></div></div>
+        <div class="stat-chip"><div class="sk">시야/패스</div><div class="sv" id="sVision">44</div><div class="sk-track"><div class="sk-fill" id="sVisionFill"></div></div></div>
+      </div>
+
+      <div class="meta-cards">
+        <div class="mini-card" id="seasonCard">
+          <div class="mc-top">
+            <span class="mc-label">🎯 시즌 목표</span>
+            <span class="mc-val" id="seasonVal">0/3골</span>
+          </div>
+          <div class="mc-track"><div class="mc-fill" id="seasonFill"></div></div>
+          <div class="mc-sub" id="seasonSub">남은 8주 · 실축 0회 · 우승 시 슈팅+2·스피드+2·시야+1</div>
+        </div>
+        <button type="button" class="mini-card clickable" id="trophyCard">
+          <div class="mc-top">
+            <span class="mc-label">🏆 트로피 진열장</span>
+            <span class="mc-val" id="trophyCount">0/31</span>
+          </div>
+          <div class="mc-sub" id="trophySub">리그 우승 0회 · 챔스 0회 · 월드컵 0회</div>
+        </button>
+      </div>
+
+      <div class="cup-card" id="cupCard">
+        <div class="cup-row">
+          <div class="cup-info">
+            <div class="cup-name">🏆 UEFA 챔피언스리그</div>
+            <div class="cup-status" id="cupUclStatus">🔒 프리미어리그 입성 시 개방</div>
+          </div>
+          <div class="cup-btns">
+            <button type="button" class="cup-quit" id="cupUclQuit">기권</button>
+            <button type="button" class="cup-btn" id="cupUclBtn" disabled>잠김</button>
+          </div>
+        </div>
+        <div class="cup-row">
+          <div class="cup-info">
+            <div class="cup-name">🌍 월드컵</div>
+            <div class="cup-status" id="cupWcStatus">🔒 월드컵 국가대표 발탁 시 개방</div>
+          </div>
+          <div class="cup-btns">
+            <button type="button" class="cup-quit" id="cupWcQuit">기권</button>
+            <button type="button" class="cup-btn" id="cupWcBtn" disabled>잠김</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="confirm-box" id="retireBox">
+        <div style="font-weight:800;font-size:16px;" id="retireTitle">커리어 마감!</div>
+        <div style="font-size:13px;line-height:1.45;" id="retireBody"></div>
+        <div class="confirm-btns">
+          <button class="btn-gold" id="playAgainBtn">다시 17세로 도전</button>
+        </div>
+        <a class="arcade-home-link" href="../">← 아케이드 홈으로</a>
+      </div>
+
+      <div class="confirm-box" id="resetConfirm">
+        <div style="font-weight:800;font-size:15px;">새 시즌(처음부터) 시작할까요?</div>
+        <div style="font-size:13px;color:var(--board-muted);">최고 몸값·트로피·업적은 남고, 나이 17세·OVR 45부터 다시 시작해요.</div>
+        <div class="confirm-btns">
+          <button class="btn-cancel" id="cancelReset">계속 뛰기</button>
+          <button class="btn-danger" id="doReset">새로 시작</button>
+        </div>
+      </div>
+
+      <div class="ticker">
+        <div class="ticker-head">
+          <span>커리어 속보</span>
+          <span id="nextClub">다음 승급: K3 리그 (OVR 54)</span>
+        </div>
+        <div class="log-list" id="logList"></div>
+      </div>
+
+      <div class="footer-row">
+        <button class="small-btn" id="openResetBtn">새로 시작</button>
+        <button class="small-btn" id="soundBtn">효과음 켜짐</button>
+        <a class="small-btn arcade-home" href="../" aria-label="원샷 아케이드 홈으로 돌아가기">← 아케이드 홈</a>
+      </div>
+
+      <!-- ADSENSE_SLOT: 하단 비침해 광고 슬롯 (기본 숨김 · ../assets/ads-config.js 에서 켜면 표시) -->
+      <aside class="ad-slot" data-ad-slot="strikerBottom" data-ad-format="auto" aria-label="광고" hidden>
+        <!-- ADSENSE_CODE_HERE -->
+      </aside>
+
+    </section>
+
+    <!-- 트로피 탭: 트로피 31종 + 리그 사다리 -->
+    <section class="pane pane-trophy" id="paneTrophy" hidden>
+      <div class="sheet-card">
+        <div class="modal-head"><span>🏆 트로피 진열장</span></div>
+        <div class="modal-sub" id="trophySummary"></div>
+        <div class="badge-grid" id="badgeGrid"></div>
+        <div class="ladder-title">리그 사다리</div>
+        <div id="ladderList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 5. 탭 바 -->
+  <nav class="tabbar" id="tabbar">
+    <button type="button" class="tab on" data-tab="play">⚽ 경기·육성</button>
+    <button type="button" class="tab" data-tab="career">📊 기록·리그</button>
+    <button type="button" class="tab" data-tab="trophy">🏆 트로피</button>
+  </nav>
+
+</div>
+
+<div class="modal-mask" id="offerModal">
+  <div class="modal-sheet">
+    <div class="offer-title">📨 이적 오퍼 도착!</div>
+    <div class="offer-sub" id="offerSub">어느 구단과 계약할까요?</div>
+    <button type="button" class="offer-card" id="offerA">
+      <div class="offer-tag">정식 입단</div>
+      <div class="offer-club" id="offerAClub">-</div>
+      <div class="offer-line" id="offerALine">-</div>
+      <div class="offer-desc" id="offerADesc">-</div>
+    </button>
+    <button type="button" class="offer-card challenge" id="offerB">
+      <div class="offer-tag">🔥 도전 오퍼</div>
+      <div class="offer-club" id="offerBClub">-</div>
+      <div class="offer-line" id="offerBLine">-</div>
+      <div class="offer-desc" id="offerBDesc">-</div>
+    </button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var STAT_CAP = 120;
+  var CLUBS = [
+    { ovr: 0,   name: "동네 조기축구",     mult: 0.5,  zm: 1.00, sm: 1.00, kp: 0.90, gkn: "아마추어",     gkC: "#ff9f1c", ks: 1.00 },
+    { ovr: 48,  name: "K5 리그",          mult: 0.8,  zm: 1.00, sm: 1.00, kp: 0.95, gkn: "세미프로",     gkC: "#ffb703", ks: 1.03 },
+    { ovr: 54,  name: "K3 리그",          mult: 1.4,  zm: 1.00, sm: 1.00, kp: 1.00, gkn: "프로",         gkC: "#fb8500", ks: 1.05 },
+    { ovr: 59,  name: "K리그2",           mult: 2.4,  zm: 0.99, sm: 1.00, kp: 1.03, gkn: "프로 주전",    gkC: "#f77f00", ks: 1.07 },
+    { ovr: 64,  name: "K리그1",           mult: 4.5,  zm: 0.98, sm: 1.00, kp: 1.06, gkn: "국대급",       gkC: "#e63946", ks: 1.09 },
+    { ovr: 69,  name: "AFC 챔피언스리그", mult: 8,    zm: 0.97, sm: 1.01, kp: 1.09, gkn: "아시아 정상",  gkC: "#2a9d8f", ks: 1.11 },
+    { ovr: 74,  name: "분데스리가",       mult: 16,   zm: 0.96, sm: 1.02, kp: 1.12, gkn: "유럽 무대",    gkC: "#3a86ff", ks: 1.13 },
+    { ovr: 78,  name: "세리에A",          mult: 26,   zm: 0.95, sm: 1.03, kp: 1.15, gkn: "유럽 정상",    gkC: "#8338ec", ks: 1.14 },
+    { ovr: 82,  name: "프리미어리그",     mult: 48,   zm: 0.94, sm: 1.04, kp: 1.18, gkn: "월드클래스",   gkC: "#ff006e", ks: 1.15 },
+    { ovr: 86,  name: "라리가",           mult: 72,   zm: 0.93, sm: 1.05, kp: 1.21, gkn: "전술의 왕",    gkC: "#00b4d8", ks: 1.16 },
+    { ovr: 90,  name: "월드클래스 XI",    mult: 120,  zm: 0.92, sm: 1.06, kp: 1.24, gkn: "발롱도르 후보", gkC: "#ffd166", ks: 1.17 },
+    { ovr: 93,  name: "월드컵 국가대표",  mult: 170,  zm: 0.91, sm: 1.07, kp: 1.27, gkn: "국가대표 1번",  gkC: "#06d6a0", ks: 1.18 },
+    { ovr: 96,  name: "발롱도르 레전드",  mult: 240,  zm: 0.90, sm: 1.08, kp: 1.30, gkn: "전설",         gkC: "#ef476f", ks: 1.19 },
+    { ovr: 99,  name: "축구의 신",        mult: 320,  zm: 0.89, sm: 1.08, kp: 1.32, gkn: "신",           gkC: "#9d4edd", ks: 1.20 },
+    { ovr: 102, name: "전설의 아이콘",    mult: 440,  zm: 0.88, sm: 1.09, kp: 1.34, gkn: "아이콘",       gkC: "#ffd60a", ks: 1.21 },
+    { ovr: 105, name: "불멸의 레전드",    mult: 600,  zm: 0.88, sm: 1.09, kp: 1.36, gkn: "불멸",         gkC: "#ff4d6d", ks: 1.21 },
+    { ovr: 108, name: "역대 최고 XI",     mult: 820,  zm: 0.87, sm: 1.10, kp: 1.38, gkn: "역대 1위",     gkC: "#4cc9f0", ks: 1.22 },
+    { ovr: 111, name: "신화",             mult: 1100, zm: 0.87, sm: 1.10, kp: 1.40, gkn: "신화",         gkC: "#b5179e", ks: 1.22 },
+    { ovr: 115, name: "레전드 전당",      mult: 1500, zm: 0.86, sm: 1.11, kp: 1.42, gkn: "영원",         gkC: "#c77dff", ks: 1.23 }
+  ];
+  var CLUB_K1 = 4, CLUB_BUNDES = 6, CLUB_EPL = 8, CLUB_WC = 11, CLUB_BALLON = 12, CLUB_HALL = 18;
+
+  /* v6: 리그별 게이지 밸런스 곡선 (ci 0..18 선형 보간)
+     - 하위(0~3):   굿 존 32→28%, 골드 11→9%
+     - 중위(4~8):   굿 존 24→19%, 골드 8→6%
+     - 상위(13~18): 굿 존 17→14%, 골드 5→4%  (축구의 신~레전드 전당)
+     half = 마커가 0→100% 를 가는 데 걸리는 시간(초). 작을수록 빠르다. */
+  var GAUGE_CURVE = [
+    { ci: 0,  gw: 32, gold: 11, half: 1.05 },
+    { ci: 3,  gw: 28, gold: 9,  half: 0.98 },
+    { ci: 4,  gw: 24, gold: 8,  half: 0.94 },
+    { ci: 8,  gw: 19, gold: 6,  half: 0.84 },
+    { ci: 13, gw: 17, gold: 5,  half: 0.74 },
+    { ci: 18, gw: 14, gold: 4,  half: 0.64 }
+  ];
+  function gaugeCurveAt(ci) {
+    ci = Math.max(0, Math.min(18, ci));
+    var a = GAUGE_CURVE[0], b = GAUGE_CURVE[GAUGE_CURVE.length - 1];
+    for (var i = 0; i < GAUGE_CURVE.length - 1; i++) {
+      if (ci >= GAUGE_CURVE[i].ci && ci <= GAUGE_CURVE[i + 1].ci) { a = GAUGE_CURVE[i]; b = GAUGE_CURVE[i + 1]; break; }
+    }
+    var t = b.ci === a.ci ? 0 : (ci - a.ci) / (b.ci - a.ci);
+    return {
+      gw: a.gw + (b.gw - a.gw) * t,
+      gold: a.gold + (b.gold - a.gold) * t,
+      half: a.half + (b.half - a.half) * t
+    };
+  }
+
+  var KEYS = {
+    week: "os_week",
+    shoot: "os_shoot",
+    pace: "os_pace",
+    vision: "os_vision",
+    stamina: "os_stamina",
+    goals: "os_goals",
+    best: "os_best",
+    sound: "os_sound",
+    log: "os_log",
+    injured: "os_injured",
+    streak: "os_streak",
+    /* v2 (new keys; old saves simply start with defaults) */
+    club: "os_club",
+    hard: "os_hard",
+    badges: "os_badges",
+    sgoals: "os_sgoals",
+    smiss: "os_smiss",
+    titles: "os_titles",
+    shots: "os_shots",
+    cup: "os_cup",
+    /* v5 (new keys; missing values default to 0 / "") */
+    injuryWeeks: "os_injury_weeks",
+    injuryName: "os_injury_name"
+  };
+
+  var SAVE_KEYS = ["week", "shoot", "pace", "vision", "stamina", "goals", "best", "sound", "injured", "streak", "logs", "clubIdx", "hard", "badges", "sgoals", "smiss", "titles", "shots", "cup", "injuryWeeks", "injuryName"];
+
+  var SPECIALS = {
+    banana: { name: "감아차기", banner: "감아차기 원더골!! 🍌", comm: "🍌 감아차기 환상 곡선! 골망 구석에 꽂혔다!", trail: "rgba(76, 201, 240, ALPHA)", ctrlX: 46, ctrlY: 28, flight: 340, rot: 900 },
+    rocket: { name: "대포알", banner: "대포알 원더골!! 🚀", comm: "🚀 대포알 중거리 슛! 골망을 뚫었다!", trail: "rgba(255, 120, 60, ALPHA)", ctrlX: 180, ctrlY: 24, flight: 200, rot: 1080 },
+    panenka: { name: "파넨카", banner: "파넨카 원더골!! 🥄", comm: "🥄 파넨카 칩샷! 골키퍼를 완벽하게 속였다!", trail: "rgba(255, 209, 102, ALPHA)", ctrlX: 236, ctrlY: 6, flight: 520, rot: 320 }
+  };
+
+  var CUP = {
+    ucl: {
+      key: "u", seasonKey: "us", winKey: "uw", name: "UEFA 챔피언스리그", unlockIdx: CLUB_EPL,
+      rounds: ["8강", "4강", "결승"], rw: [3, 2, 2],
+      winBanner: "🏆 챔스 제패!!", winLog: "🏆 UEFA 챔피언스리그 제패!", winComm: "🏆 유럽의 왕좌에 올랐다!! 대륙 최강 등극!"
+    },
+    wc: {
+      key: "w", seasonKey: "ws", winKey: "ww", name: "월드컵", unlockIdx: CLUB_WC,
+      rounds: ["16강", "8강", "4강", "결승"], rw: [4, 3, 3],
+      winBanner: "🌍 월드컵 우승!!", winLog: "🌍 월드컵 우승! 국가의 영웅!", winComm: "🌍 월드컵 트로피를 들어올렸다!! 온 국민이 열광한다!"
+    }
+  };
+
+  function getNum(key, fallback) {
+    var v = localStorage.getItem(key);
+    if (v === null) return fallback;
+    var n = Number(v);
+    return isNaN(n) ? fallback : n;
+  }
+
+  function getJson(key, fallback) {
+    var raw = localStorage.getItem(key);
+    if (raw === null) return fallback;
+    try {
+      var v = JSON.parse(raw);
+      return v === null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+
+  function numOr(v, f) {
+    var n = Number(v);
+    return isFinite(n) ? n : f;
+  }
+
+  function loadState() {
+    var logRaw = localStorage.getItem(KEYS.log);
+    var logs;
+    try { logs = logRaw ? JSON.parse(logRaw) : []; } catch (e) { logs = []; }
+    if (!Array.isArray(logs) || logs.length === 0) {
+      logs = ["17세 유스 입단. 목표는 월드클래스 & 몸값 2,000억!"];
+    }
+    var badges = getJson(KEYS.badges, []);
+    if (!Array.isArray(badges)) badges = [];
+    var shots = getJson(KEYS.shots, null);
+    if (!shots || typeof shots !== "object") shots = {};
+    shots = {
+      perfect: numOr(shots.perfect, 0),
+      banana: numOr(shots.banana, 0),
+      rocket: numOr(shots.rocket, 0),
+      panenka: numOr(shots.panenka, 0)
+    };
+    var cup = getJson(KEYS.cup, null);
+    if (!cup || typeof cup !== "object") cup = {};
+    cup = {
+      u: numOr(cup.u, -1),
+      w: numOr(cup.w, -1),
+      uw: numOr(cup.uw, 0),
+      ww: numOr(cup.ww, 0),
+      us: numOr(cup.us, -1),
+      ws: numOr(cup.ws, -1),
+      ps: numOr(cup.ps, 0)
+    };
+    var hadLegacyInjury = getNum(KEYS.injured, 0);
+    var injuryWeeks = Math.max(0, getNum(KEYS.injuryWeeks, hadLegacyInjury));
+    var injuryName = localStorage.getItem(KEYS.injuryName) || "";
+    if (injuryWeeks > 0 && !injuryName) injuryName = "햄스트링";
+    if (injuryWeeks <= 0) injuryWeeks = 0;
+    return {
+      week: getNum(KEYS.week, 1),
+      shoot: getNum(KEYS.shoot, 46),
+      pace: getNum(KEYS.pace, 45),
+      vision: getNum(KEYS.vision, 44),
+      stamina: getNum(KEYS.stamina, 100),
+      goals: getNum(KEYS.goals, 0),
+      best: getNum(KEYS.best, 0.1),
+      sound: localStorage.getItem(KEYS.sound) !== "0",
+      injured: getNum(KEYS.injured, 0),
+      streak: getNum(KEYS.streak, 0),
+      clubIdx: getNum(KEYS.club, -1),
+      hard: getNum(KEYS.hard, 0),
+      badges: badges,
+      sgoals: getNum(KEYS.sgoals, 0),
+      smiss: getNum(KEYS.smiss, 0),
+      titles: getNum(KEYS.titles, 0),
+      shots: shots,
+      cup: cup,
+      injuryWeeks: injuryWeeks,
+      injuryName: injuryName,
+      logs: logs.slice(0, 4)
+    };
+  }
+
+  var state = loadState();
+
+  function put(key) {
+    if (key === "logs") localStorage.setItem(KEYS.log, JSON.stringify(state.logs.slice(0, 4)));
+    else if (key === "badges") localStorage.setItem(KEYS.badges, JSON.stringify(state.badges));
+    else if (key === "shots") localStorage.setItem(KEYS.shots, JSON.stringify(state.shots));
+    else if (key === "cup") localStorage.setItem(KEYS.cup, JSON.stringify(state.cup));
+    else if (key === "clubIdx") localStorage.setItem(KEYS.club, String(state.clubIdx));
+    else if (key === "sound") localStorage.setItem(KEYS.sound, state.sound ? "1" : "0");
+    else localStorage.setItem(KEYS[key], String(state[key]));
+  }
+
+  function saveState() {
+    SAVE_KEYS.forEach(put);
+  }
+
+  function calcOvr() {
+    return Math.min(STAT_CAP, Math.round(state.shoot * 0.42 + state.pace * 0.30 + state.vision * 0.28));
+  }
+
+  function autoClubIdx(ovr) {
+    var idx = 0;
+    for (var i = 0; i < CLUBS.length; i++) {
+      if (ovr >= CLUBS[i].ovr) idx = i;
+    }
+    return idx;
+  }
+
+  function curClubIdx() {
+    var i = state.clubIdx;
+    if (i < 0) i = autoClubIdx(calcOvr());
+    if (i >= CLUBS.length) i = CLUBS.length - 1;
+    return i;
+  }
+
+  function currentClub(ovr) {
+    var ci = state.clubIdx >= 0 ? Math.min(state.clubIdx, CLUBS.length - 1) : autoClubIdx(ovr);
+    return CLUBS[ci];
+  }
+
+  function valueWithClub(ovr, club) {
+    var raw = Math.pow(Math.max(1, ovr - 36), 1.42) * 0.045 * club.mult + state.goals * 0.15;
+    return Math.max(0.1, Math.round(raw * 10) / 10);
+  }
+
+  function calcValue(ovr) {
+    var v = valueWithClub(ovr, currentClub(ovr));
+    /* v5: 부상 결장 중엔 몸값 15% 하락 */
+    if (state.injuryWeeks > 0) v = Math.max(0.1, Math.round(v * 0.85 * 10) / 10);
+    /* v6: 중상위 리그(분데스리가~)는 시즌 실축 1회당 몸값 -3% (최대 -12%, 시즌 종료 시 리셋) */
+    if (curClubIdx() >= 6 && state.smiss > 0) {
+      var dip = 1 - Math.min(0.12, state.smiss * 0.03);
+      v = Math.max(0.1, Math.round(v * dip * 10) / 10);
+    }
+    return v;
+  }
+
+  function formatValue(v) {
+    if (v >= 10000) return (v / 10000).toFixed(2) + "조";
+    if (v >= 100) return Math.round(v).toLocaleString() + "억";
+    return v.toFixed(1) + "억";
+  }
+
+  function getAge() {
+    return 17 + Math.floor((state.week - 1) / 8);
+  }
+
+  function seasonOf(week) {
+    return Math.floor((week - 1) / 8);
+  }
+
+  function seasonTarget() {
+    var i = curClubIdx();
+    return 3 + Math.floor(i / 2);
+  }
+
+  function pushLog(msg) {
+    state.logs.unshift(msg);
+    state.logs = state.logs.slice(0, 4);
+  }
+
+  /* ---------- badges (trophy shelf) ---------- */
+  var BADGES = [
+    { id: "first_goal", icon: "⚽", name: "데뷔골", desc: "첫 골을 터뜨렸다", test: function () { return state.goals >= 1; } },
+    { id: "goals10", icon: "🎯", name: "10골 클럽", desc: "통산 10골 달성", test: function () { return state.goals >= 10; } },
+    { id: "goals50", icon: "💥", name: "50골 클럽", desc: "통산 50골 달성", test: function () { return state.goals >= 50; } },
+    { id: "goals100", icon: "👑", name: "100골 클럽", desc: "통산 100골 달성", test: function () { return state.goals >= 100; } },
+    { id: "wonder", icon: "✨", name: "원더골", desc: "퍼펙트 슛으로 골 성공", test: function () { return state.shots.perfect >= 1; } },
+    { id: "banana", icon: "🍌", name: "감아차기 마스터", desc: "왼쪽 구석 퍼펙트 골", test: function () { return state.shots.banana >= 1; } },
+    { id: "rocket", icon: "🚀", name: "대포알 마스터", desc: "중앙 퍼펙트 골", test: function () { return state.shots.rocket >= 1; } },
+    { id: "panenka", icon: "🥄", name: "파넨카 마스터", desc: "오른쪽 구석 퍼펙트 골", test: function () { return state.shots.panenka >= 1; } },
+    { id: "streak3", icon: "🔥", name: "3연속 골", desc: "3경기 연속 골", test: function () { return state.streak >= 3; } },
+    { id: "streak5", icon: "🔥", name: "5연속 골", desc: "5경기 연속 골", test: function () { return state.streak >= 5; } },
+    { id: "streak10", icon: "🌋", name: "10연속 골", desc: "10경기 연속 골", test: function () { return state.streak >= 10; } },
+    { id: "ovr60", icon: "📈", name: "OVR 60", desc: "OVR 60 달성", test: function (c) { return c.ovr >= 60; } },
+    { id: "ovr70", icon: "📈", name: "OVR 70", desc: "OVR 70 달성", test: function (c) { return c.ovr >= 70; } },
+    { id: "ovr80", icon: "⭐", name: "OVR 80", desc: "OVR 80 달성", test: function (c) { return c.ovr >= 80; } },
+    { id: "ovr90", icon: "🌟", name: "OVR 90", desc: "OVR 90 달성", test: function (c) { return c.ovr >= 90; } },
+    { id: "ovr100", icon: "💫", name: "한계 돌파", desc: "OVR 100 달성 (스탯 한계 120)", test: function (c) { return c.ovr >= 100; } },
+    { id: "ovr110", icon: "🌠", name: "OVR 110", desc: "OVR 110 달성", test: function (c) { return c.ovr >= 110; } },
+    { id: "val100", icon: "💰", name: "몸값 100억", desc: "몸값 100억 돌파", test: function (c) { return c.val >= 100; } },
+    { id: "val1000", icon: "💎", name: "몸값 1,000억", desc: "몸값 1,000억 돌파", test: function (c) { return c.val >= 1000; } },
+    { id: "val10000", icon: "🤑", name: "몸값 1조", desc: "몸값 1조 돌파", test: function (c) { return c.val >= 10000; } },
+    { id: "league_k1", icon: "🇰🇷", name: "K리그1 입성", desc: "K리그1 무대 입성", test: function (c) { return c.clubIdx >= CLUB_K1; } },
+    { id: "league_bundes", icon: "🇩🇪", name: "분데스리가 입성", desc: "분데스리가 무대 입성", test: function (c) { return c.clubIdx >= CLUB_BUNDES; } },
+    { id: "league_epl", icon: "🦁", name: "프리미어리그 입성", desc: "프리미어리그 무대 입성", test: function (c) { return c.clubIdx >= CLUB_EPL; } },
+    { id: "league_wc", icon: "🌍", name: "월드컵 대표팀", desc: "월드컵 국가대표 발탁", test: function (c) { return c.clubIdx >= CLUB_WC; } },
+    { id: "league_ballon", icon: "🏅", name: "발롱도르 레전드", desc: "발롱도르 레전드 등극", test: function (c) { return c.clubIdx >= CLUB_BALLON; } },
+    { id: "league_hall", icon: "🏛️", name: "레전드 전당", desc: "레전드 전당 입성", test: function (c) { return c.clubIdx >= CLUB_HALL; } },
+    { id: "title", icon: "🏆", name: "첫 리그 우승", desc: "시즌 리그 우승 달성", test: function () { return state.titles >= 1; } },
+    { id: "perfect_season", icon: "🛡️", name: "무패 우승", desc: "실축 없이 시즌 우승", test: function () { return state.cup.ps >= 1; } },
+    { id: "ucl_win", icon: "🏆", name: "챔스 제패", desc: "UEFA 챔피언스리그 우승", test: function () { return state.cup.uw >= 1; } },
+    { id: "wc_win", icon: "🌍", name: "월드컵 우승", desc: "월드컵 우승", test: function () { return state.cup.ww >= 1; } },
+    { id: "hard_offer", icon: "✍️", name: "승부사", desc: "도전 오퍼 수락", test: function () { return state.hard >= 1; } }
+  ];
+
+  function evaluateBadges(announce) {
+    var ovr = calcOvr();
+    var ctx = { ovr: ovr, val: calcValue(ovr), clubIdx: curClubIdx() };
+    var newly = [];
+    BADGES.forEach(function (b) {
+      if (state.badges.indexOf(b.id) >= 0) return;
+      var ok = false;
+      try { ok = !!b.test(ctx); } catch (e) { ok = false; }
+      if (ok) { state.badges.push(b.id); newly.push(b); }
+    });
+    if (newly.length && !announce) {
+      put("badges");
+    }
+    if (announce && newly.length) {
+      newly.forEach(function (b) { pushLog("🏆 업적 달성: " + b.name); });
+      var text = "🏆 업적: " + newly[0].name + (newly.length > 1 ? " 외 " + (newly.length - 1) + "개" : "");
+      setTimeout(function () { showToast(text); }, 1100);
+      beep(880, 0.16, "triangle");
+    }
+    return newly;
+  }
+
+  var audioCtx = null;
+  function getAC() {
+    if (!state.sound) return null;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+
+  function beep(freq, dur, type) {
+    var ac = getAC();
+    if (!ac) return;
+    try {
+      var osc = ac.createOscillator();
+      var gain = ac.createGain();
+      osc.type = type || "triangle";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, ac.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start();
+      osc.stop(ac.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function vibrate(pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+  }
+
+  function sfxKick(power) {
+    var ac = getAC();
+    if (!ac) return;
+    try {
+      var t = ac.currentTime;
+      // Punchy bass thump
+      var osc = ac.createOscillator();
+      var g = ac.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(power ? 210 : 165, t);
+      osc.frequency.exponentialRampToValueAtTime(38, t + 0.14);
+      g.gain.setValueAtTime(power ? 0.34 : 0.24, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      osc.connect(g); g.connect(ac.destination);
+      osc.start(t); osc.stop(t + 0.17);
+
+      // Snap click noise
+      var len = Math.floor(ac.sampleRate * 0.06);
+      var buf = ac.createBuffer(1, len, ac.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var noise = ac.createBufferSource();
+      noise.buffer = buf;
+      var filt = ac.createBiquadFilter();
+      filt.type = "bandpass";
+      filt.frequency.value = 1100;
+      var ng = ac.createGain();
+      ng.gain.setValueAtTime(power ? 0.22 : 0.14, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+      noise.connect(filt); filt.connect(ng); ng.connect(ac.destination);
+      noise.start(t);
+    } catch (e) {}
+  }
+
+  function sfxGoal(isPerfect) {
+    var ac = getAC();
+    if (!ac) return;
+    try {
+      var t = ac.currentTime;
+      // Net swish
+      var len = Math.floor(ac.sampleRate * 0.28);
+      var buf = ac.createBuffer(1, len, ac.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        var env = Math.sin((i / len) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env * 0.5;
+      }
+      var ns = ac.createBufferSource();
+      ns.buffer = buf;
+      var f = ac.createBiquadFilter();
+      f.type = "highpass";
+      f.frequency.value = 1600;
+      var g = ac.createGain();
+      g.gain.setValueAtTime(isPerfect ? 0.28 : 0.2, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      ns.connect(f); f.connect(g); g.connect(ac.destination);
+      ns.start(t);
+
+      // Stadium brass chord
+      var notes = isPerfect ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+      notes.forEach(function (freq, idx) {
+        var o = ac.createOscillator();
+        var og = ac.createGain();
+        o.type = "triangle";
+        o.frequency.value = freq;
+        var st = t + idx * 0.05;
+        og.gain.setValueAtTime(0.001, st);
+        og.gain.linearRampToValueAtTime(0.11, st + 0.025);
+        og.gain.exponentialRampToValueAtTime(0.001, st + (isPerfect ? 0.55 : 0.36));
+        o.connect(og); og.connect(ac.destination);
+        o.start(st); o.stop(st + 0.6);
+      });
+    } catch (e) {}
+  }
+
+  function sfxSave() {
+    var ac = getAC();
+    if (!ac) return;
+    try {
+      var t = ac.currentTime;
+      var o = ac.createOscillator();
+      var g = ac.createGain();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(220, t);
+      o.frequency.exponentialRampToValueAtTime(115, t + 0.28);
+      g.gain.setValueAtTime(0.1, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t); o.stop(t + 0.31);
+    } catch (e) {}
+  }
+
+  function sfxWhoosh(level) {
+    var ac = getAC();
+    if (!ac) return;
+    try {
+      var t = ac.currentTime;
+      var len = Math.floor(ac.sampleRate * 0.24);
+      var buf = ac.createBuffer(1, len, ac.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        var env = Math.sin((i / len) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+      var src = ac.createBufferSource();
+      src.buffer = buf;
+      var f = ac.createBiquadFilter();
+      f.type = "bandpass";
+      f.Q.value = 1.1;
+      f.frequency.setValueAtTime(420, t);
+      f.frequency.exponentialRampToValueAtTime(2600, t + 0.2);
+      var g = ac.createGain();
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.16 * (level || 0.7), t + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      src.connect(f); f.connect(g); g.connect(ac.destination);
+      src.start(t);
+    } catch (e) {}
+  }
+
+  function sfxPost() {
+    var ac = getAC();
+    if (!ac) return;
+    try {
+      var t = ac.currentTime;
+      [740, 1108, 1660].forEach(function (freq, i) {
+        var o = ac.createOscillator();
+        var g = ac.createGain();
+        o.type = i === 0 ? "square" : "triangle";
+        o.frequency.setValueAtTime(freq, t);
+        o.frequency.exponentialRampToValueAtTime(freq * 0.94, t + 0.5);
+        g.gain.setValueAtTime(i === 0 ? 0.15 : 0.09, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + (i === 0 ? 0.55 : 0.35));
+        o.connect(g); g.connect(ac.destination);
+        o.start(t); o.stop(t + 0.6);
+      });
+      var len = Math.floor(ac.sampleRate * 0.04);
+      var buf = ac.createBuffer(1, len, ac.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = ac.createBufferSource();
+      src.buffer = buf;
+      var hf = ac.createBiquadFilter();
+      hf.type = "highpass";
+      hf.frequency.value = 2400;
+      var ng = ac.createGain();
+      ng.gain.setValueAtTime(0.22, t);
+      src.connect(hf); hf.connect(ng); ng.connect(ac.destination);
+      src.start(t);
+    } catch (e) {}
+  }
+
+  function sfxCheer(big) {
+    var ac = getAC();
+    if (!ac) return;
+    try {
+      var t = ac.currentTime;
+      var dur = big ? 1.1 : 0.75;
+      var len = Math.floor(ac.sampleRate * dur);
+      var buf = ac.createBuffer(1, len, ac.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        var u = i / len;
+        var env = u < 0.15 ? u / 0.15 : Math.pow(1 - (u - 0.15) / 0.85, 1.4);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+      var src = ac.createBufferSource();
+      src.buffer = buf;
+      var f = ac.createBiquadFilter();
+      f.type = "bandpass";
+      f.frequency.value = big ? 900 : 700;
+      f.Q.value = 0.6;
+      var g = ac.createGain();
+      g.gain.setValueAtTime(big ? 0.12 : 0.08, t);
+      src.connect(f); f.connect(g); g.connect(ac.destination);
+      src.start(t);
+    } catch (e) {}
+  }
+
+  var els = {
+    ovrNum: document.getElementById("ovrNum"),
+    clubName: document.getElementById("clubName"),
+    hardChip: document.getElementById("hardChip"),
+    streakChip: document.getElementById("streakChip"),
+    injuryChip: document.getElementById("injuryChip"),
+    riskChip: document.getElementById("riskChip"),
+    staminaLabel: document.getElementById("staminaLabel"),
+    injuryBanner: document.getElementById("injuryBanner"),
+    injuryBannerName: document.getElementById("injuryBannerName"),
+    injuryBannerWeeks: document.getElementById("injuryBannerWeeks"),
+    ageWeek: document.getElementById("ageWeek"),
+    marketVal: document.getElementById("marketVal"),
+    goalsNum: document.getElementById("goalsNum"),
+    bestVal: document.getElementById("bestVal"),
+    staminaFill: document.getElementById("staminaFill"),
+    staminaVal: document.getElementById("staminaVal"),
+    sShoot: document.getElementById("sShoot"),
+    sPace: document.getElementById("sPace"),
+    sVision: document.getElementById("sVision"),
+    commentary: document.getElementById("commentary"),
+    logList: document.getElementById("logList"),
+    nextClub: document.getElementById("nextClub"),
+    shotPanel: document.getElementById("shotPanel"),
+    shotTitle: document.getElementById("shotTitle"),
+    shotHint: document.getElementById("shotHint"),
+    clutchChip: document.getElementById("clutchChip"),
+    powerTrack: document.getElementById("powerTrack"),
+    goodZone: document.getElementById("goodZone"),
+    goldZone: document.getElementById("goldZone"),
+    powerFill: document.getElementById("powerFill"),
+    powerMarker: document.getElementById("powerMarker"),
+    shootBtn: document.getElementById("shootBtn"),
+    shootBtnMain: document.getElementById("shootBtnMain"),
+    shootBtnSub: document.getElementById("shootBtnSub"),
+    gaugeBox: document.getElementById("gaugeBox"),
+    trainRow: document.getElementById("trainRow"),
+    trShoot: document.getElementById("trShoot"),
+    trPace: document.getElementById("trPace"),
+    trVision: document.getElementById("trVision"),
+    trShootSub: document.getElementById("trShootSub"),
+    trPaceSub: document.getElementById("trPaceSub"),
+    trVisionSub: document.getElementById("trVisionSub"),
+    trRest: document.getElementById("trRest"),
+    trRestName: document.getElementById("trRestName"),
+    trRestSub: document.getElementById("trRestSub"),
+    aimMarker: document.getElementById("aimMarker"),
+    trajPath: document.getElementById("trajPath"),
+    openZone: document.getElementById("openZone"),
+    keeperTell: document.getElementById("keeperTell"),
+    spots: {
+      left: document.getElementById("spotLeft"),
+      center: document.getElementById("spotCenter"),
+      right: document.getElementById("spotRight")
+    },
+    goalWrap: document.querySelector(".goal-wrap"),
+    fieldStage: document.getElementById("fieldStage"),
+    goalSvg: document.getElementById("goalSvg"),
+    goalNet: document.getElementById("goalNet"),
+    goalBanner: document.getElementById("goalBanner"),
+    statToast: document.getElementById("statToast"),
+    flashOverlay: document.getElementById("flashOverlay"),
+    fxCanvas: document.getElementById("fxCanvas"),
+    ball: document.getElementById("ball"),
+    ballShadow: document.getElementById("ballShadow"),
+    playerWrap: document.getElementById("playerWrap"),
+    keeper: document.getElementById("keeper"),
+    keeperScale: document.getElementById("keeperScale"),
+    keeperShirt: document.getElementById("keeperShirt"),
+    keeperArmL: document.getElementById("keeperArmL"),
+    keeperArmR: document.getElementById("keeperArmR"),
+    soundBtn: document.getElementById("soundBtn"),
+    resetConfirm: document.getElementById("resetConfirm"),
+    openResetBtn: document.getElementById("openResetBtn"),
+    cancelReset: document.getElementById("cancelReset"),
+    doReset: document.getElementById("doReset"),
+    retireBox: document.getElementById("retireBox"),
+    retireTitle: document.getElementById("retireTitle"),
+    retireBody: document.getElementById("retireBody"),
+    playAgainBtn: document.getElementById("playAgainBtn"),
+    seasonVal: document.getElementById("seasonVal"),
+    seasonFill: document.getElementById("seasonFill"),
+    seasonSub: document.getElementById("seasonSub"),
+    trophyCard: document.getElementById("trophyCard"),
+    trophyCount: document.getElementById("trophyCount"),
+    trophySub: document.getElementById("trophySub"),
+    cupUclStatus: document.getElementById("cupUclStatus"),
+    cupWcStatus: document.getElementById("cupWcStatus"),
+    cupUclBtn: document.getElementById("cupUclBtn"),
+    cupWcBtn: document.getElementById("cupWcBtn"),
+    cupUclQuit: document.getElementById("cupUclQuit"),
+    cupWcQuit: document.getElementById("cupWcQuit"),
+    offerModal: document.getElementById("offerModal"),
+    offerSub: document.getElementById("offerSub"),
+    offerA: document.getElementById("offerA"),
+    offerB: document.getElementById("offerB"),
+    offerAClub: document.getElementById("offerAClub"),
+    offerALine: document.getElementById("offerALine"),
+    offerADesc: document.getElementById("offerADesc"),
+    offerBClub: document.getElementById("offerBClub"),
+    offerBLine: document.getElementById("offerBLine"),
+    offerBDesc: document.getElementById("offerBDesc"),
+    trophySummary: document.getElementById("trophySummary"),
+    badgeGrid: document.getElementById("badgeGrid"),
+    ladderList: document.getElementById("ladderList"),
+    /* v4: single-screen layout */
+    panePlay: document.getElementById("panePlay"),
+    paneCareer: document.getElementById("paneCareer"),
+    paneTrophy: document.getElementById("paneTrophy"),
+    tabbar: document.getElementById("tabbar"),
+    /* v7: 첫 화면 컵 배지 */
+    cupCard: document.getElementById("cupCard"),
+    cupBadgeUcl: document.getElementById("cupBadgeUcl"),
+    cupBadgeWc: document.getElementById("cupBadgeWc"),
+    cupBadgeUclWins: document.getElementById("cupBadgeUclWins"),
+    cupBadgeWcWins: document.getElementById("cupBadgeWcWins"),
+    cupBadgeUclPill: document.getElementById("cupBadgeUclPill"),
+    cupBadgeWcPill: document.getElementById("cupBadgeWcPill"),
+    cupBadgeUclSub: document.getElementById("cupBadgeUclSub"),
+    cupBadgeWcSub: document.getElementById("cupBadgeWcSub"),
+    sShootFill: document.getElementById("sShootFill"),
+    sPaceFill: document.getElementById("sPaceFill"),
+    sVisionFill: document.getElementById("sVisionFill")
+  };
+
+  /* ---------- transfer offers ---------- */
+  function pendingOffer() {
+    var next = curClubIdx() + 1;
+    if (next >= CLUBS.length) return null;
+    var ovr = calcOvr();
+    if (ovr < CLUBS[next].ovr) return null;
+    return { a: next, b: (next + 1 < CLUBS.length ? next + 1 : -1) };
+  }
+
+  function renderOffer() {
+    var p = pendingOffer();
+    if (!p || shotActive || shotAnimating) {
+      els.offerModal.classList.remove("show");
+      return;
+    }
+    var ovr = calcOvr();
+    var a = CLUBS[p.a];
+    var b = p.b >= 0 ? CLUBS[p.b] : null;
+    els.offerAClub.textContent = a.name;
+    els.offerALine.textContent = "예상 몸값 " + formatValue(valueWithClub(ovr, a)) + " · 골키퍼 " + a.gkn + "급";
+    els.offerADesc.textContent = "기본 난이도로 안정적으로 성장";
+    if (b) {
+      els.offerB.style.display = "";
+      els.offerBClub.textContent = b.name;
+      els.offerBLine.textContent = "예상 몸값 " + formatValue(valueWithClub(ovr, b)) + " · 골키퍼 " + b.gkn + "급";
+      els.offerBDesc.textContent = "한 단계 건너뛰기! 계약금 슈팅 +3 · 골키퍼·타이밍 난이도 상승";
+      els.offerSub.textContent = "OVR " + ovr + " 달성! 두 구단에서 오퍼가 왔어요. 선택 전까지 경기를 뛸 수 없어요.";
+    } else {
+      els.offerB.style.display = "none";
+      els.offerSub.textContent = "OVR " + ovr + " 달성! 최고 무대에서 오퍼가 왔어요.";
+    }
+    els.offerModal.classList.add("show");
+  }
+
+  function acceptOffer(which) {
+    var p = pendingOffer();
+    if (!p) return;
+    var useB = which === "b" && p.b >= 0;
+    var idx = useB ? p.b : p.a;
+    state.clubIdx = idx;
+    if (useB) {
+      state.hard = 1;
+      state.shoot = Math.min(STAT_CAP, state.shoot + 3);
+      pushLog("✍️ 도전 오퍼 수락! " + CLUBS[idx].name + " 입단 (계약금 슈팅 +3)");
+      els.commentary.textContent = "🔥 파격 오퍼 수락! " + CLUBS[idx].name + "의 주전을 꿰찼다! (도전 모드)";
+    } else {
+      state.hard = 0;
+      pushLog("✍️ 이적 완료! " + CLUBS[idx].name + " 입단!");
+      els.commentary.textContent = "🎉 " + CLUBS[idx].name + " 입단 확정! 새 유니폼을 입었다!";
+    }
+    els.offerModal.classList.remove("show");
+    beep(660, 0.14, "triangle");
+    setTimeout(function () { beep(880, 0.22, "triangle"); }, 110);
+    evaluateBadges(true);
+    saveState();
+    render(true);
+  }
+
+  /* ---------- cup tournaments ---------- */
+  var cupMode = null;   // "ucl" | "wc" | null
+  var cupRound = 0;
+
+  function cupStatus(mode) {
+    var c = CUP[mode];
+    var season = seasonOf(state.week);
+    if (curClubIdx() < c.unlockIdx) return { state: "locked" };
+    if (cupMode === mode) return { state: "active", round: cupRound };
+    if (state.cup[c.key] === season) return { state: "done", won: state.cup[c.seasonKey] === season };
+    return { state: "ready" };
+  }
+
+  function renderCup() {
+    var blocked = shotActive || shotAnimating || getAge() >= 36 || !!pendingOffer();
+    ["ucl", "wc"].forEach(function (mode) {
+      var c = CUP[mode];
+      var st = cupStatus(mode);
+      var sEl = mode === "ucl" ? els.cupUclStatus : els.cupWcStatus;
+      var bEl = mode === "ucl" ? els.cupUclBtn : els.cupWcBtn;
+      var qEl = mode === "ucl" ? els.cupUclQuit : els.cupWcQuit;
+      var wins = state.cup[c.winKey] || 0;
+      qEl.style.display = "none";
+      if (st.state === "locked") {
+        sEl.textContent = "🔒 " + CLUBS[c.unlockIdx].name + " 입성 시 개방";
+        bEl.textContent = "잠김";
+        bEl.disabled = true;
+      } else if (st.state === "active") {
+        sEl.textContent = "🔥 " + c.rounds[st.round] + " 차례 (" + st.round + "/" + c.rounds.length + " 통과) · 통산 우승 " + wins + "회";
+        bEl.textContent = c.rounds[st.round] + " 도전 ▶";
+        bEl.disabled = blocked;
+        qEl.style.display = "";
+      } else if (st.state === "done") {
+        sEl.textContent = st.won
+          ? ("🏆 이번 시즌 우승! (통산 " + wins + "회) — 다음 시즌 재도전")
+          : ("이번 시즌 탈락 — 다음 시즌 재도전 (통산 " + wins + "회 우승)");
+        bEl.textContent = st.won ? "🏆 우승" : "탈락";
+        bEl.disabled = true;
+      } else {
+        sEl.textContent = c.rounds.join(" → ") + " · 통산 우승 " + wins + "회";
+        bEl.textContent = "도전";
+        bEl.disabled = blocked;
+      }
+    });
+    renderCupBadges();
+  }
+
+  /* v7: 첫 화면 컵 배지 — 기존 cupStatus() 규칙을 그대로 표시하고, 출전 가능·진행 중이면 바로 도전에 연결 */
+  function renderCupBadges() {
+    var weeksLeft = 8 - ((state.week - 1) % 8);
+    [["ucl", els.cupBadgeUcl, els.cupBadgeUclWins, els.cupBadgeUclPill, els.cupBadgeUclSub],
+     ["wc", els.cupBadgeWc, els.cupBadgeWcWins, els.cupBadgeWcPill, els.cupBadgeWcSub]
+    ].forEach(function (row) {
+      var mode = row[0], bEl = row[1], wEl = row[2], pEl = row[3], sEl = row[4];
+      var c = CUP[mode];
+      var st = cupStatus(mode);
+      var wins = state.cup[c.winKey] || 0;
+      var cls, pill, sub;
+      if (st.state === "locked") {
+        var need = CLUBS[c.unlockIdx];
+        cls = "locked"; pill = "🔒 OVR " + need.ovr; sub = need.name + " 입성 시 개방";
+      } else if (st.state === "active") {
+        cls = "active"; pill = "🔥 " + c.rounds[st.round]; sub = c.rounds[st.round] + " 차례 · " + st.round + "/" + c.rounds.length + " 통과";
+      } else if (st.state === "done") {
+        if (st.won) { cls = "done-won"; pill = "🏆 우승"; sub = "다음 시즌까지 " + weeksLeft + "주"; }
+        else { cls = "done-out"; pill = "탈락"; sub = "다음 시즌 재도전 · " + weeksLeft + "주"; }
+      } else {
+        cls = "ready"; pill = "출전 ▶"; sub = c.rounds.join("→") + " 도전";
+      }
+      bEl.className = "cup-badge " + cls;
+      wEl.textContent = wins + "회";
+      pEl.textContent = pill;
+      sEl.textContent = sub;
+      bEl.setAttribute("aria-label", c.name + " 우승 " + wins + "회 · " + sub + " · " + pill);
+    });
+  }
+
+  function onCupBadge(mode) {
+    var st = cupStatus(mode);
+    if (st.state === "locked" || st.state === "done") {
+      /* 잠김·종료 상태는 기록·리그 탭의 컵 카드에서 자세히 볼 수 있게 이동 */
+      setTab("career");
+      if (els.cupCard && els.cupCard.scrollIntoView) els.cupCard.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
+    if (shotActive || shotAnimating || getAge() >= 36 || pendingOffer()) return;
+    if (state.injuryWeeks > 0) {
+      els.commentary.textContent = "🏥 부상 중엔 뛸 수 없어요! 재활 치료(휴식)로 회복하세요.";
+      showToast("🏥 부상 " + state.injuryWeeks + "주 — 재활 후 출전!");
+      return;
+    }
+    onCupBtn(mode);
+  }
+
+  function onCupBtn(mode) {
+    if (shotActive || shotAnimating || getAge() >= 36 || pendingOffer()) return;
+    var st = cupStatus(mode);
+    if (st.state === "locked" || st.state === "done") return;
+    if (st.state === "ready") { cupMode = mode; cupRound = 0; }
+    /* v4: 컵 도전을 누르면 슛 화면(경기 탭)으로 바로 넘어간다 */
+    if (startMatch(true)) setTab("play");
+  }
+
+  function forfeitCup() {
+    if (!cupMode || shotActive) return;
+    var c = CUP[cupMode];
+    state.cup[c.key] = seasonOf(state.week);
+    pushLog("💨 " + c.name + " 기권 — 다음 시즌 재도전");
+    els.commentary.textContent = "아쉽게 기권... 다음 시즌에 다시 도전하자!";
+    cupMode = null;
+    cupRound = 0;
+    saveState();
+    render(false);
+  }
+
+  /* ---------- season objective ---------- */
+  var seasonMsg = null;
+
+  function seasonTargetFor(idx) {
+    /* v6: 중위~상위 리그 시즌 목표 골 수 상향 (v5: min(10, 3+idx/2)) */
+    return Math.min(12, 3 + Math.floor(idx * 0.55) + (idx >= 6 ? 1 : 0));
+  }
+
+  function finishSeason(prevSeason) {
+    var target = seasonTargetFor(curClubIdx());
+    var sg = state.sgoals;
+    var ageSeason = 17 + prevSeason;
+    if (sg >= target) {
+      state.titles += 1;
+      state.shoot = Math.min(STAT_CAP, state.shoot + 2);
+      state.pace = Math.min(STAT_CAP, state.pace + 2);
+      state.vision = Math.min(STAT_CAP, state.vision + 1);
+      var perfect = state.smiss === 0;
+      if (perfect) state.cup.ps += 1;
+      pushLog((perfect ? "🛡️ 무패 우승! " : "🏆 ") + ageSeason + "세 시즌 리그 우승! (통산 " + state.titles + "회)");
+      seasonMsg = "🏆 " + ageSeason + "세 시즌 리그 우승!" + (perfect ? " 무패 우승!" : " 슈팅+2·스피드+2·시야+1");
+    } else {
+      pushLog("시즌 종료 — 리그 우승 실패 (" + sg + "/" + target + "골)");
+      seasonMsg = "시즌 종료 (" + sg + "/" + target + "골) — 다음 시즌엔 우승!";
+    }
+    state.sgoals = 0;
+    state.smiss = 0;
+  }
+
+  function advanceWeek() {
+    var before = seasonOf(state.week);
+    state.week += 1;
+    if (seasonOf(state.week) > before) finishSeason(before);
+  }
+
+  function flushSeasonMsg() {
+    if (!seasonMsg) return;
+    var sm = seasonMsg;
+    seasonMsg = null;
+    els.commentary.textContent = (els.commentary.textContent + " " + sm).trim();
+    setTimeout(function () { showToast(sm); }, 3400);
+  }
+
+  /* ---------- render ---------- */
+  function render(bump) {
+    var ovr = calcOvr();
+    if (state.clubIdx < 0) state.clubIdx = autoClubIdx(ovr);
+    if (state.clubIdx >= CLUBS.length) state.clubIdx = CLUBS.length - 1;
+    var club = CLUBS[state.clubIdx];
+    var val = calcValue(ovr);
+    if (val > state.best) {
+      state.best = val;
+      put("best");
+    }
+    els.ovrNum.textContent = ovr;
+    if (bump) {
+      els.ovrNum.classList.remove("bump");
+      void els.ovrNum.offsetWidth;
+      els.ovrNum.classList.add("bump");
+    }
+    els.clubName.textContent = club.name;
+    els.hardChip.classList.toggle("show", !!state.hard);
+    els.streakChip.textContent = "🔥 " + state.streak + "연속 골";
+    els.streakChip.classList.toggle("show", state.streak >= 2);
+    els.ageWeek.textContent = getAge() + "세 · " + state.week + "주차";
+    els.marketVal.textContent = formatValue(val);
+    els.goalsNum.textContent = state.goals + "골";
+    els.bestVal.textContent = formatValue(state.best);
+
+    els.sShoot.textContent = state.shoot;
+    els.sPace.textContent = state.pace;
+    els.sVision.textContent = state.vision;
+    els.sShootFill.style.width = Math.min(100, Math.round((state.shoot / STAT_CAP) * 100)) + "%";
+    els.sPaceFill.style.width = Math.min(100, Math.round((state.pace / STAT_CAP) * 100)) + "%";
+    els.sVisionFill.style.width = Math.min(100, Math.round((state.vision / STAT_CAP) * 100)) + "%";
+
+    els.staminaFill.style.width = state.stamina + "%";
+    els.staminaFill.classList.remove("warn", "low");
+    if (state.stamina <= 15) els.staminaFill.classList.add("low");
+    else if (state.stamina <= 30) els.staminaFill.classList.add("warn");
+    els.staminaVal.textContent = state.stamina + "%";
+
+    /* v5: 부상 상태·위험 표시 */
+    var injuredNow = state.injuryWeeks > 0;
+    var isDanger = !injuredNow && state.stamina <= 15;
+    els.injuryChip.textContent = "🏥 부상 " + state.injuryWeeks + "주";
+    els.injuryChip.classList.toggle("show", injuredNow);
+    els.riskChip.classList.toggle("show", isDanger);
+    els.staminaLabel.hidden = isDanger;
+    els.injuryBanner.hidden = !injuredNow;
+    if (injuredNow) {
+      els.injuryBannerName.textContent = state.injuryName || "부상";
+      els.injuryBannerWeeks.textContent = state.injuryWeeks + "주";
+    }
+
+    var nxt = CLUBS[state.clubIdx + 1];
+    els.nextClub.textContent = nxt ? ("다음 승급: " + nxt.name + " (OVR " + nxt.ovr + ")") : "🏛️ 최고 등급 달성!";
+
+    els.logList.innerHTML = "";
+    state.logs.forEach(function (line) {
+      var div = document.createElement("div");
+      div.className = "log-item";
+      div.textContent = line;
+      els.logList.appendChild(div);
+    });
+
+    els.soundBtn.textContent = state.sound ? "효과음 켜짐" : "효과음 꺼짐";
+
+    // Season objective card
+    var target = seasonTargetFor(state.clubIdx);
+    var weeksLeft = 8 - ((state.week - 1) % 8);
+    els.seasonVal.textContent = state.sgoals + "/" + target + "골";
+    els.seasonFill.style.width = Math.min(100, Math.round((state.sgoals / target) * 100)) + "%";
+    els.seasonSub.textContent = "남은 " + weeksLeft + "주 · 실축 " + state.smiss + "회 · 우승 시 슈팅+2·스피드+2·시야+1";
+
+    // Trophy card
+    els.trophyCount.textContent = state.badges.length + "/" + BADGES.length;
+    els.trophySub.textContent = "리그 우승 " + state.titles + "회 · 챔스 " + state.cup.uw + "회 · 월드컵 " + state.cup.ww + "회";
+
+    renderCup();
+
+    var retired = getAge() >= 36;
+    els.retireBox.classList.toggle("show", retired);
+    if (retired) {
+      var hall = curClubIdx() >= CLUB_HALL;
+      els.retireTitle.textContent = "은퇴! " + club.name + (hall ? " · 전당 헌액 🏛️" : "");
+      els.retireBody.textContent = "최종 OVR " + ovr + " · 통산 " + state.goals + "골 · 최고 몸값 " + formatValue(state.best) + " · 리그 우승 " + state.titles + "회" + (hall ? " — 레전드 전당에 영원히 남습니다!" : "");
+    }
+
+    renderOffer();
+
+    /* v5: 한 화면 선수 육성 4버튼 — 부상 중엔 고강도 훈련 잠금, 재활만 열림 */
+    els.trShoot.textContent = state.shoot;
+    els.trPace.textContent = state.pace;
+    els.trVision.textContent = state.vision;
+    els.trShootSub.textContent = state.shoot >= STAT_CAP ? "한계치 MAX" : "+2~4 · 체력-18";
+    els.trPaceSub.textContent = state.pace >= STAT_CAP ? "한계치 MAX" : "+2~4 · 체력-18";
+    els.trVisionSub.textContent = state.vision >= STAT_CAP ? "한계치 MAX" : "+2~4 · 체력-16";
+    els.trShoot.parentNode.parentNode.classList.toggle("maxed", state.shoot >= STAT_CAP);
+    els.trPace.parentNode.parentNode.classList.toggle("maxed", state.pace >= STAT_CAP);
+    els.trVision.parentNode.parentNode.classList.toggle("maxed", state.vision >= STAT_CAP);
+    els.trRestName.textContent = injuredNow ? "🛌 재활 치료" : "휴식/회복";
+    els.trRestSub.textContent = injuredNow ? "1주 경과 · 체력+32" : "체력 +38";
+    els.trRest.classList.toggle("rehab", injuredNow);
+
+    var locked = retired || shotActive || shotAnimating || !!pendingOffer() || !!cupMode;
+    var trBtns = els.trainRow.querySelectorAll("button[data-act]");
+    trBtns.forEach(function (b) {
+      var isRest = b.getAttribute("data-act") === "rest";
+      b.disabled = isRest ? locked : (locked || injuredNow);
+    });
+    refreshShootBtn();
+  }
+
+  /* ---------- v5: 부상 결장 시스템 ---------- */
+  var lowPush = 0; // 저체력 연속 강행 횟수 (연속일수록 부상 확률 상승)
+  var INJURY_KINDS = ["햄스트링", "발목 염좌", "허벅지 근육통", "무릎 타박상", "종아리 근육통", "사타구니 염좌"];
+
+  function injuryRisk(stamina) {
+    if (stamina > 30) return 0;
+    var base = stamina <= 10 ? 0.60 : stamina <= 20 ? 0.35 : 0.15;
+    return Math.min(0.9, base + lowPush * 0.05);
+  }
+
+  function triggerInjury() {
+    var nm = INJURY_KINDS[Math.floor(Math.random() * INJURY_KINDS.length)];
+    var wks = 2 + Math.floor(Math.random() * 3); // 2~4주 결장
+    state.injuryWeeks = wks;
+    state.injuryName = nm;
+    state.streak = 0;
+    lowPush = 0;
+    put("injuryWeeks");
+    put("injuryName");
+    pushLog("🏥 부상! " + nm + " — " + wks + "주 결장 (몸값 -15%)");
+    beep(140, 0.32, "sawtooth");
+    vibrate([60, 40, 120]);
+    setTimeout(function () { showToast("🏥 " + nm + " · " + wks + "주 결장!"); }, 1700);
+    return nm;
+  }
+
+  function rollInjury(preStamina) {
+    if (preStamina > 30) { lowPush = 0; return false; }
+    var chance = injuryRisk(preStamina);
+    if (Math.random() < chance) { triggerInjury(); return true; }
+    lowPush += 1;
+    return false;
+  }
+
+  function refreshShootBtn() {
+    var inj = state.injuryWeeks > 0;
+    var retired = getAge() >= 36;
+    var main = els.shootBtnMain, sub = els.shootBtnSub;
+    var risk = !inj && state.stamina <= 15;
+    var caution = !inj && state.stamina > 15 && state.stamina <= 30;
+    els.shootBtn.classList.toggle("injured", inj);
+    els.shootBtn.classList.toggle("risk", risk);
+    els.shootBtn.classList.toggle("caution", caution);
+    els.shootBtn.classList.toggle("holding", charging && !tapMode);
+    els.shootBtn.classList.toggle("armed", charging && tapMode);
+    if (inj) {
+      els.shootBtn.disabled = true;
+      main.textContent = "🏥 부상 결장 (" + state.injuryWeeks + "주 남음)";
+      sub.textContent = (state.injuryName || "부상") + " · 아래 재활 치료로 회복";
+      return;
+    }
+    if (shotAnimating) {
+      els.shootBtn.disabled = true;
+      main.textContent = "⚽ 슛 발사!!";
+      sub.textContent = "골키퍼와의 승부...";
+      return;
+    }
+    if (shotActive) {
+      els.shootBtn.disabled = false;
+      if (charging) {
+        if (tapMode) { main.textContent = "👆 골드에서 한 번 더 탭!"; sub.textContent = "게이지가 골드에 들어오면 바로 탭!"; }
+        else { main.textContent = "🎯 골드에서 떼기!"; sub.textContent = "게이지가 골드일 때 손을 떼면 발사"; }
+      } else {
+        main.textContent = "⚽ 슛! (게이지 시작)";
+        sub.textContent = "누르면 게이지가 움직여요 · 골드에서 떼기/탭";
+      }
+      return;
+    }
+    if (retired) {
+      els.shootBtn.disabled = true;
+      main.textContent = "커리어 마감";
+      sub.textContent = "새 시즌으로 다시 도전!";
+      return;
+    }
+    els.shootBtn.disabled = !!pendingOffer();
+    if (cupMode) {
+      var c = CUP[cupMode];
+      main.textContent = "🏆 " + c.rounds[Math.min(cupRound, c.rounds.length - 1)] + " 슛!";
+      sub.textContent = c.name + " · 누르면 게이지 등장";
+    } else {
+      main.textContent = "⚽ 슛! (경기 출전)";
+      if (state.stamina <= 30) {
+        sub.textContent = "⚠️ 체력 " + state.stamina + "% · 부상 위험 " + Math.round(injuryRisk(state.stamina) * 100) + "%";
+      } else {
+        sub.textContent = "누르면 게이지 시작 · 빈 구석은 골대 직접 조준!";
+      }
+    }
+  }
+
+  /* ---------- training / rest ---------- */
+  function busyNow() {
+    return shotActive || shotAnimating || getAge() >= 36 || !!pendingOffer() || !!cupMode;
+  }
+
+  function train(kind) {
+    if (busyNow()) return;
+    if (state.injuryWeeks > 0) {
+      els.commentary.textContent = "🏥 부상 중엔 고강도 훈련 금지! 재활 치료로 회복하세요.";
+      return;
+    }
+
+    if (state[kind] >= STAT_CAP) {
+      els.commentary.textContent = "🔥 이 능력치는 이미 한계치(" + STAT_CAP + ")! 다른 훈련을 해보세요.";
+      return;
+    }
+
+    var cost = kind === "vision" ? 16 : 18;
+    var gain = 2 + Math.floor(Math.random() * 3);
+    var label = kind === "shoot" ? "슈팅" : kind === "pace" ? "스피드" : "시야/패스";
+
+    if (rollInjury(state.stamina)) {
+      state.stamina = Math.max(0, state.stamina - cost);
+      advanceWeek();
+      els.commentary.textContent = "🏥 무리한 " + label + " 훈련! " + state.injuryName + " — " + state.injuryWeeks + "주 결장! 재활 치료로 회복하세요.";
+      evaluateBadges(true);
+      flushSeasonMsg();
+      saveState();
+      render(false);
+      return;
+    }
+
+    state[kind] = Math.min(STAT_CAP, state[kind] + gain);
+    state.stamina = Math.max(0, state.stamina - cost);
+    advanceWeek();
+
+    els.commentary.textContent = "훈련 완료! " + label + " +" + gain + " (현재 " + state[kind] + ")";
+    pushLog(getAge() + "세 " + label + " 훈련 +" + gain);
+    evaluateBadges(true);
+    flushSeasonMsg();
+    saveState();
+    beep(520, 0.09, "triangle");
+    render(true);
+  }
+
+  function rest() {
+    if (busyNow()) return;
+    lowPush = 0;
+    if (state.injuryWeeks > 0) {
+      /* v5: 재활 치료 — 1주 경과 + 체력 +32 */
+      state.injuryWeeks = Math.max(0, state.injuryWeeks - 1);
+      state.stamina = Math.min(100, state.stamina + 32);
+      advanceWeek();
+      if (state.injuryWeeks === 0) {
+        var wasName = state.injuryName || "부상";
+        state.injuryName = "";
+        put("injuryName");
+        els.commentary.textContent = "🎉 부상 완치! 그라운드 복귀!";
+        pushLog("🎉 " + wasName + " 완치! 그라운드 복귀!");
+        setTimeout(function () { showToast("🎉 부상 완치! 그라운드 복귀!"); }, 420);
+        beep(660, 0.14, "triangle");
+        setTimeout(function () { beep(880, 0.22, "triangle"); }, 130);
+      } else {
+        els.commentary.textContent = "🛌 재활 치료 — " + state.injuryName + " (" + state.injuryWeeks + "주 남음 · 체력 " + state.stamina + "%)";
+        pushLog("🛌 재활 치료 (남은 " + state.injuryWeeks + "주 · 체력 +32%)");
+        beep(392, 0.12, "sine");
+      }
+      evaluateBadges(true);
+      flushSeasonMsg();
+      saveState();
+      render(false);
+      return;
+    }
+    state.stamina = Math.min(100, state.stamina + 38);
+    advanceWeek();
+    els.commentary.textContent = "😴 꿀잠 & 물리치료! 체력이 확 돌아왔어요.";
+    pushLog("회복/휴식 (체력 " + state.stamina + "%)");
+    evaluateBadges(true);
+    flushSeasonMsg();
+    saveState();
+    beep(392, 0.14, "sine");
+    render(false);
+  }
+
+  /* ---------- v3: hold-aim-release shooting, keeper mind-games & FX ---------- */
+  var shotActive = false;
+  var shotAnimating = false;
+  var rafId = null;
+  var shotCtx = null; // { mode: "league" | "ucl" | "wc", round: n }
+  var shotCfg = null;
+  var flightId = 0;
+
+  var SWEETS = {
+    left:   { x: 126, y: 19 },
+    center: { x: 180, y: 16 },
+    right:  { x: 234, y: 19 }
+  };
+
+  var aimPoint = { x: 126, y: 19 };
+  var autoAim = false;
+  var charging = false;
+  var tapMode = false; // v5: 짧은 탭으로 게이지를 띄운 뒤, 한 번 더 탭하면 발사
+  var chargeT0 = 0;
+  var power = 0;
+  var powerDir = 1;
+  var lastGoldIn = false;
+  var lastDownPoint = null; // 게이지가 열리며 피치가 줄어들 때 손가락 위치로 조준 재매핑
+
+  var keeperX = 180;
+  var keeperDir = 1;
+  var keeperPhase = 0;
+  var keeperState = "patrol"; // patrol | commit | done
+  var keeperGuessSide = 0;
+  var keeperCommitX = 180;
+  /* v6: 같은 코스 연속 조준 학습 AI */
+  var aimHistory = [];       // 최근 조준 코스 (-1 왼쪽 · 0 중앙 · 1 오른쪽)
+  var keeperReadSide = null; // 이번 슛에서 키퍼가 미리 읽어둔 코스
+  var keeperReadShown = false;
+  var READ_DELAY_MS = 220;   // 차징 시작 후 키퍼가 읽고 먼저 몸을 날리는 시점
+
+  function applyKeeperLook(club) {
+    try {
+      if (els.keeperShirt) els.keeperShirt.setAttribute("fill", club.gkC);
+      if (els.keeperArmL) els.keeperArmL.setAttribute("stroke", club.gkC);
+      if (els.keeperArmR) els.keeperArmR.setAttribute("stroke", club.gkC);
+      if (els.keeperScale) els.keeperScale.setAttribute("transform", "scale(" + club.ks + ")");
+    } catch (e) {}
+  }
+
+  function openSide() {
+    if (keeperState === "commit") return keeperGuessSide > 0 ? -1 : 1;
+    return keeperX >= 180 ? -1 : 1;
+  }
+
+  function defaultAimPoint() {
+    /* v6: 하단 버튼 자동 조준은 '약간 치우친 코스'만 찍는다.
+       진짜 빈 구석(스위트 스팟)·특수 슛 각도는 골대를 직접 조준해야 나온다. */
+    return { x: openSide() < 0 ? 163 : 197, y: 27 };
+  }
+
+  function sweetZoneOf(x, y) {
+    if (y > 30) return null;
+    if (Math.abs(x - SWEETS.center.x) <= 22 && y <= 24) return "center";
+    if (x <= 150) return "left";
+    if (x >= 210) return "right";
+    return null;
+  }
+
+  function trajCtrl(x, y, zone) {
+    if (zone === "left") return { cx: x - 44, cy: 48 };
+    if (zone === "right") return { cx: x + 44, cy: 48 };
+    if (zone === "center") return { cx: 180, cy: 30 };
+    return { cx: x, cy: 50 };
+  }
+
+  function paintAim() {
+    var p = aimPoint;
+    els.aimMarker.setAttribute("transform", "translate(" + p.x.toFixed(1) + ", " + p.y.toFixed(1) + ")");
+    var zone = sweetZoneOf(p.x, p.y);
+    els.aimMarker.classList.toggle("sweet", !!zone);
+    els.aimMarker.setAttribute("opacity", charging ? "1" : "0.9");
+    var c = trajCtrl(p.x, p.y, zone);
+    els.trajPath.setAttribute("d", "M180 86 Q" + c.cx.toFixed(1) + " " + c.cy.toFixed(1) + " " + p.x.toFixed(1) + " " + p.y.toFixed(1));
+    els.trajPath.setAttribute("opacity", charging ? "0.9" : "0");
+    ["left", "center", "right"].forEach(function (k) {
+      var el = els.spots[k];
+      if (el) el.classList.toggle("hot", zone === k);
+    });
+  }
+
+  function paintPower() {
+    els.powerFill.style.width = power.toFixed(1) + "%";
+    els.powerMarker.style.left = power.toFixed(1) + "%";
+    var inGood = power >= shotCfg.goodStart;
+    var inGold = power >= shotCfg.goldStart && power <= shotCfg.goldStart + shotCfg.goldW;
+    els.powerTrack.classList.toggle("in-good", inGood);
+    els.powerTrack.classList.toggle("in-gold", inGold);
+  }
+
+  function paintOpenZone() {
+    els.openZone.setAttribute("x", openSide() < 0 ? "112" : "186");
+  }
+
+  function buildShotCfg(isCup) {
+    var club = CLUBS[curClubIdx()];
+    var ci = curClubIdx();
+    var gc = gaugeCurveAt(ci);
+    var tier = ci >= 13 ? 3 : ci >= 4 ? 2 : 1; // 1 하위 · 2 중위 · 3 상위(축구의 신~)
+    var goodW = gc.gw;
+    var goldW = gc.gold;
+    var half = gc.half;
+    var kMul = club.kp;
+    var guessDelay = Math.max(0.95, 2.6 - ci * 0.09);
+    if (state.hard) { kMul *= 1.24; goodW *= 0.94; goldW *= 0.92; half *= 0.94; guessDelay /= 1.15; }
+    if (isCup) {
+      var r = shotCtx.round;
+      kMul *= (1.16 + r * 0.05);
+      goodW *= Math.max(0.80, 0.95 - r * 0.03);
+      goldW *= Math.max(0.82, 0.94 - r * 0.03);
+      half *= Math.max(0.84, 0.95 - r * 0.025);
+      guessDelay /= (1.10 + r * 0.05);
+    }
+    var clutch = false;
+    if (isCup) {
+      clutch = shotCtx.round === CUP[shotCtx.mode].rounds.length - 1;
+    } else {
+      var weeksLeft = 8 - ((state.week - 1) % 8);
+      clutch = state.streak >= 2 || (weeksLeft === 1 && state.sgoals === seasonTargetFor(ci) - 1);
+    }
+    /* v6: 클러치·컵 결승은 골드 존을 넓혀주지 않는다 — 속도 ↑ + 긴장 연출로 더 짜릿하게 */
+    if (clutch) half *= 0.94;
+    goodW = Math.max(10.5, goodW);
+    goldW = Math.max(3.2, Math.min(goodW - 3, goldW));
+    var goodStart = 100 - goodW;
+    /* v6: 상위 리그·클러치에서는 골드 존이 슛마다 좌/중/우 랜덤으로 이동 */
+    var randomLane = ci >= 13 || clutch;
+    var lane = randomLane ? Math.floor(Math.random() * 3) : 1;
+    var frac = [0.27, 0.5, 0.73][lane];
+    var goldStart = goodStart + goodW * frac - goldW / 2;
+    goldStart = Math.max(goodStart + 1, Math.min(100 - goldW - 1, goldStart));
+    return {
+      club: club,
+      ci: ci,
+      tier: tier,
+      goodStart: goodStart,
+      goodW: goodW,
+      goldStart: goldStart,
+      goldW: goldW,
+      goldLane: lane,
+      randomLane: randomLane,
+      chargeSpeed: 100 / half,
+      patrolSpeed: (34 + ci * 2.4) * kMul,
+      diveSpeed: (64 + ci * 3.0) * (state.hard ? 1.14 : 1) * (isCup ? 1.08 : 1) * (clutch ? 1.05 : 1),
+      saveR: (15 + ci * 0.9) * (state.hard ? 1.10 : 1) * (isCup ? 1.07 : 1) * (clutch ? 1.04 : 1),
+      guessDelay: guessDelay,
+      clutch: clutch,
+      isCup: !!isCup
+    };
+  }
+
+  /* Canvas particle & ball trail engine */
+  var fxCtx = els.fxCanvas.getContext("2d");
+  var particles = [];
+  var trailPts = [];
+  var fxRunning = false;
+  var freezeUntil = 0;
+
+  function resizeFx() {
+    var rect = els.fieldStage.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    els.fxCanvas.width = Math.max(1, Math.round(rect.width * dpr));
+    els.fxCanvas.height = Math.max(1, Math.round(rect.height * dpr));
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  /* v4: goal SVG is zoomed (viewBox x 94..266) and letterboxed by preserveAspectRatio="meet" */
+  var VB = { x: 94, y: 0, w: 172, h: 128 };
+  function svgMetrics() {
+    var r = els.goalSvg.getBoundingClientRect();
+    var s = Math.min(r.width / VB.w, r.height / VB.h);
+    if (!(s > 0)) s = 0.0001;
+    return { left: r.left + (r.width - VB.w * s) / 2, top: r.top + (r.height - VB.h * s) / 2, s: s };
+  }
+
+  function svgToCanvasPt(sx, sy) {
+    var m = svgMetrics();
+    var stRect = els.fieldStage.getBoundingClientRect();
+    return {
+      x: (m.left - stRect.left) + (sx - VB.x) * m.s,
+      y: (m.top - stRect.top) + (sy - VB.y) * m.s
+    };
+  }
+
+  function spawnBurst(sx, sy, colors, count, speedMax) {
+    var origin = svgToCanvasPt(sx, sy);
+    for (var i = 0; i < count; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = 45 + Math.random() * speedMax;
+      particles.push({
+        x: origin.x,
+        y: origin.y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 40,
+        size: 3 + Math.random() * 4.5,
+        life: 0,
+        maxLife: 0.48 + Math.random() * 0.42,
+        color: colors[i % colors.length],
+        rot: Math.random() * 6.28,
+        vrot: (Math.random() - 0.5) * 12,
+        confetti: i % 2 === 0
+      });
+    }
+    ensureFxLoop();
+  }
+
+  function spawnSparks(cp, n) {
+    for (var i = 0; i < n; i++) {
+      particles.push({
+        x: cp.x + (Math.random() * 12 - 6),
+        y: cp.y + (Math.random() * 12 - 6),
+        vx: (Math.random() - 0.5) * 70,
+        vy: 22 + Math.random() * 46,
+        size: 3 + Math.random() * 3.5,
+        life: 0,
+        maxLife: 0.22 + Math.random() * 0.22,
+        color: i % 2 ? "#ff7a3c" : "#ffd166",
+        rot: Math.random() * 6.28,
+        vrot: (Math.random() - 0.5) * 10,
+        confetti: false
+      });
+    }
+    ensureFxLoop();
+  }
+
+  function spawnRing(cx, cy, color, r0, r1, life) {
+    particles.push({ ring: true, x: cx, y: cy, r0: r0, r1: r1, w: 3.6, life: 0, maxLife: life || 0.3, color: color });
+    ensureFxLoop();
+  }
+
+  function freezeFx(ms) { freezeUntil = performance.now() + ms; }
+
+  function ensureFxLoop() {
+    if (fxRunning) return;
+    fxRunning = true;
+    var last = performance.now();
+    function step(now) {
+      if (now < freezeUntil) { last = now; requestAnimationFrame(step); return; }
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      var rect = els.fieldStage.getBoundingClientRect();
+      fxCtx.clearRect(0, 0, rect.width, rect.height);
+
+      // Draw glowing comet trail
+      for (var t = trailPts.length - 1; t >= 0; t--) {
+        var tp = trailPts[t];
+        tp.life += dt;
+        var ratio = 1 - tp.life / tp.maxLife;
+        if (ratio <= 0) { trailPts.splice(t, 1); continue; }
+        fxCtx.beginPath();
+        fxCtx.arc(tp.x, tp.y, tp.r * ratio, 0, Math.PI * 2);
+        fxCtx.fillStyle = tp.color.replace("ALPHA", String((ratio * 0.72).toFixed(2)));
+        fxCtx.fill();
+      }
+
+      // Draw rings, sparks & confetti
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.life += dt;
+        if (p.life >= p.maxLife) { particles.splice(i, 1); continue; }
+        var alpha = 1 - p.life / p.maxLife;
+        if (p.ring) {
+          var rr = p.r0 + (p.r1 - p.r0) * (1 - alpha * alpha);
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, alpha);
+          fxCtx.strokeStyle = p.color;
+          fxCtx.lineWidth = p.w * Math.max(0.3, alpha);
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, Math.max(0.5, rr), 0, Math.PI * 2);
+          fxCtx.stroke();
+          fxCtx.restore();
+          continue;
+        }
+        p.vy += 260 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vrot * dt;
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, alpha);
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+        fxCtx.fillStyle = p.color;
+        if (p.confetti) fxCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        else { fxCtx.beginPath(); fxCtx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2); fxCtx.fill(); }
+        fxCtx.restore();
+      }
+
+      if (particles.length > 0 || trailPts.length > 0) {
+        requestAnimationFrame(step);
+      } else {
+        fxRunning = false;
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function showToast(text) {
+    els.statToast.textContent = text;
+    els.statToast.className = "stat-toast";
+    void els.statToast.offsetWidth;
+    els.statToast.classList.add("pop");
+  }
+
+  function showBanner(text, cls, toastText) {
+    els.goalBanner.textContent = text;
+    els.goalBanner.className = "goal-banner " + cls;
+    void els.goalBanner.offsetWidth;
+    els.goalBanner.classList.add("pop");
+
+    if (toastText) {
+      showToast(toastText);
+    }
+  }
+
+  function shakeStage(hard) {
+    els.fieldStage.classList.remove("shake-soft", "shake-hard");
+    void els.fieldStage.offsetWidth;
+    els.fieldStage.classList.add(hard ? "shake-hard" : "shake-soft");
+  }
+
+  function flashStage() {
+    els.flashOverlay.classList.remove("flash");
+    void els.flashOverlay.offsetWidth;
+    els.flashOverlay.classList.add("flash");
+  }
+
+  /* ---------- keeper ---------- */
+  function updateKeeper(dt, now) {
+    if (keeperState !== "patrol") return;
+    keeperX += keeperDir * shotCfg.patrolSpeed * dt;
+    if (keeperX >= 234) { keeperX = 234; keeperDir = -1; }
+    if (keeperX <= 126) { keeperX = 126; keeperDir = 1; }
+    keeperPhase += dt * 12;
+    var bobY = Math.sin(keeperPhase) * 2.2;
+    var lean = keeperDir * 5;
+    els.keeper.setAttribute("transform", "translate(" + keeperX.toFixed(1) + ", " + (42 + bobY).toFixed(1) + ") rotate(" + lean + ")");
+    /* v6: 같은 코스를 또 노리면 키퍼가 읽고 먼저 몸을 날린다 */
+    if (charging && keeperReadSide !== null && !keeperReadShown && now - chargeT0 > READ_DELAY_MS) {
+      keeperReadShown = true;
+      commitKeeper(keeperReadSide, true);
+      showToast("키퍼가 코스를 읽었다! 😱");
+      vibrate([18, 30, 18]);
+      return;
+    }
+    // Hold too long and the keeper reads your eyes and commits to a side first
+    if (charging && now - chargeT0 > shotCfg.guessDelay * 1000) commitKeeper();
+  }
+
+  function commitKeeper(side, readMode) {
+    keeperState = "commit";
+    if (side === -1 || side === 0 || side === 1) {
+      keeperGuessSide = side;
+    } else {
+      var aimSide = aimPoint.x < 170 ? -1 : aimPoint.x > 190 ? 1 : (Math.random() < 0.5 ? -1 : 1);
+      /* v6: 리그가 높을수록 키퍼의 눈치가 빨라진다 */
+      var eyeP = Math.min(0.92, 0.52 + shotCfg.ci * 0.02 + (state.hard ? 0.05 : 0));
+      keeperGuessSide = Math.random() < eyeP ? aimSide : (aimSide === 1 ? -1 : 1);
+    }
+    keeperCommitX = keeperGuessSide < 0 ? 128 : keeperGuessSide > 0 ? 232 : 180;
+    els.keeper.classList.add("dive");
+    if (readMode) els.keeper.classList.add("reading");
+    els.keeper.setAttribute("transform", "translate(" + keeperCommitX + ", 46) rotate(" + (keeperGuessSide * 68) + ")");
+    if (readMode) {
+      els.keeperTell.textContent = keeperGuessSide < 0 ? "👀 왼쪽 읽음!" : keeperGuessSide > 0 ? "오른쪽 읽음! 👀" : "👀 중앙 읽음!";
+    } else {
+      els.keeperTell.textContent = keeperGuessSide < 0 ? "← 왼쪽 예측!" : keeperGuessSide > 0 ? "오른쪽 예측! →" : "중앙 예측!";
+    }
+    els.keeperTell.classList.toggle("read", !!readMode);
+    els.keeperTell.setAttribute("x", keeperGuessSide < 0 ? "152" : keeperGuessSide > 0 ? "208" : "180");
+    els.keeperTell.setAttribute("opacity", "1");
+    beep(readMode ? 392 : 520, readMode ? 0.12 : 0.07, readMode ? "sawtooth" : "square");
+  }
+
+  /* ---------- charging ---------- */
+  function updateCharge(dt) {
+    /* v6: 좁아진 골드 존을 프레임 사이로 건너뛰지 않도록 잘게 나눠 전진 */
+    var left = dt;
+    while (left > 0) {
+      var step = Math.min(left, 0.004);
+      left -= step;
+      power += powerDir * shotCfg.chargeSpeed * step;
+      if (power >= 100) { power = 100; powerDir = -1; }
+      else if (power <= 0) { power = 0; powerDir = 1; }
+      var g = power >= shotCfg.goldStart && power <= shotCfg.goldStart + shotCfg.goldW;
+      if (g && !lastGoldIn) beep(1318, 0.045, "sine");
+      lastGoldIn = g;
+    }
+    paintPower();
+    if (autoAim) { aimPoint = defaultAimPoint(); paintAim(); }
+  }
+
+  function beginCharge(fromButton) {
+    if (!shotActive || charging) return;
+    charging = true;
+    tapMode = false;
+    autoAim = !!fromButton;
+    chargeT0 = performance.now();
+    power = 0; powerDir = 1; lastGoldIn = false;
+    els.shotPanel.classList.add("charging");
+    if (autoAim) { aimPoint = defaultAimPoint(); }
+    paintAim();
+    paintPower();
+    refreshShootBtn();
+    vibrate(8);
+  }
+
+  /* v5: 게이지가 골드에 있을 때 손을 떼거나(누르고 떼기) 한 번 더 탭하면 발사 */
+  function fireShot() {
+    if (!charging) return;
+    charging = false;
+    tapMode = false;
+    els.shotPanel.classList.remove("charging");
+    resolveShot(power);
+  }
+
+  function releaseCharge() {
+    if (!charging) return;
+    var held = performance.now() - chargeT0;
+    if (held < 140 && !tapMode) {
+      /* 짧게 툭 탭: 게이지는 계속 움직이고, 한 번 더 탭하면 발사 */
+      tapMode = true;
+      els.shotHint.textContent = "게이지가 골드일 때 한 번 더 탭! (계속 누르고 있다가 골드에서 떼도 OK)";
+      els.shotHint.classList.remove("warn");
+      void els.shotHint.offsetWidth;
+      refreshShootBtn();
+      vibrate(5);
+      return;
+    }
+    fireShot();
+  }
+
+  function cancelCharge(msg) {
+    if (!charging) return;
+    charging = false;
+    tapMode = false;
+    els.shotPanel.classList.remove("charging");
+    power = 0; powerDir = 1;
+    paintPower();
+    refreshShootBtn();
+    if (msg) els.shotHint.textContent = msg;
+  }
+
+  /* ---------- match start ---------- */
+  function startAutoMatch() {
+    /* v4: 컵 대회 진행 중이면 다음 라운드, 아니면 리그 원샷 PK */
+    if (cupMode) return startMatch(true);
+    return startMatch(false);
+  }
+
+  function startMatch(isCup) {
+    if (shotActive || shotAnimating || getAge() >= 36) return false;
+    if (isCup && !cupMode) return false;
+    if (!isCup && (cupMode || pendingOffer())) return false;
+    if (state.injuryWeeks > 0) {
+      els.commentary.textContent = "🏥 부상 중엔 뛸 수 없어요! 재활 치료(휴식)로 회복하세요.";
+      sfxSave();
+      return false;
+    }
+    resizeFx();
+    shotActive = true;
+    shotCtx = isCup ? { mode: cupMode, round: cupRound } : { mode: "league", round: 0 };
+    shotCfg = buildShotCfg(isCup);
+    var club = shotCfg.club;
+
+    els.shotPanel.classList.add("active");
+    els.shotPanel.classList.remove("charging");
+    els.panePlay.classList.add("gauge-open");
+    els.fieldStage.classList.add("aiming");
+    els.fieldStage.classList.toggle("clutch", shotCfg.clutch);
+    els.goalSvg.classList.add("enabled", "spots-on");
+    els.goalSvg.classList.remove("slowmo");
+    els.goalWrap.classList.remove("zoom-punch");
+    els.clutchChip.classList.toggle("show", shotCfg.clutch);
+
+    els.ball.style.opacity = "1";
+    els.ball.setAttribute("transform", "translate(180, 86) scale(1) rotate(0)");
+    els.ballShadow.setAttribute("opacity", "1");
+    els.ballShadow.setAttribute("cx", "180");
+    els.ballShadow.setAttribute("cy", "95");
+    els.ballShadow.setAttribute("rx", "9");
+
+    els.keeper.classList.remove("dive", "reading");
+    keeperX = 180;
+    keeperDir = Math.random() < 0.5 ? 1 : -1;
+    keeperPhase = Math.random() * Math.PI * 2;
+    keeperState = "patrol";
+    keeperGuessSide = 0;
+    keeperCommitX = 180;
+    /* v6: 직전에 조준한 코스를 또 노리면 키퍼가 학습해 미리 날아간다 */
+    keeperReadSide = null;
+    keeperReadShown = false;
+    if (aimHistory.length > 0) {
+      var prevSide = aimHistory[aimHistory.length - 1];
+      var sameRun = 0;
+      for (var hi = aimHistory.length - 1; hi >= 0 && aimHistory[hi] === prevSide; hi--) sameRun++;
+      var readP = 0.30 + shotCfg.ci * 0.035;
+      if (state.hard) readP += 0.06;
+      if (isCup) readP += 0.04;
+      if (sameRun >= 2) readP += 0.12;
+      readP = Math.min(0.95, readP);
+      if (Math.random() < readP) keeperReadSide = prevSide;
+    }
+    els.keeper.setAttribute("transform", "translate(180, 42) rotate(0)");
+    els.keeperTell.setAttribute("opacity", "0");
+    els.keeperTell.classList.remove("read");
+    applyKeeperLook(club);
+
+    els.goodZone.style.left = shotCfg.goodStart + "%";
+    els.goodZone.style.width = shotCfg.goodW + "%";
+    els.goldZone.style.left = shotCfg.goldStart + "%";
+    els.goldZone.style.width = shotCfg.goldW + "%";
+    power = 0; powerDir = 1; charging = false; lastGoldIn = false;
+    paintPower();
+
+    aimPoint = defaultAimPoint();
+    autoAim = false;
+    paintOpenZone();
+    paintAim();
+
+    var laneTxt = shotCfg.randomLane ? " 골드 존 위치 랜덤!" : "";
+    if (isCup) {
+      var cc = CUP[shotCtx.mode];
+      els.shotTitle.textContent = "🏆 [" + cc.rounds[shotCtx.round] + "] 골드에서 떼거나 한 번 더 탭!";
+      els.commentary.textContent = "🏆 " + cc.name + " " + cc.rounds[shotCtx.round] + "! 골키퍼 " + club.gkn + "급 — 빈 구석을 직접 조준!" + laneTxt;
+    } else {
+      els.shotTitle.textContent = "🎯 골드일 때 떼기 · 한 번 더 탭!";
+      els.commentary.textContent = shotCfg.clutch
+        ? "🔥 클러치 찬스! 골키퍼(" + club.gkn + ")를 속여라!" + laneTxt
+        : "🏟️ " + club.name + " 골키퍼(" + club.gkn + ") — 빈 구석은 골대를 직접 조준!" + laneTxt;
+    }
+    els.shotHint.textContent = "게이지가 골드에 들어오면 손을 떼거나 한 번 더 탭하면 발사!";
+    els.shotHint.classList.remove("warn");
+    render(false);
+
+    /* v5: 게이지가 펼쳐지며 피치가 살짝 줄어든다 → 레이아웃 반영 후 좌표·조준 재계산 */
+    var downPt = lastDownPoint;
+    requestAnimationFrame(function () {
+      if (!shotActive) return;
+      resizeFx();
+      if (downPt && !autoAim) { aimPoint = aimFromEvent(downPt); paintAim(); }
+    });
+
+    var lastTime = performance.now();
+    function tick(now) {
+      if (!shotActive) return;
+      var dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      updateKeeper(dt, now);
+      if (charging) updateCharge(dt);
+      paintOpenZone();
+      rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+    return true;
+  }
+
+  /* ---------- pointer input ---------- */
+  function clampAim(x, y) {
+    return { x: Math.max(110, Math.min(250, x)), y: Math.max(10, Math.min(42, y)) };
+  }
+
+  function aimFromEvent(e) {
+    var m = svgMetrics();
+    return clampAim(VB.x + (e.clientX - m.left) / m.s, VB.y + (e.clientY - m.top) / m.s);
+  }
+
+  function onGoalDown(e) {
+    if (shotAnimating) return;
+    lastDownPoint = { clientX: e.clientX, clientY: e.clientY };
+    /* v5: 탭으로 띄운 게이지 상태에서 골대를 다시 탭하면 그 지점으로 발사 */
+    if (shotActive && charging && tapMode) {
+      e.preventDefault();
+      aimPoint = aimFromEvent(e);
+      paintAim();
+      fireShot();
+      return;
+    }
+    if (shotActive && charging) return;
+    /* 경기 중이 아니면 이 제스처로 바로 경기를 시작한다 */
+    if (!shotActive && !startAutoMatch()) return;
+    e.preventDefault();
+    autoAim = false;
+    aimPoint = aimFromEvent(e);
+    paintAim();
+    beginCharge(false);
+  }
+
+  function onShootBtnDown(e) {
+    if (shotAnimating) return;
+    /* v5: 탭으로 띄운 게이지 상태에서 버튼을 한 번 더 탭하면 발사 */
+    if (shotActive && charging && tapMode) {
+      e.preventDefault();
+      fireShot();
+      return;
+    }
+    if (charging) return;
+    if (!shotActive) {
+      lastDownPoint = null;
+      if (!startAutoMatch()) return;
+    }
+    e.preventDefault();
+    beginCharge(true);
+  }
+
+  function onPointerMove(e) {
+    if (!charging || autoAim) return;
+    if (!tapMode && e.pointerType === "mouse" && e.buttons === 0) { releaseCharge(); return; }
+    aimPoint = aimFromEvent(e);
+    paintAim();
+  }
+
+  function onPointerUp() {
+    if (charging) releaseCharge();
+  }
+
+  function onPointerCancel() {
+    if (charging) cancelCharge("놓쳤어요! 다시 눌러주세요");
+  }
+
+  /* ---------- shot resolution ---------- */
+  function resolveShot(p) {
+    if (!shotActive || shotAnimating) return;
+    shotActive = false;
+    shotAnimating = true;
+    if (rafId) cancelAnimationFrame(rafId);
+    var myFlight = ++flightId;
+
+    els.shotPanel.classList.remove("charging");
+    refreshShootBtn();
+    els.fieldStage.classList.remove("aiming", "clutch");
+    els.goalSvg.classList.remove("enabled", "spots-on");
+    els.aimMarker.setAttribute("opacity", "0");
+    els.trajPath.setAttribute("opacity", "0");
+    els.clutchChip.classList.remove("show");
+    els.keeperTell.setAttribute("opacity", "0");
+    ["left", "center", "right"].forEach(function (k) { if (els.spots[k]) els.spots[k].classList.remove("hot"); });
+    resizeFx();
+
+    var cfg = shotCfg;
+    var tx = aimPoint.x, ty = aimPoint.y;
+    var zone = sweetZoneOf(tx, ty);
+    var autoShot = !!autoAim;
+    var shotSide = tx < 160 ? -1 : tx > 200 ? 1 : 0;
+    aimHistory.push(shotSide);
+    if (aimHistory.length > 4) aimHistory.shift();
+    var weak = p < cfg.goodStart;
+    var perfect = !weak && p >= cfg.goldStart && p <= cfg.goldStart + cfg.goldW;
+    /* v6: 특수 슈팅(🍌/🚀/🥄)은 골대 위 스위트 스팟을 '직접 조준'했을 때만 나온다 */
+    var special = (perfect && !autoShot) ? (zone === "left" ? "banana" : zone === "center" ? "rocket" : zone === "right" ? "panenka" : null) : null;
+
+    var flightMs;
+    if (weak) flightMs = 430;
+    else if (special === "rocket") flightMs = 200;
+    else if (special === "banana") flightMs = 310;
+    else if (special === "panenka") flightMs = 430;
+    else if (perfect) flightMs = 280;
+    else flightMs = 320;
+    if (perfect) flightMs = Math.round(flightMs * 1.18);
+
+    var committed = keeperState === "commit";
+    var readCommit = committed && keeperReadShown;
+    var diveDist = committed ? 0 : cfg.diveSpeed * (flightMs / 1000);
+    var kx;
+    if (weak) kx = tx;
+    else if (committed) kx = keeperCommitX;
+    else kx = keeperX + Math.max(-diveDist, Math.min(diveDist, tx - keeperX));
+
+    var effR = cfg.saveR * (ty <= 24 ? 0.72 : 1.0);
+    if (perfect) effR *= autoShot ? 0.78 : 0.7;
+    if (readCommit) effR *= 1.04; // 미리 읽고 날아든 키퍼는 더 넓게 막는다
+    var d = Math.abs(tx - kx);
+    var woodBand = !perfect && (tx < 117 || tx > 243);
+    var barBand = !perfect && ty <= 12;
+    var outcome;
+    if (woodBand) outcome = Math.random() < Math.max(0.22, 0.42 - cfg.ci * 0.012) ? "postIn" : "postOut";
+    else if (barBand) outcome = Math.random() < 0.62 ? "barOut" : "goal";
+    else if (weak) outcome = "save";
+    else if (d < effR) outcome = "save";
+    else if (d < effR + 8) outcome = "fingertip";
+    else outcome = "goal";
+    var isGoalNow = outcome === "goal" || outcome === "fingertip" || outcome === "postIn";
+    var fake = readCommit && isGoalNow; // 읽고 반대로 날아간 키퍼를 속였다
+
+    var endX = tx, endY = ty;
+    if (outcome === "save") {
+      endX = Math.max(114, Math.min(246, kx));
+      endY = Math.max(24, Math.min(38, ty));
+    } else if (outcome === "fingertip") {
+      endX = Math.max(114, Math.min(246, tx + (tx >= kx ? 6 : -6)));
+    } else if (outcome === "postOut") {
+      endX = tx < 117 ? 112 : 248;
+    } else if (outcome === "postIn") {
+      endX = tx < 117 ? 122 : 238;
+    } else if (outcome === "barOut") {
+      endX = tx; endY = 8;
+    }
+
+    // Keeper dive visual
+    keeperState = "done";
+    els.keeper.classList.add("dive");
+    if (committed) {
+      var lunge = Math.max(-14, Math.min(14, tx - keeperCommitX));
+      els.keeper.setAttribute("transform", "translate(" + (keeperCommitX + lunge).toFixed(1) + ", 46) rotate(" + (keeperGuessSide * 68) + ")");
+    } else {
+      var kdir = (kx >= keeperX) ? 1 : -1;
+      var ktx = Math.max(114, Math.min(246, kx));
+      els.keeper.setAttribute("transform", "translate(" + ktx.toFixed(1) + ", 40) rotate(" + (kdir * 46) + ")");
+      keeperX = ktx;
+    }
+
+    var ctrlX, ctrlY, rotMax, trailColor, trailR, trailLife;
+    if (special) {
+      var sp = SPECIALS[special];
+      ctrlX = sp.ctrlX; ctrlY = sp.ctrlY; rotMax = sp.rot; trailColor = sp.trail; trailR = 11; trailLife = 0.36;
+    } else if (perfect) {
+      ctrlX = zone === "left" ? tx - 36 : zone === "right" ? tx + 36 : 180; ctrlY = 42; rotMax = 720;
+      trailColor = "rgba(255, 209, 102, ALPHA)"; trailR = 9; trailLife = 0.28;
+    } else if (weak) {
+      ctrlX = tx; ctrlY = 70; rotMax = 220; trailColor = "rgba(255, 255, 255, ALPHA)"; trailR = 5; trailLife = 0.16;
+    } else {
+      ctrlX = tx + (tx < 180 ? -20 : tx > 180 ? 20 : 0); ctrlY = 50; rotMax = 520;
+      trailColor = "rgba(255, 255, 255, ALPHA)"; trailR = 6.5; trailLife = 0.2;
+    }
+
+    var info = {
+      perfect: perfect, special: special, weak: weak, zone: zone, power: p,
+      endX: endX, endY: endY, kx: kx, committed: committed, outcome: outcome, flightMs: flightMs, tx: tx, ty: ty,
+      autoShot: autoShot, shotSide: shotSide, readCommit: readCommit, fake: fake
+    };
+
+    // Kick!
+    els.playerWrap.classList.remove("player-kick");
+    void els.playerWrap.offsetWidth;
+    els.playerWrap.classList.add("player-kick");
+    sfxKick(perfect);
+    sfxWhoosh(perfect ? 0.9 : 0.6);
+    vibrate(perfect ? 40 : 18);
+    shakeStage(false);
+    var kp = svgToCanvasPt(180, 88);
+    spawnRing(kp.x, kp.y, perfect ? "#ffd166" : "#ffffff", 14, 40, 0.3);
+    spawnSparks(kp, perfect ? 10 : 5);
+    spawnBurst(180, 92, ["#6cc47f", "#a3e0a8", "#ffffff"], perfect ? 14 : 8, 80);
+    if (perfect) els.goalSvg.classList.add("slowmo");
+
+    var HITSTOP_KICK = 80;
+    var kickTime = performance.now();
+    var freezeAtHit = outcome === "save" ? 80 : (outcome === "postOut" || outcome === "barOut") ? 95 : 110;
+
+    setTimeout(function () {
+      if (myFlight !== flightId) return;
+      requestAnimationFrame(step);
+    }, HITSTOP_KICK);
+
+    function step(now) {
+      if (myFlight !== flightId) return;
+      var t = Math.min(1, Math.max(0, (now - kickTime - HITSTOP_KICK) / flightMs));
+      var e = 1 - Math.pow(1 - t, 2.2);
+      var bx = (1 - e) * (1 - e) * 180 + 2 * (1 - e) * e * ctrlX + e * e * endX;
+      var by = (1 - e) * (1 - e) * 86 + 2 * (1 - e) * e * ctrlY + e * e * endY;
+      var sc = 1 - e * 0.42;
+      var rot = e * rotMax;
+      els.ball.setAttribute("transform", "translate(" + bx.toFixed(1) + ", " + by.toFixed(1) + ") scale(" + sc.toFixed(2) + ") rotate(" + rot.toFixed(0) + ")");
+      els.ballShadow.setAttribute("cx", bx.toFixed(1));
+      els.ballShadow.setAttribute("cy", (95 - e * 46).toFixed(1));
+      els.ballShadow.setAttribute("rx", (9 - e * 4).toFixed(1));
+      var cp = svgToCanvasPt(bx, by);
+      trailPts.push({ x: cp.x, y: cp.y, r: trailR, life: 0, maxLife: trailLife, color: trailColor });
+      ensureFxLoop();
+      if (special === "rocket") spawnSparks(cp, 2);
+      else if (perfect && t > 0.2 && Math.random() < 0.5) spawnSparks(cp, 1);
+      if (t < 1) requestAnimationFrame(step);
+      else arrive();
+    }
+
+    var arrived = false;
+    function arrive() {
+      if (arrived || myFlight !== flightId) return;
+      arrived = true;
+      freezeFx(freezeAtHit);
+      var ap = svgToCanvasPt(info.endX, info.endY);
+      if (info.outcome === "save") {
+        spawnRing(ap.x, ap.y, "#ffb703", 10, 30, 0.3);
+        els.ballShadow.setAttribute("opacity", "0");
+        els.ball.setAttribute("transform", "translate(" + info.endX.toFixed(1) + ", " + info.endY.toFixed(1) + ") scale(0.58) rotate(0)");
+      } else if (info.outcome === "postOut") {
+        spawnRing(ap.x, ap.y, "#ffe9a8", 10, 46, 0.45);
+        spawnSparks({ x: ap.x, y: ap.y }, 16);
+        els.ballShadow.setAttribute("opacity", "0");
+      } else if (info.outcome === "barOut") {
+        spawnRing(ap.x, ap.y, "#ffe9a8", 10, 46, 0.45);
+        spawnSparks({ x: ap.x, y: ap.y }, 14);
+        els.ballShadow.setAttribute("opacity", "0");
+      } else {
+        spawnRing(ap.x, ap.y, info.perfect ? "#ffd166" : "#ffffff", 12, 52, 0.34);
+      }
+      setTimeout(function () {
+        if (myFlight !== flightId) return;
+        if (info.outcome === "postOut" || info.outcome === "barOut" || info.outcome === "save") reboundOut(info, myFlight);
+        finishShot(info.outcome, info);
+      }, freezeAtHit);
+    }
+  }
+
+  function reboundOut(nfo, fid) {
+    var t0 = performance.now();
+    var dir = nfo.outcome === "postOut" ? (nfo.endX < 180 ? 1 : -1) : (Math.random() < 0.5 ? 1 : -1);
+    var sx = nfo.endX, sy = nfo.endY;
+    var ex = sx + dir * (50 + Math.random() * 30);
+    var ey = nfo.outcome === "barOut" ? 60 + Math.random() * 16 : 70 + Math.random() * 20;
+    function rb(now) {
+      if (fid !== flightId) return;
+      var t = Math.min(1, (now - t0) / 420);
+      var x = sx + (ex - sx) * t;
+      var y = sy + (ey - sy) * t - Math.sin(t * Math.PI) * 22;
+      els.ball.style.opacity = String(Math.max(0, 1 - t));
+      els.ball.setAttribute("transform", "translate(" + x.toFixed(1) + ", " + y.toFixed(1) + ") scale(" + (0.58 - t * 0.3).toFixed(2) + ") rotate(" + (t * 360).toFixed(0) + ")");
+      if (t < 1) requestAnimationFrame(rb);
+      else els.ball.style.opacity = "0";
+    }
+    requestAnimationFrame(rb);
+  }
+
+  function applyStreakBonus() {
+    var s = state.streak;
+    var txt = null;
+    if (s === 3) { state.shoot = Math.min(STAT_CAP, state.shoot + 1); txt = "🔥 3연속 골! 보너스 슈팅 +1"; }
+    else if (s === 5) { state.vision = Math.min(STAT_CAP, state.vision + 1); state.stamina = Math.min(100, state.stamina + 20); txt = "🔥 5연속 골! 보너스 시야 +1 · 체력 +20"; }
+    else if (s === 8) { state.shoot = Math.min(STAT_CAP, state.shoot + 2); txt = "🔥 8연속 골! 보너스 슈팅 +2"; }
+    else if (s === 10) { state.shoot = Math.min(STAT_CAP, state.shoot + 2); state.pace = Math.min(STAT_CAP, state.pace + 2); state.stamina = Math.min(100, state.stamina + 30); txt = "🔥 10연속 골 대기록! 슈팅 +2 · 스피드 +2 · 체력 +30"; }
+    else if (s > 10 && s % 5 === 0) { state.shoot = Math.min(STAT_CAP, state.shoot + 1); state.pace = Math.min(STAT_CAP, state.pace + 1); txt = "🔥 " + s + "연속 골! 보너스 슈팅 +1 · 스피드 +1"; }
+    if (txt) {
+      pushLog(txt);
+      setTimeout(function () { showToast(txt); }, 2300);
+    }
+  }
+
+  function goalImpact(outcome, info) {
+    var big = !!info.perfect || outcome === "fingertip" || outcome === "postIn";
+    flashStage();
+    shakeStage(big);
+    els.goalNet.classList.remove("ripple");
+    void els.goalNet.offsetWidth;
+    els.goalNet.classList.add("ripple");
+    els.goalWrap.classList.remove("zoom-punch");
+    void els.goalWrap.offsetWidth;
+    els.goalWrap.classList.add("zoom-punch");
+    sfxGoal(!!info.perfect);
+    sfxCheer(big);
+    vibrate(info.perfect ? [35, 30, 90] : [25, 25, 45]);
+    var colors = info.perfect ? ["#ffd166", "#fff3b0", "#ffffff", "#ff6b6b"] : ["#ffffff", "#ffd166", "#4cc9f0"];
+    spawnBurst(info.endX, info.endY, colors, info.perfect ? 46 : 26, info.perfect ? 190 : 145);
+    var ap = svgToCanvasPt(info.endX, info.endY);
+    spawnRing(ap.x, ap.y, big ? "#ffd166" : "#ffffff", 14, 70, 0.4);
+  }
+
+  function finishShot(outcome, info) {
+    var ctx = shotCtx || { mode: "league", round: 0 };
+    var isGoal = outcome === "goal" || outcome === "fingertip" || outcome === "postIn";
+    if (ctx.mode === "league") finishLeagueShot(outcome, isGoal, info);
+    else finishCupShot(outcome, isGoal, info, ctx);
+    shotAnimating = false;
+    els.goalSvg.classList.remove("slowmo");
+    els.goalWrap.classList.remove("zoom-punch");
+    els.keeper.classList.remove("dive", "reading");
+    keeperReadSide = null;
+    keeperReadShown = false;
+    render(isGoal || info.perfect);
+    /* v4: 다음 슛을 위해 게이지·안내 문구를 초기 상태로 */
+    power = 0; powerDir = 1; lastGoldIn = false;
+    paintPower();
+    els.shotTitle.textContent = "🎯 골드일 때 떼기 · 한 번 더 탭!";
+    els.shotHint.textContent = "게이지가 골드에 들어오면 손을 떼거나 한 번 더 탭하면 발사!";
+    els.shotHint.classList.remove("warn");
+    setTimeout(function () {
+      if (shotActive || shotAnimating) return;
+      els.ball.style.opacity = "1";
+      els.ball.setAttribute("transform", "translate(180, 86) scale(1) rotate(0)");
+      els.ballShadow.setAttribute("opacity", "1");
+      els.ballShadow.setAttribute("cx", "180");
+      els.ballShadow.setAttribute("cy", "95");
+      els.ballShadow.setAttribute("rx", "9");
+    }, 520);
+    /* v5: 결과 연출이 끝나면 게이지를 접어 원래 화면으로 */
+    setTimeout(function () {
+      if (shotActive || shotAnimating) return;
+      els.shotPanel.classList.remove("active", "charging");
+      els.panePlay.classList.remove("gauge-open");
+      /* 결과 연출이 끝나면 키퍼도 제자리로 */
+      els.keeper.classList.remove("dive", "reading");
+      els.keeper.setAttribute("transform", "translate(180, 42) rotate(0)");
+      els.keeperTell.setAttribute("opacity", "0");
+      els.keeperTell.classList.remove("read");
+      requestAnimationFrame(resizeFx);
+    }, 760);
+  }
+
+  function finishLeagueShot(outcome, isGoal, info) {
+    var preStamina = state.stamina;
+    state.stamina = Math.max(0, state.stamina - 25); /* v6: 슛 체력 소모 22 → 25 */
+
+    if (isGoal) {
+      goalImpact(outcome, info);
+      var sp = info.special ? SPECIALS[info.special] : null;
+      var fake = !!info.fake;
+      var tipTxt = outcome === "fingertip" ? "😱 손끝 스침! " : outcome === "postIn" ? "😱 포스트 맞고 " : "";
+      if (info.perfect) {
+        var bannerTxt, toastTxt, commTxt, logTxt, gAdd;
+        if (sp) {
+          /* v6: 골대 위 스위트 스팟 직접 조준 + 골드 = 최고 보상 (골 +3) */
+          gAdd = 3;
+          bannerTxt = sp.banner;
+          toastTxt = "골 +3 · 슈팅 +3 · 시야 +2 · 스피드 +1";
+          commTxt = sp.comm;
+          logTxt = "⚡ " + sp.name + " 원더골!(골 +3)";
+          state.shoot = Math.min(STAT_CAP, state.shoot + 3);
+          state.vision = Math.min(STAT_CAP, state.vision + 2);
+          state.pace = Math.min(STAT_CAP, state.pace + 1);
+          state.shots.perfect += 1;
+          state.shots[info.special] += 1;
+        } else if (!info.autoShot) {
+          gAdd = 2;
+          bannerTxt = "원더골!! 🔥";
+          toastTxt = "골 +2 · 슈팅 +2 · 시야 +1 · 스피드 +1";
+          commTxt = "🔥 사각지대를 찢었다!! 멀티골 폭발!";
+          logTxt = "⚡ 원더골!(골 +2)";
+          state.shoot = Math.min(STAT_CAP, state.shoot + 2);
+          state.vision = Math.min(STAT_CAP, state.vision + 1);
+          state.pace = Math.min(STAT_CAP, state.pace + 1);
+          state.shots.perfect += 1;
+        } else {
+          /* v6: 하단 버튼 자동 조준 골드는 특수 슛이 아니다 — 보상은 소박하게 */
+          gAdd = 2;
+          bannerTxt = "강슛 골!! ⚡";
+          toastTxt = "골 +2 · 슈팅 +1 · 스피드 +1";
+          commTxt = "⚡ 강력한 한 방! 골키퍼가 손을 못 댔다!";
+          logTxt = "⚡ 강슛 골!(골 +2)";
+          state.shoot = Math.min(STAT_CAP, state.shoot + 1);
+          state.pace = Math.min(STAT_CAP, state.pace + 1);
+          state.shots.perfect += 1;
+        }
+        if (shotCfg.clutch) bannerTxt = "🔥 클러치 " + bannerTxt;
+        if (fake) bannerTxt = "🎭 페이크! " + bannerTxt;
+        if (tipTxt) bannerTxt = tipTxt + bannerTxt;
+        showBanner(bannerTxt, "perfect", toastTxt);
+        state.goals += gAdd;
+        state.streak += 1;
+        state.sgoals += gAdd;
+        if (fake) state.vision = Math.min(STAT_CAP, state.vision + 1);
+        els.commentary.textContent = tipTxt + (fake ? "🎭 페이크 성공! " : "") + commTxt + " (" + state.streak + "경기 연속골)";
+        pushLog(logTxt + " (" + state.streak + "경기 연속골)");
+      } else if (outcome === "fingertip") {
+        showBanner((fake ? "🎭 페이크! " : "") + "😱 손끝 스침! 골인!!", "perfect", "슈팅 +2 · 스피드 +1" + (fake ? " · 시야 +1" : ""));
+        state.goals += 1;
+        state.streak += 1;
+        state.sgoals += 1;
+        state.shoot = Math.min(STAT_CAP, state.shoot + 2);
+        state.pace = Math.min(STAT_CAP, state.pace + 1);
+        if (fake) state.vision = Math.min(STAT_CAP, state.vision + 1);
+        els.commentary.textContent = (fake ? "🎭 페이크 성공! " : "") + "😱 골키퍼 손끝을 스치고 골망에 꽂혔다!! 아슬아슬한 골!";
+        pushLog("⚽ 손끝 스친 아슬아슬 골! 통산 " + state.goals + "골");
+      } else if (outcome === "postIn") {
+        showBanner((fake ? "🎭 페이크! " : "") + "😱 포스트 맞고 골인!!", "perfect", "슈팅 +2 · 스피드 +1" + (fake ? " · 시야 +1" : ""));
+        state.goals += 1;
+        state.streak += 1;
+        state.sgoals += 1;
+        state.shoot = Math.min(STAT_CAP, state.shoot + 2);
+        state.pace = Math.min(STAT_CAP, state.pace + 1);
+        if (fake) state.vision = Math.min(STAT_CAP, state.vision + 1);
+        els.commentary.textContent = (fake ? "🎭 페이크 성공! " : "") + "😱 골대를 맞고 운 좋게 골인!!";
+        pushLog("⚽ 포스트 맞고 골인! 통산 " + state.goals + "골");
+      } else {
+        showBanner(fake ? "🎭 페이크 성공!! ⚽" : "GOAL!! ⚽", "goal", "슈팅 +2 · 스피드 +1" + (fake ? " · 시야 +1" : ""));
+        state.goals += 1;
+        state.streak += 1;
+        state.sgoals += 1;
+        state.shoot = Math.min(STAT_CAP, state.shoot + 2);
+        state.pace = Math.min(STAT_CAP, state.pace + 1);
+        if (fake) state.vision = Math.min(STAT_CAP, state.vision + 1);
+        els.commentary.textContent = fake
+          ? "🎭 페이크 성공! 키퍼가 읽고 날아간 반대로 꽂았다!!"
+          : "⚽ 골망 흔들었다! 침착한 구석 마무리!";
+        pushLog((fake ? "🎭 페이크 성공! " : "") + "⚽ 골! 통산 " + state.goals + "골");
+      }
+      applyStreakBonus();
+    } else {
+      state.streak = 0;
+      state.smiss += 1;
+      var dipNote = "";
+      if (curClubIdx() >= 6) {
+        /* v6: 중상위 리그는 시즌 실축 누적마다 몸값 소폭 하락 (1회 -3%, 최대 -12%) */
+        dipNote = " 몸값 -" + Math.round(Math.min(0.12, state.smiss * 0.03) * 100) + "%";
+      }
+      shakeStage(false);
+      spawnBurst(180, 40, ["#ff9f1c", "#ffffff"], 12, 95);
+      if (outcome === "postOut") {
+        sfxPost();
+        vibrate([30, 25, 70]);
+        spawnBurst(info.endX, info.endY, ["#ffe9a8", "#ffffff", "#ffd166"], 22, 150);
+        showBanner("포스트 강타!! 쨍! 😱", "save", "아쉽다! 다음 찬스!" + dipNote);
+        els.commentary.textContent = "😱 골대 강타!! 쨍 하고 튕겨 나왔다... 다음엔 안쪽을 노려라!" + dipNote;
+        pushLog("PK 실축 (골대 강타)" + dipNote);
+      } else if (outcome === "barOut") {
+        sfxPost();
+        vibrate([30, 25, 70]);
+        spawnBurst(info.endX, info.endY, ["#ffe9a8", "#ffffff", "#ffd166"], 22, 150);
+        showBanner("크로스바 강타!! 아웃 😱", "save", "아쉽다! 다음 찬스!" + dipNote);
+        els.commentary.textContent = "😱 크로스바 강타!! 골대 위로 튕겨 나왔다... 조금만 더 낮게!" + dipNote;
+        pushLog("PK 실축 (크로스바 아웃)" + dipNote);
+      } else if (info.weak) {
+        sfxSave();
+        vibrate(45);
+        showBanner("약슛... 😅", "save", "더 세게! 골드에서 떼기" + dipNote);
+        els.commentary.textContent = "😅 힘이 약했다! 골키퍼가 편하게 잡았다. 게이지가 골드일 때 떼자!" + dipNote;
+        pushLog("PK 실축 (약슛)" + dipNote);
+      } else if (info.readCommit) {
+        sfxSave();
+        vibrate(60);
+        showBanner("키퍼가 코스를 읽었다! 😱", "save", "다음엔 반대 코스로!" + dipNote);
+        els.commentary.textContent = "😱 골키퍼가 같은 코스를 읽고 먼저 몸을 날렸다! 다음은 반대로 노려라!" + dipNote;
+        pushLog("PK 실축 (키퍼가 코스를 읽음)" + dipNote);
+      } else {
+        sfxSave();
+        vibrate(60);
+        showBanner(info.committed ? "골키퍼 예측 적중! 😱" : "선방... 😱", "save", "다음 찬스를 노려요!" + dipNote);
+        els.commentary.textContent = (info.committed
+          ? "😱 골키퍼가 예측하고 몸을 날렸다! 반대쪽을 노려라!"
+          : "😱 골키퍼 정면 선방... 다음 경기엔 꼭 꽂아요!") + dipNote;
+        pushLog("PK 실축 (연속골 초기화)" + dipNote);
+      }
+    }
+
+    /* v5: 저체력 상태로 강행한 경기 — 확률적으로 부상 결장 */
+    if (rollInjury(preStamina)) {
+      els.commentary.textContent = "🏥 무리한 강행! " + state.injuryName + " 부상 — " + state.injuryWeeks + "주 결장! 재활 치료로 회복하세요.";
+    }
+
+    advanceWeek();
+    evaluateBadges(true);
+    flushSeasonMsg();
+    saveState();
+  }
+
+  function finishCupShot(outcome, isGoal, info, ctx) {
+    var c = CUP[ctx.mode];
+    var preStamina = state.stamina;
+    state.stamina = Math.max(0, state.stamina - 19); /* v6: 컵 슛 체력 소모 16 → 19 */
+    var roundName = c.rounds[ctx.round] || "";
+
+    if (isGoal) {
+      goalImpact(outcome, info);
+      var sp = info.special ? SPECIALS[info.special] : null;
+      var fake = !!info.fake;
+      var tipTxt = outcome === "fingertip" ? "😱 손끝 스침! " : outcome === "postIn" ? "😱 포스트 맞고 " : "";
+      if (info.perfect) {
+        var coreTxt = sp ? sp.banner : (info.autoShot ? "강슛 골!! ⚡" : "원더골!! 🔥");
+        var bannerTxt = tipTxt
+          ? tipTxt + (sp ? sp.name + "!!" : (info.autoShot ? "강슛!!" : "원더골!!"))
+          : coreTxt;
+        if (shotCfg.clutch) bannerTxt = "🔥 클러치 " + bannerTxt;
+        if (fake) bannerTxt = "🎭 페이크! " + bannerTxt;
+        showBanner(bannerTxt, "perfect", roundName + " 통과!");
+      } else if (outcome === "fingertip") {
+        showBanner((fake ? "🎭 페이크! " : "") + "😱 손끝 스침! 골인!!", "perfect", roundName + " 통과!");
+      } else if (outcome === "postIn") {
+        showBanner((fake ? "🎭 페이크! " : "") + "😱 포스트 맞고 골인!!", "perfect", roundName + " 통과!");
+      } else {
+        showBanner(fake ? "🎭 페이크 성공!! ⚽" : "GOAL!! ⚽", "goal", roundName + " 통과!");
+      }
+      state.goals += 1;
+      state.streak += 1;
+      if (fake) state.vision = Math.min(STAT_CAP, state.vision + 1);
+      if (info.perfect) state.shots.perfect += 1;
+      if (info.special) state.shots[info.special] += 1;
+      applyStreakBonus();
+
+      cupRound = ctx.round + 1;
+      if (cupRound >= c.rounds.length) {
+        // Championship!
+        serialCupWin(c, ctx);
+        els.commentary.textContent = c.winComm;
+        pushLog(c.winLog + " (통산 " + state.cup[c.winKey] + "회) · 슈팅+" + c.rw[0] + " 스피드+" + c.rw[1] + " 시야+" + c.rw[2]);
+        spawnBurst(180, 26, ["#ffd166", "#ffffff", "#4cc9f0", "#ff6b6b"], 60, 220);
+        var winTitle = c.winBanner;
+        var winToast = c.rounds[c.rounds.length - 1] + " 제패!";
+        var fid = flightId;
+        setTimeout(function () {
+          if (fid !== flightId) return;
+          showBanner(winTitle, "perfect", winToast);
+          flashStage();
+          shakeStage(true);
+          sfxGoal(true);
+          sfxCheer(true);
+        }, 950);
+        cupMode = null;
+        cupRound = 0;
+      } else {
+        var nextRound = c.rounds[cupRound];
+        els.commentary.textContent = roundName + " 통과! 다음은 " + nextRound + " — 경기 화면에서 다시 도전!";
+        pushLog("🏆 " + c.name + " " + roundName + " 통과 → " + nextRound);
+      }
+    } else {
+      cupMode = null;
+      cupRound = 0;
+      state.streak = 0;
+      state.cup[c.key] = seasonOf(state.week);
+      shakeStage(false);
+      sfxSave();
+      vibrate(60);
+      spawnBurst(180, 40, ["#ff9f1c", "#ffffff"], 12, 95);
+      var failTxt = outcome === "postOut" ? "포스트 강타! 탈락... 😱"
+        : outcome === "barOut" ? "크로스바 아웃! 탈락... 😱"
+        : (info.weak ? "약슛... 탈락 😅"
+        : (info.readCommit ? "키퍼가 코스를 읽었다! 탈락 😱"
+        : (info.committed ? "예측 적중! 탈락... 😱" : "탈락... 😱")));
+      showBanner(failTxt, "save", "1실축 탈락! 다음 시즌에 다시 도전!");
+      els.commentary.textContent = info.readCommit
+        ? "😱 골키퍼가 같은 코스를 읽고 먼저 날아갔다! " + c.name + " " + roundName + " 탈락..."
+        : "😱 " + c.name + " " + roundName + "에서 탈락! 다음 시즌에 다시 도전하자!";
+      pushLog("💔 " + c.name + " " + roundName + " 탈락" + (info.readCommit ? " (키퍼가 코스를 읽음)" : ""));
+    }
+
+    /* v5: 저체력 강행으로 부상 — 진행 중이던 컵 대회는 기권 처리 */
+    if (rollInjury(preStamina)) {
+      els.commentary.textContent = "🏥 무리한 강행! " + state.injuryName + " 부상 — " + state.injuryWeeks + "주 결장! 재활 치료로 회복하세요.";
+      if (cupMode) {
+        state.cup[c.key] = seasonOf(state.week);
+        pushLog("🏥 부상 여파로 " + c.name + " 기권 (다음 시즌 재도전)");
+        cupMode = null;
+        cupRound = 0;
+      }
+    }
+
+    evaluateBadges(true);
+    saveState();
+  }
+
+  function serialCupWin(c, ctx) {
+    state.cup[c.key] = seasonOf(state.week);
+    state.cup[c.seasonKey] = seasonOf(state.week);
+    state.cup[c.winKey] = (state.cup[c.winKey] || 0) + 1;
+    state.shoot = Math.min(STAT_CAP, state.shoot + c.rw[0]);
+    state.pace = Math.min(STAT_CAP, state.pace + c.rw[1]);
+    state.vision = Math.min(STAT_CAP, state.vision + c.rw[2]);
+  }
+
+  function resetGame() {
+    state.week = 1;
+    state.shoot = 46;
+    state.pace = 45;
+    state.vision = 44;
+    state.stamina = 100;
+    state.goals = 0;
+    state.injured = 0;
+    state.injuryWeeks = 0;
+    state.injuryName = "";
+    state.streak = 0;
+    state.clubIdx = 0;
+    state.hard = 0;
+    state.sgoals = 0;
+    state.smiss = 0;
+    state.logs = ["새 커리어 시작! 최고 몸값 " + formatValue(state.best) + "에 도전!"];
+    cupMode = null;
+    cupRound = 0;
+    shotActive = false;
+    shotAnimating = false;
+    shotCtx = null;
+    shotCfg = null;
+    flightId++;
+    charging = false;
+    tapMode = false;
+    lowPush = 0;
+    aimHistory = [];
+    keeperReadSide = null;
+    keeperReadShown = false;
+    power = 0; powerDir = 1;
+    seasonMsg = null;
+    saveState();
+    els.resetConfirm.classList.remove("show");
+    els.retireBox.classList.remove("show");
+    els.ball.classList.remove("ball-flying");
+    els.ball.style.opacity = "1";
+    els.ball.setAttribute("transform", "translate(180, 86) scale(1) rotate(0)");
+    els.ballShadow.setAttribute("opacity", "1");
+    els.offerModal.classList.remove("show");
+    els.shotPanel.classList.remove("active", "charging");
+    els.panePlay.classList.remove("gauge-open");
+    els.fieldStage.classList.remove("aiming", "clutch");
+    els.goalSvg.classList.remove("enabled", "spots-on", "slowmo");
+    els.keeper.classList.remove("dive");
+    els.aimMarker.setAttribute("opacity", "0");
+    els.trajPath.setAttribute("opacity", "0");
+    els.keeperTell.setAttribute("opacity", "0");
+    els.clutchChip.classList.remove("show");
+    els.shootBtn.classList.remove("holding", "armed");
+    els.commentary.textContent = "17세 유스 재입단! 이번엔 레전드 전당까지!";
+    render(false);
+  }
+
+  /* ---------- trophy modal ---------- */
+  function renderTrophyModal() {
+    els.trophySummary.textContent = "업적 " + state.badges.length + "/" + BADGES.length +
+      " · 리그 우승 " + state.titles + "회 · 챔스 우승 " + state.cup.uw + "회 · 월드컵 우승 " + state.cup.ww + "회";
+    els.badgeGrid.innerHTML = "";
+    BADGES.forEach(function (b) {
+      var on = state.badges.indexOf(b.id) >= 0;
+      var d = document.createElement("div");
+      d.className = "badge " + (on ? "on" : "locked");
+      var ic = document.createElement("div");
+      ic.className = "badge-ic";
+      ic.textContent = on ? b.icon : "🔒";
+      var tx = document.createElement("div");
+      tx.className = "badge-tx";
+      var nm = document.createElement("div");
+      nm.className = "badge-name";
+      nm.textContent = on ? b.name : "???";
+      var ds = document.createElement("div");
+      ds.className = "badge-desc";
+      ds.textContent = b.desc;
+      tx.appendChild(nm);
+      tx.appendChild(ds);
+      d.appendChild(ic);
+      d.appendChild(tx);
+      els.badgeGrid.appendChild(d);
+    });
+    els.ladderList.innerHTML = "";
+    var ci = curClubIdx();
+    CLUBS.forEach(function (c, i) {
+      var row = document.createElement("div");
+      row.className = "ladder-row" + (i === ci ? " cur" : i < ci ? " done" : "");
+      var o = document.createElement("span");
+      o.className = "ladder-ovr";
+      o.textContent = "OVR " + c.ovr;
+      var n = document.createElement("span");
+      n.className = "ladder-name";
+      n.textContent = (i === ci ? "▶ " : i < ci ? "✓ " : "") + c.name;
+      var m = document.createElement("span");
+      m.className = "ladder-mult";
+      m.textContent = "×" + c.mult;
+      row.appendChild(o);
+      row.appendChild(n);
+      row.appendChild(m);
+      els.ladderList.appendChild(row);
+    });
+  }
+
+  /* ---------- v4: bottom tabs (경기 | 선수·기록 | 트로피) ---------- */
+  var activeTab = "play";
+  function setTab(name) {
+    activeTab = name;
+    var tabs = els.tabbar.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle("on", tabs[i].getAttribute("data-tab") === name);
+    }
+    els.panePlay.hidden = name !== "play";
+    els.paneCareer.hidden = name !== "career";
+    els.paneTrophy.hidden = name !== "trophy";
+    if (name === "trophy") renderTrophyModal();
+    if (name === "play") {
+      /* 탭을 다시 열 때 지난 배너·토스트가 재생되지 않게, 키퍼도 제자리로 */
+      els.goalBanner.className = "goal-banner";
+      els.statToast.className = "stat-toast";
+      if (!shotActive && !shotAnimating) {
+        els.keeper.classList.remove("dive");
+        els.keeper.setAttribute("transform", "translate(180, 42) rotate(0)");
+      }
+      resizeFx();
+    }
+  }
+
+  function openTrophy() {
+    setTab("trophy");
+  }
+
+  /* ---------- init ---------- */
+  if (state.clubIdx < 0) state.clubIdx = autoClubIdx(calcOvr());
+  if (state.clubIdx >= CLUBS.length) state.clubIdx = CLUBS.length - 1;
+  applyKeeperLook(CLUBS[state.clubIdx]);
+  evaluateBadges(false);
+  if (state.week > 1) {
+    var ci0 = curClubIdx();
+    var nx0 = CLUBS[ci0 + 1];
+    els.commentary.textContent = "🏟️ " + CLUBS[ci0].name + " 무대! " + (nx0 ? ("다음 승급: " + nx0.name + " (OVR " + nx0.ovr + ")") : "최고 등급 달성!") + " · 시즌 목표 " + seasonTargetFor(ci0) + "골";
+  }
+
+  /* ---------- event bindings ---------- */
+  els.trainRow.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-act]");
+    if (!btn || btn.disabled) return;
+    var act = btn.getAttribute("data-act");
+    if (act === "rest") rest();
+    else train(act);
+  });
+
+  els.goalSvg.addEventListener("pointerdown", onGoalDown);
+  els.shootBtn.addEventListener("pointerdown", onShootBtnDown);
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("pointercancel", onPointerCancel);
+  els.shootBtn.addEventListener("keydown", function (e) {
+    if (e.key !== " " && e.key !== "Enter") return;
+    if (e.repeat) return;
+    e.preventDefault();
+    if (shotAnimating) return;
+    if (shotActive && charging && tapMode) { fireShot(); return; }
+    if (!shotActive) {
+      lastDownPoint = null;
+      if (!startAutoMatch()) return;
+    }
+    if (!charging) beginCharge(true);
+  });
+  els.shootBtn.addEventListener("keyup", function (e) {
+    if (e.key !== " " && e.key !== "Enter") return;
+    e.preventDefault();
+    releaseCharge();
+  });
+  window.addEventListener("resize", resizeFx);
+  document.addEventListener("contextmenu", function (e) {
+    if (charging) e.preventDefault();
+  });
+
+  els.soundBtn.addEventListener("click", function () {
+    state.sound = !state.sound;
+    put("sound");
+    render(false);
+  });
+
+  els.openResetBtn.addEventListener("click", function () {
+    els.resetConfirm.classList.toggle("show");
+  });
+  els.cancelReset.addEventListener("click", function () {
+    els.resetConfirm.classList.remove("show");
+  });
+  els.doReset.addEventListener("click", resetGame);
+  els.playAgainBtn.addEventListener("click", resetGame);
+
+  els.offerA.addEventListener("click", function () { acceptOffer("a"); });
+  els.offerB.addEventListener("click", function () { acceptOffer("b"); });
+
+  els.cupUclBtn.addEventListener("click", function () { onCupBtn("ucl"); });
+  els.cupWcBtn.addEventListener("click", function () { onCupBtn("wc"); });
+  els.cupUclQuit.addEventListener("click", forfeitCup);
+  els.cupWcQuit.addEventListener("click", forfeitCup);
+  els.cupBadgeUcl.addEventListener("click", function () { onCupBadge("ucl"); });
+  els.cupBadgeWc.addEventListener("click", function () { onCupBadge("wc"); });
+
+  els.trophyCard.addEventListener("click", openTrophy);
+  els.tabbar.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-tab]");
+    if (!btn) return;
+    setTab(btn.getAttribute("data-tab"));
+  });
+
+  render(false);
+  if (typeof activeTab === "string") setTab("play");
+})();
+</script>
+</body>
+</html>

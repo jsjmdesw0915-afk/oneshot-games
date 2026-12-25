@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>게임 가이드 &amp; 공략 — 원샷 스트라이커 · 원샷 슬램덩크 | 원샷 아케이드</title>
+<meta name="description" content="원샷 스트라이커와 원샷 슬램덩크의 실제 게임 규칙 기준 상세 공략. 슛 조작법, 특수 슛, 골키퍼·수비수 심리전, 체력·부상 관리, 챔스·월드컵·올림픽 조건과 FAQ를 정리했습니다.">
+<meta name="theme-color" content="#0f7a43">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="원샷 아케이드">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="게임 가이드 &amp; 공략 — 원샷 아케이드">
+<meta property="og:description" content="슛 조작법부터 챔스·월드컵·올림픽 조건까지, 실제 게임 규칙 기준 상세 공략.">
+<!-- ADSENSE_VERIFY_CODE_HERE: 애드센스 사이트 확인용 <script> 코드를 여기에 붙여 넣습니다. -->
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/ads.css">
+<script src="assets/ads-config.js" defer></script>
+<script src="assets/ads.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="원샷 아케이드 홈">
+      <span class="brand-mark" aria-hidden="true">⚽🏀</span>
+      <span>원샷 아케이드</span>
+    </a>
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <a href="index.html">홈</a>
+      <a href="./striker/">스트라이커</a>
+      <a href="./dunker/">슬램덩크</a>
+      <a href="guide.html" aria-current="page">가이드</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Guide &amp; Tips</p>
+      <h1>게임 가이드 &amp; 공략</h1>
+      <p>원샷 스트라이커 v7, 원샷 슬램덩크 v3의 실제 게임 규칙을 기준으로 조작법, 숨은 판정, 성장 전략, 컵 대회 조건까지 정리했습니다.</p>
+      <p class="meta">최종 업데이트 2026.12.26 · 두 게임 모두 무료로 바로 플레이할 수 있습니다</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <aside class="ad-slot" data-ad-slot="guideTop" data-ad-format="auto" aria-label="광고" hidden>
+      <!-- ADSENSE_CODE_HERE -->
+    </aside>
+  </div>
+
+  <div class="wrap doc-wrap" id="content">
+    <nav class="toc" aria-label="목차">
+      <h2>목차</h2>
+      <ol>
+        <li><a href="#striker">⚽ 원샷 스트라이커</a>
+          <ol class="toc-sub">
+            <li><a href="#striker-basics">시작과 성장</a></li>
+            <li><a href="#striker-shoot">슛 조작법</a></li>
+            <li><a href="#striker-special">특수 슛 3종</a></li>
+            <li><a href="#striker-keeper">골키퍼 심리전</a></li>
+            <li><a href="#striker-stamina">체력과 부상</a></li>
+            <li><a href="#striker-season">시즌·이적·컵</a></li>
+          </ol>
+        </li>
+        <li><a href="#dunker">🏀 원샷 슬램덩크</a>
+          <ol class="toc-sub">
+            <li><a href="#dunker-basics">시작과 성장</a></li>
+            <li><a href="#dunker-shoot">슛 조작법</a></li>
+            <li><a href="#dunker-shots">슛 3종 비교</a></li>
+            <li><a href="#dunker-defense">수비수와 클러치</a></li>
+            <li><a href="#dunker-season">시즌·플레이오프·올림픽</a></li>
+          </ol>
+        </li>
+        <li><a href="#faq">자주 묻는 질문</a></li>
+      </ol>
+    </nav>
+
+    <article class="doc">
+      <h2 id="striker">⚽ 원샷 스트라이커</h2>
+      <p>17세 동네 조기축구 선수(OVR 45)에서 시작해 <strong>19단계 리그</strong>를 거쳐 레전드 전당(OVR 115)까지 오르는 축구 선수 키우기 게임입니다. 한 주마다 훈련 한 번 또는 슛 한 번을 선택하고, 8주가 지나면 한 살씩 나이가 듭니다. 36세가 되면 은퇴합니다.</p>
+      <ul class="player-line">
+        <li>저장 키 os_*</li>
+        <li>스탯 상한 120</li>
+        <li>1시즌 = 8주</li>
+        <li>트로피 31종</li>
+      </ul>
+
+      <h3 id="striker-basics">시작과 성장</h3>
+      <ul>
+        <li><strong>시작 능력치</strong>: 슈팅 46 · 스피드 45 · 시야 44 → OVR 45</li>
+        <li><strong>OVR 계산</strong>: <code>슈팅 × 0.42 + 스피드 × 0.30 + 시야 × 0.28</code> (반올림, 최대 120). 슈팅의 비중이 가장 큽니다.</li>
+        <li><strong>훈련</strong>: 슈팅+ / 스피드+ 는 능력치 +2~4, 체력 -18 · 시야+ 는 능력치 +2~4, 체력 -16. 모두 1주가 지나갑니다.</li>
+        <li><strong>휴식/회복</strong>: 체력 +38, 1주 경과.</li>
+        <li><strong>경기(슛)</strong>: 체력 -25(컵 대회는 -19), 1주 경과.</li>
+      </ul>
+      <div class="callout">
+        <p><b>핵심:</b> 훈련·경기 모두 1주를 쓰기 때문에, "어떤 능력치를 얼마나 올리고 얼마나 자주 경기를 뛰는가"가 곧 성장 속도입니다. 체력이 넉넉할 때는 훈련으로 능력치를 올리고, 다음 리그 기준 OVR에 가까워지면 경기로 골을 쌓아 시즌 목표를 달성하세요.</p>
+      </div>
+
+      <h3 id="striker-shoot">슛 조작법</h3>
+      <ol>
+        <li><strong>골대(또는 슛 버튼)를 꾹 누르면</strong> 힘 게이지가 0 → 100 → 0으로 왕복합니다.</li>
+        <li>게이지가 오른쪽의 <strong>굿 존</strong>을 지나 <strong>골드 존</strong>에 들어오면 손을 떼거나 한 번 더 탭하면 발사됩니다.</li>
+        <li>짧게 톡 탭하면 게이지가 계속 움직이는 상태가 되고, 그때 한 번 더 탭하면 그 순간 발사됩니다. (계속 누르고 있다가 떼도 똑같습니다.)</li>
+        <li><strong>골대 위로 손가락을 끌어 조준</strong>하면 그 지점으로 발사됩니다. 슛 버튼만 눌러 게이지를 발사했다면 자동 조준(약간 치우친 코스)이 적용됩니다.</li>
+      </ol>
+      <p>게이지 구간은 다음과 같이 판정됩니다.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>구간</th><th>판정</th><th>결과</th></tr></thead>
+          <tbody>
+            <tr><td>굿 존 이전 (약함)</td><td>약슛</td><td>무조건 골키퍼에게 잡힘 · 실축 처리</td></tr>
+            <tr><td>굿 존</td><td>일반 슛</td><td>빈 구석을 노리면 골 가능 · 조준이 키퍼 근처면 선방</td></tr>
+            <tr><td>골드 존</td><td>퍼펙트</td><td>키퍼 세이브 반경 -30% · 스위트 스팟을 직접 조준했다면 특수 슛</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>리그가 올라갈수록 게이지는 좁고 빨라집니다.</strong> 하위 리그는 굿 존 32%·골드 존 11%·편도 1.05초이지만, 최상위 리그(축구의 신 ~ 레전드 전당)는 굿 존 14%·골드 존 4%·편도 0.64초까지 줄어듭니다. 또 <strong>축구의 신(OVR 99) 이상</strong>이나 <strong>클러치 샷</strong>에서는 골드 존 위치가 좌·중·우로 매번 바뀝니다.</p>
+      <p><strong>노린다면 골대 위쪽 구석.</strong> 목표 높이가 게이지 상단부(골대 위쪽)면 키퍼의 세이브 반경이 28% 줄어듭니다. 반대로 퍼펙트가 아닌데 골대 밖(포스트·크로스바)을 노리면 포스트에 맞거나 크로스바를 넘길 확률이 크니, 골드 존이 아니었다면 골대 안쪽을 노리세요.</p>
+      <div class="callout warn">
+        <p><b>판정 디테일:</b> 퍼펙트가 아닌 슛이 골대 밖으로 향하면 포스트 강타(들어갈 확률은 리그가 높을수록 낮아짐)나 크로스바 아웃이 됩니다. 크로스바 근처(아주 높게)는 62%가 아웃입니다.</p>
+      </div>
+
+      <h3 id="striker-special">특수 슛 3종</h3>
+      <p>골대 위에 표시된 세 스위트 스팟을 <strong>직접 조준</strong>하고, 게이지가 <strong>골드 존</strong>일 때 떼면 특수 슛이 발동합니다. 하단 버튼 자동 조준으로는 특수 슛이 나오지 않습니다.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>특수 슛</th><th>스위트 스팟</th><th>보상</th></tr></thead>
+          <tbody>
+            <tr><td>🍌 감아차기</td><td>왼쪽 구석 (골대 왼쪽 끝, 위쪽)</td><td>골 +3 · 슈팅 +3 · 시야 +2 · 스피드 +1</td></tr>
+            <tr><td>🚀 대포알</td><td>중앙 (골대 한가운데, 위쪽)</td><td>골 +3 · 슈팅 +3 · 시야 +2 · 스피드 +1</td></tr>
+            <tr><td>🥄 파넨카</td><td>오른쪽 구석 (골대 오른쪽 끝, 위쪽)</td><td>골 +3 · 슈팅 +3 · 시야 +2 · 스피드 +1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>일반 골과 보상을 비교하면 차이가 큽니다.</p>
+      <ul>
+        <li><strong>일반 골</strong> (굿 존 / 손끝 스침 / 포스트 인): 골 +1, 슈팅 +2 · 스피드 +1</li>
+        <li><strong>원더골</strong> (골드 + 빈 구석 직접 조준): 골 +2, 슈팅 +2 · 시야 +1 · 스피드 +1</li>
+        <li><strong>강슛 골</strong> (골드 + 버튼 자동 조준): 골 +2, 슈팅 +1 · 스피드 +1</li>
+        <li><strong>특수 슛</strong> (골드 + 스위트 스팟 직접 조준): 골 +3, 슈팅 +3 · 시야 +2 · 스피드 +1</li>
+      </ul>
+      <p>특수 슛은 한 번의 성공으로 골 3개와 능력치 6합을 얻는, 가장 효율 좋은 공격 루트입니다. 다만 스위트 스팟은 키퍼가 서 있는 자리와 가까울 수 있으니, 키퍼의 움직임을 보고 <strong>비어 있는 쪽 스팟</strong>을 골라 노리는 것이 좋습니다.</p>
+
+      <h3 id="striker-keeper">골키퍼 심리전</h3>
+      <p>높은 리그로 갈수록 키퍼가 똑똑해집니다. 스트라이커의 승부는 결국 키퍼와의 심리전입니다.</p>
+      <ul>
+        <li><strong>순찰:</strong> 키퍼는 골대 앞을 좌우로 오갑니다. 비어 있는 쪽(반대쪽)을 노리는 것이 기본입니다.</li>
+        <li><strong>오래 잡고 있으면 예측:</strong> 차징을 오래 끌면(하위 리그 약 2.6초, 상위 리그는 0.95초까지 짧아짐) 키퍼가 눈치로 한쪽을 찍고 먼저 날아갑니다. 예측이 맞을 확률은 리그가 높을수록 최대 92%까지 올라갑니다. <strong>골드 존이 지나가면 바로 떼세요.</strong></li>
+        <li><strong>같은 코스 반복 금지:</strong> 직전 슛과 같은 코스(왼쪽·중앙·오른쪽)를 또 노리면 키퍼가 미리 읽고 차징 시작 약 0.22초 만에 그쪽으로 몸을 날립니다. 읽힐 확률은 기본 30%대에서 리그·도전 모드·컵 대회 보정을 더해 최대 95%까지 오릅니다. 같은 코스를 2번 이상 연달아 노리면 확률이 더 높아지니 <strong>좌 · 중앙 · 오른쪽을 돌려 가며</strong> 쏘세요.</li>
+        <li><strong>페이크 성공:</strong> 키퍼가 읽고 먼저 날아간 쪽의 반대로 꽂아 넣으면 "페이크 성공"이 뜨고 시야가 +1 보너스됩니다.</li>
+        <li><strong>도전 오퍼(&quot;도전&quot; 모드):</strong> 이적 오퍼에서 한 단계 높은 구단의 도전 오퍼를 받으면 슈팅 +3을 받는 대신, 골드·굿 존 축소, 키퍼 속도·세이브 범위 증가, 코스 읽기 확률 상승이 계속 적용됩니다.</li>
+      </ul>
+
+      <h3 id="striker-stamina">체력과 부상</h3>
+      <ul>
+        <li><strong>부상 확률</strong>은 훈련·경기를 시작할 때의 체력 기준입니다. 31% 이상이면 0%, 21~30%는 15%, 11~20%는 35%, 10% 이하는 60%. 저체력 상태로 계속 밀어붙이면 한 번 더 시도할 때마다 5%p씩 올라 최대 90%까지 높아집니다.</li>
+        <li><strong>부상</strong>이 나면 2~4주 결장합니다. 결장 중에는 연속 골이 초기화되고 몸값이 15% 떨어지며, 훈련과 경기를 할 수 없습니다. 휴식 버튼이 <strong>재활 치료</strong>로 바뀌어 1주마다 남은 결장 주차 -1, 체력 +32가 됩니다. 부상 중에 진행하던 컵 대회는 기권 처리됩니다.</li>
+        <li><strong>연속 골 보너스</strong>: 3연속 → 슈팅 +1 · 5연속 → 시야 +1, 체력 +20 · 8연속 → 슈팅 +2 · 10연속 → 슈팅 +2, 스피드 +2, 체력 +30 · 이후 5연속마다 슈팅 +1, 스피드 +1.</li>
+      </ul>
+      <div class="callout">
+        <p><b>체력 관리 팁:</b> 체력이 30% 아래로 내려가면 슛(또는 훈련) 한 번 더 하기보다 휴식(+38)으로 먼저 올리는 편이 이득입니다. 부상으로 2~4주를 날리면 시즌 목표는 물론 이적 타이밍까지 늦어집니다.</p>
+      </div>
+
+      <h3 id="striker-season">시즌·이적·컵 대회</h3>
+      <h4>시즌 목표와 리그 우승</h4>
+      <p>1시즌은 8주입니다. 리그가 올라갈수록 목표 골 수가 늘어납니다 — 동네 조기축구 3골, K리그1 5골, 분데스리가 7골, 프리미어리그 8골, 최상위 레전드 전당 12골입니다(분데스리가부터는 목표가 1골 더 높게 계산됩니다). 시즌이 끝날 때 목표를 채우면 <strong>리그 우승</strong>과 함께 슈팅 +2 · 스피드 +2 · 시야 +1, 그 시즌 실축이 한 번도 없으면 <strong>무패 우승</strong> 업적이 따라옵니다. 분데스리가 이상에서는 한 시즌에 실축이 쌓일수록 몸값이 1회 -3%, 최대 -12% 떨어집니다.</p>
+      <h4>이적 오퍼</h4>
+      <p>OVR이 다음 리그 기준을 넘으면 이적 오퍼가 옵니다. 오퍼를 고르기 전까지는 경기를 뛸 수 없습니다.</p>
+      <ul>
+        <li><strong>정식 입단</strong>: 다음 리그로 한 단계 승격. 기본 난이도.</li>
+        <li><strong>도전 오퍼</strong>: 두 단계 위 리그로 건너뛰기 + 슈팅 +3. 대신 키퍼·타이밍이 어려워지는 도전 모드가 적용됩니다. 이후 정식 오퍼를 받으면 도전 모드는 풀립니다.</li>
+      </ul>
+      <h4>컵 대회 (챔스 · 월드컵)</h4>
+      <ul>
+        <li><strong>🏆 UEFA 챔피언스리그</strong>: 프리미어리그(OVR 82) 입성 시 개방. 8강 → 4강 → 결승, 3경기. 우승 보상은 슈팅 +3 · 스피드 +2 · 시야 +2.</li>
+        <li><strong>🌍 월드컵</strong>: 월드컵 국가대표(OVR 93) 입성 시 개방. 16강 → 8강 → 4강 → 결승, 4경기. 우승 보상은 슈팅 +4 · 스피드 +3 · 시야 +3.</li>
+        <li>한 번이라도 실축하면 즉시 탈락이며, 시즌에 한 번만 도전할 수 있습니다. 다음 시즌에 다시 도전하세요. 결승은 클러치 샷으로 진행되어 골드 존이 랜덤 위치로 옮겨 다니고 키퍼가 더 빨라집니다.</li>
+        <li>컵 경기는 리그 주차(주)를 소모하지 않고 시즌 목표 골에도 포함되지 않지만, 체력은 19 떨어지고 부상 위험도 그대로입니다.</li>
+        <li>v7부터 첫 화면에 챔스·월드컵 배지가 표시됩니다. 🔒 잠김 → 출전 ▶ → 🔥 라운드 진행 → 🏆 우승 / 탈락 상태를 한눈에 확인할 수 있고, 배지를 누르면 바로 도전합니다.</li>
+      </ul>
+
+      <h4>리그 사다리 (19단계)</h4>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>#</th><th>리그</th><th>필요 OVR</th><th>#</th><th>리그</th><th>필요 OVR</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>동네 조기축구</td><td>0</td><td>11</td><td>월드클래스 XI</td><td>90</td></tr>
+            <tr><td>2</td><td>K5 리그</td><td>48</td><td>12</td><td>월드컵 국가대표</td><td>93</td></tr>
+            <tr><td>3</td><td>K3 리그</td><td>54</td><td>13</td><td>발롱도르 레전드</td><td>96</td></tr>
+            <tr><td>4</td><td>K리그2</td><td>59</td><td>14</td><td>축구의 신</td><td>99</td></tr>
+            <tr><td>5</td><td>K리그1</td><td>64</td><td>15</td><td>전설의 아이콘</td><td>102</td></tr>
+            <tr><td>6</td><td>AFC 챔피언스리그</td><td>69</td><td>16</td><td>불멸의 레전드</td><td>105</td></tr>
+            <tr><td>7</td><td>분데스리가</td><td>74</td><td>17</td><td>역대 최고 XI</td><td>108</td></tr>
+            <tr><td>8</td><td>세리에A</td><td>78</td><td>18</td><td>신화</td><td>111</td></tr>
+            <tr><td>9</td><td>프리미어리그</td><td>82</td><td>19</td><td>레전드 전당</td><td>115</td></tr>
+            <tr><td>10</td><td>라리가</td><td>86</td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>트로피 31종</h4>
+      <p>데뷔골부터 10·50·100골 클럽, 원더골, 감아차기·대포알·파넨카 마스터, 3·5·10연속 골, OVR 60~110, 몸값 100억·1,000억·1조, 각 리그 입성, 첫 리그 우승, 무패 우승, 챔스 제패, 월드컵 우승, 승부사까지 총 31개의 업적이 있습니다. 트로피 탭에서 리그 사다리와 함께 확인할 수 있고, <strong>새로 시작</strong>을 해도 최고 몸값·트로피·업적은 남습니다.</p>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:34px 0 0;">
+
+      <h2 id="dunker">🏀 원샷 슬램덩크</h2>
+      <p>동네 길거리 농구 선수(OVR 45)에서 시작해 <strong>22단계 리그</strong>의 끝, 영구결번 GOAT 전당(OVR 120)을 목표로 하는 농구 선수 키우기 게임입니다. 1시즌은 8주이며, 시즌마다 목표 득점을 채워 우승하면 플레이오프와 🇰🇷 올림픽 국가대표 무대가 열립니다.</p>
+      <ul class="player-line">
+        <li>저장 키 od_*</li>
+        <li>스탯 상한 120</li>
+        <li>1시즌 = 8주</li>
+        <li>트로피 45종</li>
+      </ul>
+
+      <h3 id="dunker-basics">시작과 성장</h3>
+      <ul>
+        <li><strong>시작 능력치</strong>: 3점 슈팅 46 · 돌파/스피드 45 · 드리블/시야 44 → OVR 45</li>
+        <li><strong>OVR 계산</strong>: <code>3점 × 0.42 + 스피드 × 0.30 + 핸들 × 0.28</code> (반올림, 최대 120)</li>
+        <li><strong>훈련</strong>: 3점 슈팅+ / 돌파·스피드+ / 드리블·시야+ 모두 능력치 +2(110 이상은 +1), 체력 -10, 1주 경과.</li>
+        <li><strong>휴식/회복</strong>: 체력 +32, 1주 경과. 체력이 100%면 휴식은 진행되지 않습니다.</li>
+        <li><strong>슛</strong>: 종류에 따라 체력 -12~-17, 1주 경과. 성공하면 몸값 배수 +1%(최대 100%), KBL(리그 #5) 이상에서 실패하면 -2%(최상위권은 -3%, 최저 70%)입니다.</li>
+      </ul>
+
+      <h3 id="dunker-shoot">슛 조작법</h3>
+      <ol>
+        <li>코트 왼쪽/아래의 <strong>3점슛 · 페이드어웨이 · 덩크</strong> 중 하나를 고릅니다.</li>
+        <li><strong>슛 버튼을 누르면</strong> 게이지가 나타나 마커가 좌우로 왕복합니다.</li>
+        <li>마커가 <strong>골드 존(PERFECT)</strong>에 들어올 때 손을 떼면 가장 좋은 타이밍! 짧게 톡 탭하면 게이지가 계속 움직이고, 한 번 더 탭하면 그 자리에서 발사됩니다.</li>
+      </ol>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>타이밍</th><th>성공 기본 확률</th><th>수비수에게 블록될 확률 배수</th></tr></thead>
+          <tbody>
+            <tr><td>PERFECT (골드 존)</td><td>슛 종류별 기본 확률 그대로</td><td>× 0.35</td></tr>
+            <tr><td>GOOD (굿 존)</td><td>76%</td><td>× 0.7</td></tr>
+            <tr><td>아슬 (굿 존 근처)</td><td>48%</td><td>× 1</td></tr>
+            <tr><td>BAD (나쁨)</td><td>15%</td><td>× 1.15</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>리그가 높아질수록 골드 존은 좁아지고 빨라집니다. 하위 리그(0~3)는 골드 존 폭 약 9~11%·편도 약 0.9~1.0초지만, 후반 리그(11~21)는 골드 존 폭 약 4~5.5%·편도 약 0.44~0.6초까지 빨라집니다. <strong>KBL(리그 #5) 이상이나 클러치 상황</strong>에서는 골드 존 위치가 매번 무작위로 바뀝니다.</p>
+
+      <h3 id="dunker-shots">슛 3종 비교</h3>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>슛</th><th>득점</th><th>체력</th><th>PERFECT 성공 기본 확률</th><th>블록 기본 확률</th><th>특징</th></tr></thead>
+          <tbody>
+            <tr><td>🎯 3점슛</td><td>3점</td><td>-12</td><td>94% <small>(−5%p 보정)</small></td><td>0.20</td><td>득점이 가장 높지만 블록에 약함</td></tr>
+            <tr><td>🌀 페이드어웨이</td><td>2점</td><td>-13</td><td>96.5% <small>(+2%p 보정)</small></td><td>0.03</td><td>블록 확률이 매우 낮음 · 수비수 회피용</td></tr>
+            <tr><td>🔥 덩크</td><td>2점</td><td>-17</td><td>95.5%</td><td>0.24</td><td>체력 소모가 가장 큼 · 블록 위험 최대</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>실제 성공 확률은 기본 확률에 3점 능력치 보정이 더해집니다(리그 권장 3점보다 높으면 최대 +15%p, 낮으면 최대 -20%p). 또 스피드와 드리블 합이 높을수록 수비수 보정이 줄어 블록 확률이 낮아집니다.</p>
+
+      <h3 id="dunker-defense">수비수와 클러치</h3>
+      <ul>
+        <li><strong>패턴 읽기:</strong> 직전 슛과 <strong>같은 종류</strong>를 또 쓰면 수비수가 패턴을 읽고 점프합니다. 이때 블록 확률이 <code>1.8 + 리그 번호 × 0.06</code>배로 치솟습니다. 3점슛과 덩크는 블록 기본 확률이 높으니 특히 조심하고, <strong>3점슛 → 페이드어웨이 → 덩크</strong>처럼 종류를 섞어 주세요.</li>
+        <li><strong>아무도 안 막을 때:</strong> 페이드어웨이는 블록 기본 확률이 0.03이라 PERFECT만 맞히면 거의 막히지 않는 안전한 선택입니다.</li>
+        <li><strong>버저비터(클러치):</strong> 2연속 득점 이상, 플레이오프·올림픽 진행 중, 또는 시즌 8주차에는 클러치 찬스가 됩니다. 이때 성공하면 점수가 <strong>+1점</strong> 보너스됩니다. (클러치에서는 골드 존 위치도 랜덤)</li>
+        <li><strong>HEATING UP / ON FIRE:</strong> 2연속 득점하면 HEATING UP, 3연속부터 ON FIRE! 성공할 때마다 <strong>추가 +1점</strong>과 함께 골드·굿 존이 넓어집니다(6연속 이상이면 +2%p).</li>
+      </ul>
+      <div class="callout orange">
+        <p><b>점수 계산 예시:</b> 3연속째에 3점슛을 성공하면 3점 + 연속 보너스 1점 + 클러치(연속 2 이상) 1점으로 한 번에 5점을 얻을 수 있습니다. 슛 종류를 바꿔 가며 연속 득점을 이어 가는 것이 최고 효율입니다.</p>
+      </div>
+
+      <h3 id="dunker-stamina">체력과 부상</h3>
+      <ul>
+        <li>훈련(-10), 슛(-12~-17)으로 체력이 줄어듭니다. 훈련·슛을 시작할 때 체력이 <strong>16~30%</strong>면 32%, <strong>15% 이하</strong>면 80% 확률로 부상합니다(쉴 때는 부상 판정 없음).</li>
+        <li>부상은 발목 염좌(2주), 햄스트링(2~3주), 무릎 타박상(3~4주), 어깨 근육통(2~3주) 중 하나로 2~4주 결장입니다. 부상 중에는 슛·훈련이 막히고, 휴식 버튼이 <strong>재활 치료</strong>로 바뀌어 1주마다 결장 주차 -1, 체력 +25가 됩니다.</li>
+        <li>체력이 30% 아래라면 휴식(+32)으로 먼저 채운 뒤 훈련·경기에 들어가는 것이 안전합니다.</li>
+      </ul>
+
+      <h3 id="dunker-season">시즌·플레이오프·올림픽</h3>
+      <h4>시즌 목표</h4>
+      <p>8주 동안 목표 점수는 <code>7 + (리그 단계 − 1)</code>점, 최대 12점입니다(동네 길거리 농구 7점, 일본 B리그 · 표의 #6부터는 12점). 목표를 채우면 시즌 우승입니다. 우승하면 3점·스피드·드리블이 각 +1되고, 그 시즌 실축이 없으면 <strong>무결점 시즌</strong> 업적을 받습니다. 목표를 못 채우면 승급 없이 다음 시즌을 이어 갑니다. 시즌이 끝나면 계약 모달이 뜨며, <strong>잔류</strong>(체력 +15) 또는 <strong>이적</strong>(다음 리그)을 선택합니다. 다음 리그 권장 OVR보다 낮은 채로 이적하면 &quot;도전!&quot; 표시와 함께 승부사 업적 카운트가 올라갑니다.</p>
+      <h4>🏆 플레이오프 · 파이널</h4>
+      <ul>
+        <li>KBL 2부(리그 #4) 이상에서 시즌을 우승하면 플레이오프에 진출합니다.</li>
+        <li>4강 → 결승, <strong>단 한 번의 슛</strong>으로 승부합니다. 성공하면 다음 라운드, 실패하면 그 시즌 플레이오프는 끝입니다.</li>
+        <li>파이널 우승은 통산 기록과 트로피(파이널 우승, 파이널 3회 우승)에 쌓입니다. 플레이오프·파이널·올림픽 경기는 리그 주차를 소모하지 않습니다.</li>
+      </ul>
+      <h4>🇰🇷 올림픽 국가대표</h4>
+      <ul>
+        <li><strong>조건:</strong> 리그 #14 &quot;🇰🇷 올림픽 국가대표&quot;(필요 OVR 102)에서 시즌 우승을 달성하면 대한민국 국가대표로 발탁됩니다.</li>
+        <li><strong>진행:</strong> 예선 → 4강 → 결승, 세 번의 슛을 모두 성공하면 <strong>🥇 금메달</strong>! 하나라도 실패하면 탈락하고 다음 시즌에 다시 도전합니다.</li>
+        <li>모든 올림픽 슛은 클러치(버저비터)로 진행되어 골드 존 위치가 랜덤이고, 성공할 때마다 +1점 보너스가 붙습니다.</li>
+      </ul>
+
+      <h4>리그 사다리 (22단계)</h4>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>#</th><th>리그</th><th>필요 OVR</th><th>#</th><th>리그</th><th>필요 OVR</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>동네 길거리 농구</td><td>0</td><td>12</td><td>명예의 전당 GOAT</td><td>98</td></tr>
+            <tr><td>2</td><td>고교 에이스</td><td>48</td><td>13</td><td>NBA 파이널 MVP</td><td>100</td></tr>
+            <tr><td>3</td><td>대학리그</td><td>55</td><td>14</td><td>🇰🇷 올림픽 국가대표</td><td>102</td></tr>
+            <tr><td>4</td><td>KBL 2부</td><td>61</td><td>15</td><td>🥇 올림픽 금메달리스트</td><td>104</td></tr>
+            <tr><td>5</td><td>KBL</td><td>67</td><td>16</td><td>드림팀 에이스</td><td>106</td></tr>
+            <tr><td>6</td><td>일본 B리그</td><td>72</td><td>17</td><td>올타임 베스트5</td><td>108</td></tr>
+            <tr><td>7</td><td>호주 NBL</td><td>77</td><td>18</td><td>삼중 더블 제왕</td><td>110</td></tr>
+            <tr><td>8</td><td>유로리그</td><td>82</td><td>19</td><td>4쿼터의 지배자</td><td>112</td></tr>
+            <tr><td>9</td><td>NBA G리그</td><td>86</td><td>20</td><td>백전노장 아이콘</td><td>114</td></tr>
+            <tr><td>10</td><td>NBA 루키</td><td>90</td><td>21</td><td>월드 레전드 XI</td><td>116</td></tr>
+            <tr><td>11</td><td>NBA 올스타</td><td>94</td><td>22</td><td>영구결번 GOAT 전당</td><td>120</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>트로피는 45종입니다. 첫 득점, 누적 득점(50 ~ 1,000점), 첫 스위시·스위시 마스터, 코비 모드·페이드 장인, 첫 덩크·포스터 덩커, 행운의 바운스, 손끝 스침, 버저비터, 연속 득점, 매운맛 극복, OVR 60~120, 몸값 100억·1,000억·1조, 각 리그 입성, 리그 우승·5회 우승, 파이널 우승·3회 우승, 올림픽 제패, 무결점 시즌, 부상 극복, 승부사까지 준비되어 있습니다.</p>
+      <div class="callout warn">
+        <p><b>주의:</b> 슬램덩크의 <strong>새로 시작</strong>은 저장된 커리어 데이터를 모두 지웁니다. (스트라이커는 최고 몸값·트로피·업적이 남고 17세 OVR 45부터 다시 시작합니다.)</p>
+      </div>
+
+      <h2 id="faq">자주 묻는 질문 (FAQ)</h2>
+      <details class="faq">
+        <summary>게임 진행 상황은 어디에 저장되나요?</summary>
+        <div class="faq-body">
+          <p>이용 중인 브라우저의 <strong>localStorage</strong>(사이트 데이터)에만 저장됩니다. 서버나 계정으로 전송되지 않으며, 두 게임은 <code>os_*</code>(스트라이커), <code>od_*</code>(슬램덩크)로 저장 키가 분리되어 서로 섞이지 않습니다.</p>
+          <p>시크릿(비공개) 창을 닫거나, 브라우저의 사이트 데이터를 지우거나, 다른 기기·다른 브라우저로 열면 진행 상황은 이어지지 않습니다.</p>
+        </div>
+      </details>
+      <details class="faq">
+        <summary>로그인이나 회원가입이 필요한가요?</summary>
+        <div class="faq-body"><p>아니요. 계정 없이 바로 플레이하고, 개인정보를 수집하지 않습니다. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>을 확인하세요.</p></div>
+      </details>
+      <details class="faq">
+        <summary>소리가 나지 않아요.</summary>
+        <div class="faq-body"><p>브라우저 정책상 사운드는 첫 터치(탭) 이후부터 재생됩니다. 또 게임 안의 효과음 버튼이 꺼져 있지 않은지 확인해 주세요. (스트라이커는 기록·리그 탭 하단, 슬램덩크는 기록·리그 탭 하단에 있습니다.)</p></div>
+      </details>
+      <details class="faq">
+        <summary>스트라이커에서 골드 존이 매번 다른 위치에 생겨요.</summary>
+        <div class="faq-body"><p>축구의 신(OVR 99) 이상 리그와 클러치 샷에서는 골드 존이 좌·중·우 랜덤 위치로 옮겨 다닙니다. 게이지가 올라가는 동안 골드 존 위치를 확인하고 떼면 됩니다.</p></div>
+      </details>
+      <details class="faq">
+        <summary>스트라이커에서 키퍼가 제 코스를 미리 알고 날아요.</summary>
+        <div class="faq-body"><p>직전 슛과 같은 코스를 다시 노리면 키퍼가 학습해 차징 시작 약 0.22초 만에 그쪽으로 먼저 몸을 날립니다. 좌·중앙·오른쪽을 번갈아 노리고, 키퍼가 먼저 움직인 반대쪽으로 쏴 &quot;페이크 성공&quot; 보너스(시야 +1)까지 노려 보세요. 차징도 골드 존에 들어오면 바로 떼는 것이 안전합니다.</p></div>
+      </details>
+      <details class="faq">
+        <summary>챔스와 월드컵은 언제 열리나요?</summary>
+        <div class="faq-body">
+          <p><strong>챔스(UEFA 챔피언스리그)</strong>는 프리미어리그(OVR 82)에 입성하면, <strong>월드컵</strong>은 월드컵 국가대표(OVR 93)에 입성하면 열립니다. 첫 화면의 배지로 출전 가능 여부를 확인할 수 있습니다. 한 시즌에 한 번, 1실축 탈락이며 다음 시즌에 다시 도전합니다.</p>
+        </div>
+      </details>
+      <details class="faq">
+        <summary>슬램덩크에서 올림픽 국가대표는 어떻게 되나요?</summary>
+        <div class="faq-body"><p>리그 #14 &quot;🇰🇷 올림픽 국가대표&quot;(OVR 102)에서 <strong>시즌 우승</strong>을 하면 국가대표로 발탁되어 올림픽 예선이 시작됩니다. 예선 → 4강 → 결승 세 번의 슛을 모두 성공하면 금메달, 하나라도 실패하면 탈락하고 다음 시즌에 다시 도전합니다.</p></div>
+      </details>
+      <details class="faq">
+        <summary>스마트폰 가로 화면이나 PC에서도 할 수 있나요?</summary>
+        <div class="faq-body"><p>네. 스마트폰 세로 화면 기준으로 설계했고, PC나 태블릿에서는 화면 가운데 520px 칼럼으로 표시됩니다. 스마트폰은 세로 화면을 권장합니다.</p></div>
+      </details>
+      <details class="faq">
+        <summary>광고가 표시되나요?</summary>
+        <div class="faq-body"><p>현재는 광고가 없습니다. 서비스 운영을 위해 추후 광고가 도입되면 화면에 &quot;광고&quot; 표시와 함께 <a href="privacy.html">개인정보처리방침</a>에 관련 내용을 안내합니다.</p></div>
+      </details>
+      <details class="faq">
+        <summary>버그 제보나 의견은 어디로 보내나요?</summary>
+        <div class="faq-body"><p>문의 이메일(<a href="mailto:contact@example.com">contact@example.com</a>)로 게임 이름과 상황을 적어 보내 주세요.</p></div>
+      </details>
+
+      <p class="updated">이 가이드는 원샷 스트라이커 v7, 원샷 슬램덩크 v3의 게임 코드에 구현된 규칙을 기준으로 작성했습니다. 업데이트로 수치가 달라질 수 있습니다.</p>
+    </article>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad-slot" data-ad-slot="guideBottom" data-ad-format="auto" aria-label="광고" hidden>
+      <!-- ADSENSE_CODE_HERE -->
+    </aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <b>원샷 아케이드</b>
+      <p>설치 없이 브라우저에서 즐기는 무료 스포츠 선수 키우기 게임.</p>
+    </div>
+    <nav class="footer-nav" aria-label="사이트 안내">
+      <a href="guide.html">게임 가이드</a>
+      <a href="privacy.html">개인정보처리방침</a>
+      <a href="terms.html">이용약관</a>
+    </nav>
+    <p class="footer-copy">© 2026 원샷 아케이드 · 문의: <a href="mailto:contact@example.com">contact@example.com</a></p>
+  </div>
+</footer>
+</body>
+</html>

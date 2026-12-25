@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>원샷 슬램덩크 — 농구 선수 키우기 게임 | 원샷 아케이드</title>
+<meta name="description" content="3점슛·페이드어웨이·덩크를 섞어 수비수를 속이는 무료 농구 선수 키우기 웹게임. 동네 길거리 농구에서 영구결번 GOAT 전당과 올림픽 금메달까지.">
+<meta name="theme-color" content="#e2610c">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="원샷 아케이드">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="원샷 슬램덩크 — 농구 선수 키우기 게임">
+<meta property="og:description" content="3점슛·페이드어웨이·덩크로 무대를 올려라! 동네 길거리 농구에서 영구결번 GOAT 전당, 올림픽 금메달까지.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="원샷 슬램덩크 — 농구 선수 키우기 게임">
+<meta name="twitter:description" content="3점슛·페이드어웨이·덩크로 무대를 올려라! 무료 농구 선수 키우기 웹게임.">
+<!-- OG 주소: 커스텀 도메인이 정해지면 아래 주석을 풀고 실제 주소로 바꿔 주세요. (README-배포가이드.md 참고)
+<meta property="og:url" content="https://example.com/oneshot-games/dunker/">
+-->
+<!-- ADSENSE_VERIFY_CODE_HERE: 애드센스 사이트 확인용 <script> 코드를 붙여 넣는 자리 -->
+<link rel="stylesheet" href="../assets/ads.css">
+<script src="../assets/ads-config.js" defer></script>
+<script src="../assets/ads.js" defer></script>
+<style>
+/* ============================================================
+   웹 배포용 추가 스타일 (아케이드 홈 링크 · 광고 슬롯 간격)
+   게임 원본 화면/로직에는 영향을 주지 않습니다.
+   ============================================================ */
+a.small-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+a.arcade-home { flex: 0 0 auto; padding: 0 12px; }
+a.arcade-home-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(127, 140, 155, 0.5);
+  color: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  opacity: 0.9;
+}
+a.arcade-home-link:active { transform: scale(0.98); }
+.pane-career .ad-slot { margin-top: 6px; flex: none; }
+</style>
+<style>
+:root{
+  --ground:#efe6d6;
+  --panel:#fffdf8;
+  --panel-2:#f3ead9;
+  --text:#1c1710;
+  --quiet:#6e6455;
+  --ink:#1c1710;
+  --orange:#ff7a1f;
+  --orange-deep:#e2570f;
+  --orange-ink:#2b1100;
+  --gold:#ffc531;
+  --green:#1f9d55;
+  --amber:#c47a00;
+  --red:#d9382e;
+  --wood-a:#e9bb7a;
+  --wood-b:#d59d54;
+  --line:rgba(255,255,255,.86);
+  --stage-edge:rgba(60,30,5,.35);
+  --chip-streak-bg:#ffe7c7; --chip-streak-fg:#8a3b00;
+  --chip-warn-bg:#ffe9b8; --chip-warn-fg:#7a4a00;
+  --chip-danger-bg:#ffd9d5; --chip-danger-fg:#a11208;
+  --offer-hi:#fff1dc;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#15110c;
+    --panel:#231d15;
+    --panel-2:#2d251b;
+    --text:#f6efe2;
+    --quiet:#b6a893;
+    --ink:#f6efe2;
+    --orange:#ff8a2e;
+    --orange-deep:#f26b1d;
+    --wood-a:#6f4d27;
+    --wood-b:#5c3e1d;
+    --line:rgba(255,255,255,.8);
+    --stage-edge:rgba(0,0,0,.5);
+    --chip-streak-bg:#4a2c0e; --chip-streak-fg:#ffc78a;
+    --chip-warn-bg:#4a3a10; --chip-warn-fg:#ffd77a;
+    --chip-danger-bg:#4d1b17; --chip-danger-fg:#ff9d92;
+    --offer-hi:#3a2c1a;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+[hidden]{display:none !important;}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--ground);}
+body{
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+  color:var(--text);
+  font-variant-numeric:tabular-nums;
+  touch-action:none;
+  overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;
+}
+button{font-family:inherit;color:inherit;cursor:pointer;}
+.app{
+  position:relative;
+  height:100dvh;
+  max-width:520px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  padding:calc(env(safe-area-inset-top, 0px) + 6px) 8px env(safe-area-inset-bottom, 0px);
+  overflow:hidden;
+}
+
+/* ---------- top bar ---------- */
+.topbar{flex:none;display:flex;flex-direction:column;gap:3px;background:var(--panel);border-radius:14px;padding:5px 8px;min-width:0;}
+.tb-row1{display:flex;align-items:center;gap:5px;min-width:0;}
+.ovr-box{flex:none;display:flex;align-items:baseline;gap:3px;background:var(--ink);color:var(--ground);border-radius:8px;padding:1px 7px 2px;}
+.ovr-k{font-family:"Barlow Condensed",sans-serif;font-size:10px;font-weight:700;letter-spacing:.06em;opacity:.78;}
+.ovr-num{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:800;line-height:1.05;}
+.league-name{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;}
+.league-name .brand{font-size:10.5px;font-weight:700;color:var(--quiet);}
+.league-name .dot{color:var(--quiet);font-weight:700;}
+.chip{flex:none;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 7px;white-space:nowrap;line-height:1.3;}
+.chip.streak{background:var(--chip-streak-bg);color:var(--chip-streak-fg);}
+.chip.warn{background:var(--chip-warn-bg);color:var(--chip-warn-fg);}
+.chip.danger{background:var(--chip-danger-bg);color:var(--chip-danger-fg);}
+.tb-row2{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--quiet);white-space:nowrap;line-height:1.3;}
+.tb-row2 b{color:var(--text);font-weight:800;}
+.tb-row2 .tb-k{font-weight:600;}
+.stamina-wrap{margin-left:auto;display:flex;align-items:center;gap:4px;}
+.stamina-track{display:block;width:46px;height:6px;border-radius:99px;background:var(--panel-2);overflow:hidden;}
+.stamina-fill{display:block;height:100%;width:100%;border-radius:99px;background:var(--green);transition:width .25s ease-out,background .2s;}
+.stamina-val{font-size:11px;font-weight:800;color:var(--text);}
+
+/* ---------- panes ---------- */
+.pane{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
+.pane-play{gap:5px;}
+.pane-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;padding-bottom:6px;}
+
+/* ---------- stage ---------- */
+.stage{
+  position:relative;flex:1;min-height:150px;border-radius:18px;overflow:hidden;
+  background:repeating-linear-gradient(90deg,var(--wood-a) 0 34px,var(--wood-b) 34px 68px);
+  box-shadow:inset 0 0 0 2px var(--stage-edge);
+  touch-action:none;
+  transition:box-shadow .25s ease-out;
+}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(130% 95% at 50% 0%,transparent 52%,rgba(40,18,0,.30) 100%);}
+.stage.clutch{box-shadow:inset 0 0 0 3px #ff5a2e,0 0 0 3px rgba(255,90,46,.4),inset 0 0 34px rgba(255,60,20,.36);}
+.stage.clutch::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;z-index:2;box-shadow:inset 0 0 0 3px rgba(255,90,50,.68);animation:clutchPulse .6s ease-in-out infinite alternate;}
+@keyframes clutchPulse{from{opacity:.35}to{opacity:1}}
+.court-svg{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.fx-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;}
+.flash{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.95),rgba(255,200,90,.45) 40%,transparent 72%);}
+.flash.go{animation:flashGo .45s ease-out;}
+@keyframes flashGo{0%{opacity:.92}100%{opacity:0}}
+.clutch-tag{position:absolute;left:8px;top:8px;z-index:4;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(30,15,2,.78);color:#ffd166;white-space:nowrap;pointer-events:none;}
+.banner{
+  position:absolute;left:50%;top:36%;transform:translate(-50%,-50%) scale(.6);
+  font-family:"Black Han Sans","Jua",sans-serif;font-size:clamp(26px,8.6vw,38px);line-height:1.05;
+  color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 20px rgba(255,190,60,.75);
+  opacity:0;pointer-events:none;white-space:nowrap;z-index:5;letter-spacing:-.5px;
+}
+.banner.gold{color:#ffe066;}
+.banner.fire{color:#ffb04d;}
+.banner.ice{color:#a8ecff;}
+.banner.bad{color:#ff8a7d;}
+.banner.long{font-size:clamp(15px,4.8vw,21px);letter-spacing:-.4px;}
+.banner.show{animation:bannerPop 1.2s cubic-bezier(.2,1.4,.4,1) forwards;}
+@keyframes bannerPop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.45) rotate(-5deg);}
+  12%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(-2deg);}
+  24%{transform:translate(-50%,-50%) scale(1) rotate(0);}
+  78%{opacity:1;transform:translate(-50%,-50%) scale(1);}
+  100%{opacity:0;transform:translate(-50%,-58%) scale(.96);}
+}
+.toast{position:absolute;left:50%;top:8px;transform:translate(-50%,-12px);z-index:6;background:rgba(24,17,8,.88);color:#fff6e2;font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .16s ease-out,transform .16s ease-out;}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+.stage.shake{animation:stageShake .4s linear;}
+@keyframes stageShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
+
+/* ---------- v2 feel fx ---------- */
+.stage.onfire{box-shadow:inset 0 0 0 2px rgba(255,130,30,.65),inset 0 0 34px rgba(255,110,20,.22);}
+.stage.onfire::before{background:radial-gradient(130% 95% at 50% 0%,transparent 45%,rgba(255,90,10,.28) 100%);}
+.stage.shake-sm{animation:stageShakeSm .26s linear;}
+@keyframes stageShakeSm{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}50%{transform:translate(2px,-2px)}75%{transform:translate(-2px,1px)}}
+.stage.shake-md{animation:stageShakeMd .44s linear;}
+@keyframes stageShakeMd{0%,100%{transform:translate(0,0)}12%{transform:translate(-8px,4px)}26%{transform:translate(7px,-5px)}42%{transform:translate(-6px,4px)}58%{transform:translate(5px,-3px)}74%{transform:translate(-3px,2px)}88%{transform:translate(2px,-1px)}}
+.stage.shake-xl{animation:stageShakeXl .62s linear;}
+@keyframes stageShakeXl{0%,100%{transform:translate(0,0)}8%{transform:translate(-13px,7px)}18%{transform:translate(12px,-8px)}30%{transform:translate(-10px,6px)}42%{transform:translate(9px,-6px)}55%{transform:translate(-7px,4px)}68%{transform:translate(5px,-3px)}82%{transform:translate(-3px,2px)}}
+.court-svg{transform-origin:50% 30%;will-change:transform;}
+.court-svg.zoom{animation:zoomPunch .34s cubic-bezier(.2,1.35,.4,1);}
+@keyframes zoomPunch{0%{transform:scale(1)}30%{transform:scale(var(--zp,1.06))}62%{transform:scale(.985)}100%{transform:scale(1)}}
+.pts-pop{position:absolute;left:0;top:0;z-index:5;pointer-events:none;opacity:0;transform:translate(-50%,-50%);font-family:"Black Han Sans","Jua",sans-serif;font-size:clamp(24px,7.4vw,32px);line-height:1;color:#ffe066;text-shadow:0 2px 0 rgba(100,40,0,.8),0 0 16px rgba(255,180,40,.95);white-space:nowrap;}
+.pts-pop.show{animation:ptsPop .9s cubic-bezier(.2,1.5,.4,1) forwards;}
+.pts-pop.fire{color:#ff9a3c;}
+.pts-pop.bad{color:#ff8a7d;font-size:clamp(20px,6.4vw,26px);}
+@keyframes ptsPop{0%{opacity:0;transform:translate(-50%,-40%) scale(.4) rotate(-6deg)}18%{opacity:1;transform:translate(-50%,-75%) scale(1.25) rotate(2deg)}42%{transform:translate(-50%,-90%) scale(1)}100%{opacity:0;transform:translate(-50%,-150%) scale(.95)}}
+.clutch-count{position:absolute;left:50%;top:20%;transform:translate(-50%,-50%);z-index:5;font-family:"Black Han Sans","Jua",sans-serif;font-size:clamp(24px,8vw,34px);letter-spacing:.03em;color:#ff5a2e;text-shadow:0 0 16px rgba(255,80,30,.85),0 2px 0 rgba(60,10,0,.6);pointer-events:none;opacity:0;}
+.clutch-count.show{animation:cdPop .28s ease-out;}
+@keyframes cdPop{0%{opacity:.2;transform:translate(-50%,-50%) scale(1.5)}60%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:.55;transform:translate(-50%,-50%) scale(.92)}}
+.gold-zone.in{animation:goldPulse .16s ease-in-out infinite alternate;}
+@keyframes goldPulse{from{box-shadow:0 0 10px rgba(255,200,60,.65);filter:brightness(1)}to{box-shadow:0 0 24px rgba(255,232,140,1),0 0 8px #fff;filter:brightness(1.3)}}
+#ball.glow{filter:drop-shadow(0 0 5px rgba(255,130,30,.95));}
+#ball.onfire{filter:drop-shadow(0 0 11px #ff7a1f) drop-shadow(0 0 4px #ffd166);}
+#rimG.glow{filter:drop-shadow(0 0 6px rgba(255,140,40,.95));}
+#rimG.onfire{filter:drop-shadow(0 0 10px #ff7a1f) drop-shadow(0 0 3px #ffd166);}
+.shoot-btn.warm{box-shadow:0 3px 0 #a3420a,0 0 14px rgba(255,130,30,.5);}
+.shoot-btn.onfire{background:linear-gradient(180deg,#ffa03a,#f05a0e);box-shadow:0 3px 0 #8f3a08,0 0 20px rgba(255,120,20,.78);}
+.net.swish-hard{animation:netSwishHard .62s ease-out;}
+@keyframes netSwishHard{0%{transform:scaleY(1) skewX(0)}22%{transform:scaleY(1.62) skewX(10deg)}48%{transform:scaleY(.82) skewX(-8deg)}72%{transform:scaleY(1.18) skewX(4deg)}88%{transform:scaleY(.95) skewX(-2deg)}100%{transform:scaleY(1) skewX(0)}}
+.rim-g.spring{animation:rimSpring .62s cubic-bezier(.2,.8,.3,1);}
+@keyframes rimSpring{0%{transform:translateY(0)}14%{transform:translateY(7px) scaleY(.86)}34%{transform:translateY(-4px) scaleY(1.06)}52%{transform:translateY(2.5px)}70%{transform:translateY(-1.5px)}86%{transform:translateY(.8px)}100%{transform:translateY(0)}}
+.rim-g.spring-lg{animation:rimSpringLg .78s cubic-bezier(.2,.8,.3,1);}
+@keyframes rimSpringLg{0%{transform:translateY(0)}12%{transform:translateY(11px) scaleY(.78) scaleX(1.04)}30%{transform:translateY(-7px) scaleY(1.1)}48%{transform:translateY(4px)}64%{transform:translateY(-2.5px)}78%{transform:translateY(1.5px)}90%{transform:translateY(-.6px)}100%{transform:translateY(0)}}
+.player-body.fadejump{animation:plFadeJump .56s cubic-bezier(.2,.9,.3,1);}
+@keyframes plFadeJump{0%{transform:translate(0,0) rotate(0)}32%{transform:translate(-20px,-30px) rotate(-7deg)}62%{transform:translate(-34px,-20px) rotate(-3deg)}100%{transform:translate(0,0) rotate(0)}}
+
+/* svg pieces */
+.net{transform-box:fill-box;transform-origin:top center;}
+.net.swish{animation:netSwish .55s ease-out;}
+@keyframes netSwish{0%{transform:scaleY(1) skewX(0)}28%{transform:scaleY(1.4) skewX(7deg)}55%{transform:scaleY(.9) skewX(-5deg)}80%{transform:scaleY(1.08) skewX(2deg)}100%{transform:scaleY(1) skewX(0)}}
+.rim-g{transform-box:fill-box;transform-origin:center;}
+.rim-g.vib{animation:rimVib .38s ease-out;}
+@keyframes rimVib{0%{transform:translate(0,0)}25%{transform:translate(1.5px,-1.5px) rotate(2deg)}55%{transform:translate(-1.5px,1px) rotate(-1.6deg)}100%{transform:translate(0,0)}}
+#backboard{transform-box:fill-box;transform-origin:center bottom;}
+#backboard.vib{animation:bbVib .46s ease-out;}
+@keyframes bbVib{0%{transform:translateY(0) rotate(0)}20%{transform:translateY(3px) rotate(.8deg)}45%{transform:translateY(-2px) rotate(-.6deg)}70%{transform:translateY(1.5px) rotate(.3deg)}100%{transform:translateY(0) rotate(0)}}
+.def-body.jump{animation:defJump .44s ease-out;}
+@keyframes defJump{0%{transform:translateY(0)}34%{transform:translateY(-32px)}62%{transform:translateY(-28px)}100%{transform:translateY(0)}}
+.player-body.jump{animation:plJump .36s ease-out;}
+@keyframes plJump{0%{transform:translateY(0)}38%{transform:translateY(-36px) scale(1.03)}100%{transform:translateY(0)}}
+
+/* shot type chips (on court) */
+.shot-types{position:absolute;left:6px;right:6px;bottom:6px;z-index:4;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;transition:opacity .15s ease-out;}
+.shot-types.off{opacity:0;pointer-events:none;}
+.shot-chip{height:44px;border:0;border-radius:12px;background:rgba(255,250,238,.94);color:#231a0e;font-weight:800;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;white-space:nowrap;padding:0 2px;box-shadow:0 2px 0 rgba(70,35,5,.30);transition:transform .12s ease-out,background .12s ease-out;}
+.shot-chip small{font-size:9.5px;font-weight:700;opacity:.62;}
+.shot-chip:active{transform:scale(.96);}
+.shot-chip.on{background:var(--orange);color:#2b1100;box-shadow:0 2px 0 #8f3a08;}
+.shot-chip.on small{opacity:.78;}
+.shot-chip.risk small{opacity:1;color:#e5382c;font-weight:800;}
+.shot-chip:disabled{opacity:.5;}
+
+/* gauge popup */
+.gauge-pop{position:absolute;left:8px;right:8px;bottom:8px;z-index:6;background:rgba(20,15,9,.90);color:#fff7ea;border-radius:14px;padding:8px 10px 7px;box-shadow:0 8px 24px rgba(0,0,0,.38);}
+.gauge-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12px;font-weight:800;margin-bottom:6px;}
+.gauge-head .gt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.gauge-timing{flex:none;font-size:11px;font-weight:800;color:#ffd84d;min-width:52px;text-align:right;}
+.power-track{position:relative;height:26px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;}
+.good-zone{position:absolute;top:0;bottom:0;background:rgba(255,209,102,.24);}
+.gold-zone{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(180deg,#ffe590,#ffb81f);box-shadow:0 0 14px rgba(255,200,60,.75);}
+.power-marker{position:absolute;top:-3px;bottom:-3px;width:5px;margin-left:-2.5px;border-radius:3px;background:#fff;box-shadow:0 0 8px #fff,0 0 2px #000;will-change:left;}
+.gauge-foot{font-size:10.5px;color:rgba(255,247,234,.74);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+.comment{flex:none;height:21px;line-height:21px;font-size:11.5px;font-weight:700;color:var(--quiet);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;}
+.comment.hot{color:var(--text);}
+
+.shot-panel{flex:none;}
+.shoot-btn{
+  width:100%;height:56px;border:0;border-radius:16px;
+  background:linear-gradient(180deg,#ff922f,#f26b1d);color:#2a1100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  box-shadow:0 3px 0 #a3420a,0 6px 16px rgba(180,80,10,.25);
+  transition:transform .1s ease-out,filter .15s ease-out;
+  touch-action:none;
+}
+.shoot-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a3420a;}
+.shoot-btn .sb-main{font-family:"Black Han Sans","Jua",sans-serif;font-size:20px;line-height:1.05;letter-spacing:-.3px;}
+.shoot-btn .sb-main em{font-style:normal;font-family:inherit;font-weight:700;font-size:12px;opacity:.85;}
+.shoot-btn .sb-sub{font-size:10.5px;font-weight:700;opacity:.72;}
+.shoot-btn.locked{background:var(--panel-2);color:var(--quiet);box-shadow:none;}
+.shoot-btn.locked .sb-sub{opacity:.85;}
+.shoot-btn.busy{filter:saturate(.72) brightness(.96);}
+.shoot-btn.armed{filter:brightness(1.08);}
+
+/* training row */
+.train-row{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.train-btn{height:52px;border:0;border-radius:12px;background:var(--panel);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 2px;box-shadow:0 2px 0 rgba(0,0,0,.10);transition:transform .12s ease-out,opacity .12s ease-out;}
+.train-btn b{font-size:11.5px;font-weight:800;line-height:1.15;white-space:nowrap;}
+.train-btn small{font-size:9.5px;font-weight:700;color:var(--quiet);line-height:1.15;white-space:nowrap;}
+.train-btn:active{transform:scale(.96);}
+.train-btn.rehab{background:var(--green);color:#fff;box-shadow:0 2px 0 #0f6b39;}
+.train-btn.rehab small{color:rgba(255,255,255,.88);}
+.train-btn.locked{opacity:.4;}
+
+/* tab bar */
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;height:42px;}
+.tab{height:42px;border:0;border-radius:12px;background:transparent;color:var(--quiet);font-weight:800;font-size:12px;white-space:nowrap;padding:0 2px;}
+.tab.on{background:var(--panel);color:var(--text);box-shadow:0 1px 0 rgba(0,0,0,.08);}
+
+/* ---------- career / trophy ---------- */
+.pane-head{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px 0;}
+.pane-head h2{margin:0;font-family:"Black Han Sans","Jua",sans-serif;font-size:18px;letter-spacing:-.3px;}
+.pane-head span{font-size:11.5px;font-weight:800;color:var(--quiet);}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.stat-cell{background:var(--panel);border-radius:14px;padding:8px 9px;min-width:0;}
+.stat-cell .sk{font-size:10.5px;font-weight:700;color:var(--quiet);white-space:nowrap;}
+.stat-cell .sv{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:800;line-height:1.05;}
+.bar{height:7px;border-radius:99px;background:var(--panel-2);overflow:hidden;margin-top:5px;}
+.stat-cell .bar{background:rgba(0,0,0,.08);}
+.bar>i{display:block;height:100%;width:0%;border-radius:99px;background:var(--orange);transition:width .25s ease-out;}
+.bar.big{height:9px;margin-top:6px;}
+.card{background:var(--panel);border-radius:16px;padding:10px 12px;}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:11.5px;font-weight:800;color:var(--quiet);}
+.card-h #seasonVal{color:var(--text);font-size:14px;font-weight:800;}
+.card-sub{font-size:11.5px;font-weight:600;color:var(--quiet);line-height:1.45;margin-top:4px;}
+.fact-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.fact{background:var(--panel);border-radius:14px;padding:8px 10px;}
+.fact span{display:block;font-size:10.5px;font-weight:700;color:var(--quiet);}
+.fact b{display:block;font-size:15px;font-weight:800;margin-top:1px;}
+.log-list{display:flex;flex-direction:column;gap:4px;margin-top:6px;}
+.log-item{font-size:11.5px;font-weight:600;color:var(--text);line-height:1.4;}
+.log-item:first-child{font-weight:800;}
+.btn-row{display:flex;gap:6px;}
+.small-btn{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--panel);color:var(--text);font-weight:800;font-size:12.5px;}
+.small-btn:active{transform:scale(.98);}
+.small-btn.danger{background:var(--red);color:#fff;}
+.confirm-box{background:var(--panel);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
+.confirm-t{font-size:13px;font-weight:800;}
+.confirm-s{font-size:11.5px;color:var(--quiet);font-weight:600;}
+
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.badge{background:var(--panel);border-radius:12px;padding:7px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;}
+.badge .b-ic{font-size:19px;line-height:1.1;filter:grayscale(1);opacity:.35;}
+.badge .b-nm{font-size:9.5px;font-weight:700;color:var(--quiet);text-align:center;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.badge.got{background:var(--offer-hi);}
+.badge.got .b-ic{filter:none;opacity:1;}
+.badge.got .b-nm{color:var(--text);font-weight:800;}
+.ladder{display:flex;flex-direction:column;gap:4px;}
+.ladder-row{display:flex;align-items:center;gap:7px;background:var(--panel);border-radius:11px;padding:7px 10px;font-size:12px;}
+.ladder-row .l-idx{width:17px;font-family:"Barlow Condensed",sans-serif;font-weight:800;color:var(--quiet);font-size:13px;}
+.ladder-row .l-name{flex:1;font-weight:800;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ladder-row .l-req{font-size:10.5px;color:var(--quiet);font-weight:700;white-space:nowrap;}
+.ladder-row .l-st{font-size:10px;font-weight:800;border-radius:999px;padding:1px 6px;background:var(--panel-2);color:var(--quiet);white-space:nowrap;}
+.ladder-row.cur{background:var(--ink);color:var(--ground);}
+.ladder-row.cur .l-idx,.ladder-row.cur .l-req,.ladder-row.cur .l-st{color:inherit;opacity:.85;background:rgba(255,255,255,.16);}
+.ladder-row.cur .l-req{background:transparent;}
+.ladder-row.done .l-st{background:var(--chip-streak-bg);color:var(--chip-streak-fg);}
+.ladder-row.lock .l-name{color:var(--quiet);}
+
+/* ---------- modal ---------- */
+.modal-mask{position:absolute;inset:0;z-index:30;background:rgba(15,10,5,.58);display:flex;align-items:flex-end;justify-content:center;padding:10px 10px calc(env(safe-area-inset-bottom, 0px) + 10px);}
+.sheet{width:100%;max-width:480px;max-height:88%;overflow-y:auto;touch-action:pan-y;background:var(--panel);border-radius:22px;padding:14px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:7px;}
+.sheet-title{font-family:"Black Han Sans","Jua",sans-serif;font-size:21px;line-height:1.1;}
+.sheet-sub{font-size:12px;font-weight:700;color:var(--quiet);line-height:1.4;margin-top:2px;}
+.sheet-stats{font-size:11px;font-weight:700;color:var(--quiet);background:var(--panel-2);border-radius:10px;padding:6px 9px;line-height:1.4;}
+.offer-btn{display:flex;flex-direction:column;gap:2px;text-align:left;border:0;border-radius:14px;padding:10px 12px;min-height:56px;background:var(--panel-2);color:var(--text);}
+.offer-btn b{font-size:14px;font-weight:800;}
+.offer-btn span{font-size:11px;font-weight:600;color:var(--quiet);line-height:1.35;}
+.offer-btn.challenge{background:var(--offer-hi);}
+.offer-btn:active{transform:scale(.98);}
+
+@media (max-height:620px){
+  .topbar{padding:4px 7px;}
+  .comment{height:18px;line-height:18px;}
+  .shoot-btn{height:50px;}
+  .train-btn{height:46px;}
+  .tabbar,.tab{height:38px;}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar" id="topbar">
+    <div class="tb-row1">
+      <span class="ovr-box"><span class="ovr-k">OVR</span><b class="ovr-num" id="ovrNum">45</b></span>
+      <span class="league-name"><span class="brand">원샷 슬램덩크</span><span class="dot"> · </span><b id="leagueName">동네 길거리 농구</b></span>
+      <span class="chip streak" id="streakChip" hidden>🔥 2연속</span>
+      <span class="chip warn" id="warnChip" hidden>주의</span>
+    </div>
+    <div class="tb-row2">
+      <span class="tb-item" id="ageWeek">17세 · 1주차</span>
+      <span class="tb-item"><span class="tb-k">통산</span> <b id="pointsNum">0점</b></span>
+      <span class="tb-item"><span class="tb-k">몸값</span> <b id="marketVal">0.5억</b></span>
+      <span class="stamina-wrap">
+        <span class="stamina-track"><span class="stamina-fill" id="staminaFill"></span></span>
+        <b class="stamina-val" id="staminaVal">100%</b>
+      </span>
+    </div>
+  </header>
+
+  <section class="pane pane-play" id="panePlay">
+    <div class="stage" id="stage">
+      <svg class="court-svg" id="courtSvg" viewBox="0 0 360 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <radialGradient id="paintTint" cx="50%" cy="20%" r="80%">
+            <stop offset="0" stop-color="#ff9a3c" stop-opacity=".32"/>
+            <stop offset="1" stop-color="#ff9a3c" stop-opacity=".07"/>
+          </radialGradient>
+          <linearGradient id="boardGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="1" stop-color="#dbe4ee"/>
+          </linearGradient>
+        </defs>
+        <g class="court-lines" fill="none" stroke="var(--line)" stroke-width="2.4" stroke-linecap="round">
+          <path d="M 2 62 A 178 178 0 0 0 358 62"/>
+          <rect x="130" y="22" width="100" height="192" fill="url(#paintTint)" stroke-width="2.2"/>
+          <path d="M 130 214 A 38 38 0 0 0 230 214"/>
+          <path d="M 130 214 A 38 38 0 0 1 230 214" stroke-dasharray="5 6" opacity=".7"/>
+        </g>
+        <g id="backboard">
+          <line x1="180" y1="0" x2="180" y2="10" stroke="#2c2418" stroke-width="4"/>
+          <rect x="132" y="10" width="96" height="34" rx="4" fill="url(#boardGrad)" stroke="#2c2418" stroke-width="2.4"/>
+          <rect x="161" y="24" width="38" height="19" rx="1.5" fill="none" stroke="#e2570f" stroke-width="2.2"/>
+        </g>
+        <g id="net" class="net">
+          <path d="M157 47 L167 86 M168 51 L174 86 M180 53 L180 86 M192 51 L186 86 M203 47 L193 86" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M161 62 Q180 71 199 62 M164 74 Q180 83 196 74" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.3"/>
+        </g>
+        <g id="rimG" class="rim-g">
+          <ellipse cx="180" cy="46" rx="26" ry="6.5" fill="none" stroke="#d24d0c" stroke-width="5"/>
+          <ellipse cx="180" cy="46" rx="26" ry="6.5" fill="none" stroke="#ff9a3c" stroke-width="2.4"/>
+        </g>
+        <g id="defender" transform="translate(180 246)">
+          <ellipse cx="0" cy="20" rx="16" ry="4.5" fill="rgba(30,15,0,.25)"/>
+          <g id="defBody" class="def-body">
+            <line x1="-13" y1="-26" x2="-25" y2="-47" stroke="#2f6fed" stroke-width="5.5" stroke-linecap="round"/>
+            <line x1="13" y1="-26" x2="25" y2="-47" stroke="#2f6fed" stroke-width="5.5" stroke-linecap="round"/>
+            <rect x="-15" y="-34" width="30" height="44" rx="10" fill="#2f6fed" stroke="#102a5c" stroke-width="2.2"/>
+            <text x="0" y="-8" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="16" fill="#ffffff">23</text>
+            <circle cx="0" cy="-46" r="10.5" fill="#9a6a45" stroke="#4a2c16" stroke-width="2.2"/>
+            <rect x="-11" y="-56" width="22" height="7" rx="3.5" fill="#102a5c"/>
+          </g>
+        </g>
+        <g id="player" transform="translate(180 320)">
+          <ellipse id="playerShadow" cx="0" cy="22" rx="19" ry="5" fill="rgba(30,15,0,.28)"/>
+          <g id="playerBody" class="player-body">
+            <line x1="-13" y1="-24" x2="-24" y2="-38" stroke="#f26b1d" stroke-width="5.5" stroke-linecap="round"/>
+            <line x1="13" y1="-24" x2="24" y2="-38" stroke="#f26b1d" stroke-width="5.5" stroke-linecap="round"/>
+            <rect x="-16" y="-32" width="32" height="46" rx="11" fill="#f26b1d" stroke="#7a2f00" stroke-width="2.2"/>
+            <text x="0" y="-4" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="17" fill="#2b1100">7</text>
+            <circle cx="0" cy="-45" r="11" fill="#9a6a45" stroke="#4a2c16" stroke-width="2.2"/>
+            <path d="M -11 -48 Q 0 -60 11 -48" fill="#1c1710"/>
+          </g>
+        </g>
+        <g id="ball">
+          <circle r="12" fill="#f47b20" stroke="#5c2a05" stroke-width="1.8"/>
+          <path d="M -12 0 H 12 M 0 -12 Q -6 0 0 12 M 0 -12 Q 6 0 0 12" fill="none" stroke="#5c2a05" stroke-width="1.5"/>
+        </g>
+      </svg>
+      <canvas class="fx-canvas" id="fxCanvas"></canvas>
+      <div class="flash" id="flash"></div>
+      <div class="clutch-tag" id="clutchTag" hidden>🔥 클러치 · 버저비터!</div>
+      <div class="banner" id="banner"></div>
+      <div class="pts-pop" id="ptsPop"></div>
+      <div class="clutch-count" id="clutchCount" hidden></div>
+      <div class="toast" id="toast"></div>
+
+      <div class="shot-types" id="shotTypes">
+        <button type="button" class="shot-chip on" data-shot="three" aria-label="3점슛 선택">🎯 3점슛<small>+3점</small></button>
+        <button type="button" class="shot-chip" data-shot="fade" aria-label="페이드어웨이 선택">🌀 페이드어웨이<small>블록 회피</small></button>
+        <button type="button" class="shot-chip" data-shot="dunk" aria-label="덩크 선택">🔥 덩크<small>BOOM!</small></button>
+      </div>
+
+      <div class="gauge-pop" id="gaugePop" hidden>
+        <div class="gauge-head">
+          <span class="gt" id="gaugeTitle">🎯 3점슛 · 골드에서 떼기!</span>
+          <span class="gauge-timing" id="gaugeTiming"></span>
+        </div>
+        <div class="power-track" id="powerTrack">
+          <div class="good-zone" id="goodZone"></div>
+          <div class="gold-zone" id="goldZone"></div>
+          <div class="power-marker" id="powerMarker"></div>
+        </div>
+        <div class="gauge-foot" id="gaugeFoot">꾹 누르고 골드에서 떼기 · 톡 탭이면 한 번 더 탭!</div>
+      </div>
+    </div>
+
+    <div class="comment" id="comment">🎯 샷 고르고 🏀 슛! — 골드에서 떼면 최고의 한 방!</div>
+
+    <div class="shot-panel">
+      <button type="button" class="shoot-btn" id="shootBtn">
+        <span class="sb-main" id="shootLabel">🏀 슛! <em>(경기 출전)</em></span>
+        <span class="sb-sub" id="shootSub">누르면 게이지 · 골드에서 떼면 발사!</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="pane pane-career" id="paneCareer" hidden>
+    <div class="pane-scroll">
+      <div class="pane-head"><h2>📈 원샷 슬램덩크 기록</h2><span id="careerOvr">OVR 45</span></div>
+      <div class="stat-grid">
+        <div class="stat-cell"><div class="sk">3점 슈팅</div><div class="sv" id="cThree">46</div><div class="bar"><i id="barThree"></i></div></div>
+        <div class="stat-cell"><div class="sk">돌파/스피드</div><div class="sv" id="cSpeed">45</div><div class="bar"><i id="barSpeed"></i></div></div>
+        <div class="stat-cell"><div class="sk">드리블/시야</div><div class="sv" id="cHandle">44</div><div class="bar"><i id="barHandle"></i></div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span>시즌 목표 · 8주</span><span id="seasonVal">0 / 7점</span></div>
+        <div class="bar big"><i id="seasonFill"></i></div>
+        <div class="card-sub" id="seasonSub"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span>🏆 플레이오프 · 파이널 · 올림픽</span><span id="cupCount">파이널 우승 0회 · 🥇 0회</span></div>
+        <div class="card-sub" id="cupStatus"></div>
+      </div>
+      <div class="fact-row">
+        <div class="fact"><span>최고 몸값</span><b id="factBest">0.5억</b></div>
+        <div class="fact"><span>리그 우승</span><b id="factTitles">0회</b></div>
+        <div class="fact"><span>파이널 우승</span><b id="factCup">0회</b></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span>최근 소식</span></div>
+        <div class="log-list" id="logList"></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="small-btn" id="soundBtn">🔊 효과음 켜짐</button>
+        <button type="button" class="small-btn" id="openResetBtn">새로 시작</button>
+        <a class="small-btn arcade-home" href="../" aria-label="원샷 아케이드 홈으로 돌아가기">← 홈</a>
+      </div>
+
+      <!-- ADSENSE_SLOT: 하단 비침해 광고 슬롯 (기본 숨김 · ../assets/ads-config.js 에서 켜면 표시) -->
+      <aside class="ad-slot" data-ad-slot="dunkerBottom" data-ad-format="auto" aria-label="광고" hidden>
+        <!-- ADSENSE_CODE_HERE -->
+      </aside>
+      <div class="confirm-box" id="resetBox" hidden>
+        <div class="confirm-t">정말 새로 시작할까요?</div>
+        <div class="confirm-s">저장된 커리어가 모두 사라집니다.</div>
+        <div class="btn-row">
+          <button type="button" class="small-btn" id="cancelReset">계속 뛰기</button>
+          <button type="button" class="small-btn danger" id="doReset">새로 시작</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane pane-trophy" id="paneTrophy" hidden>
+    <div class="pane-scroll">
+      <div class="pane-head"><h2>🏆 원샷 슬램덩크 트로피</h2><span id="badgeCount">0 / 45</span></div>
+      <div class="card-sub" id="trophySummary"></div>
+      <div class="badge-grid" id="badgeGrid"></div>
+      <div class="card-h" style="margin-top:4px;padding:0 2px;"><span>22단계 리그 사다리</span><span>OVR 기준</span></div>
+      <div class="ladder" id="ladderList"></div>
+    </div>
+  </section>
+
+  <div class="train-row" id="trainRow">
+    <button type="button" class="train-btn" data-train="three"><b>3점 슈팅+</b><small>체력 -10 · 1주</small></button>
+    <button type="button" class="train-btn" data-train="speed"><b>돌파/스피드+</b><small>체력 -10 · 1주</small></button>
+    <button type="button" class="train-btn" data-train="handle"><b>드리블/시야+</b><small>체력 -10 · 1주</small></button>
+    <button type="button" class="train-btn" data-train="rest" id="restBtn"><b>🛌 휴식/회복</b><small>체력 +32 · 1주</small></button>
+  </div>
+
+  <nav class="tabbar" id="tabbar">
+    <button type="button" class="tab on" data-tab="play">🏀 코트</button>
+    <button type="button" class="tab" data-tab="career">📈 기록·리그</button>
+    <button type="button" class="tab" data-tab="trophy">🏆 트로피</button>
+  </nav>
+
+  <div class="modal-mask" id="offerModal" hidden>
+    <div class="sheet">
+      <div>
+        <div class="sheet-title" id="offerTitle">시즌 종료</div>
+        <div class="sheet-sub" id="offerSub"></div>
+      </div>
+      <div class="sheet-stats" id="offerStats"></div>
+      <button type="button" class="offer-btn" id="offerA"><b id="offerATitle">잔류</b><span id="offerADesc"></span></button>
+      <button type="button" class="offer-btn challenge" id="offerB"><b id="offerBTitle">이적</b><span id="offerBDesc"></span></button>
+      <button type="button" class="offer-btn" id="offerGo" hidden><b>다시 도전!</b><span>다음 시즌을 준비한다</span></button>
+      <a class="arcade-home-link" href="../">← 아케이드 홈으로</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================= constants ================= */
+  var STAT_CAP = 120;
+  var LEAGUES = [
+    { req: 0,  name: "동네 길거리 농구", mult: 0.5 },
+    { req: 48, name: "고교 에이스",      mult: 0.8 },
+    { req: 55, name: "대학리그",         mult: 1.3 },
+    { req: 61, name: "KBL 2부",          mult: 2.2 },
+    { req: 67, name: "KBL",              mult: 4 },
+    { req: 72, name: "일본 B리그",       mult: 7 },
+    { req: 77, name: "호주 NBL",         mult: 11 },
+    { req: 82, name: "유로리그",         mult: 20 },
+    { req: 86, name: "NBA G리그",        mult: 34 },
+    { req: 90, name: "NBA 루키",         mult: 60 },
+    { req: 94, name: "NBA 올스타",       mult: 100 },
+    { req: 98, name: "명예의 전당 GOAT", mult: 170 },
+    { req: 100, name: "NBA 파이널 MVP",       mult: 250 },
+    { req: 102, name: "🇰🇷 올림픽 국가대표",    mult: 380 },
+    { req: 104, name: "🥇 올림픽 금메달리스트", mult: 560 },
+    { req: 106, name: "드림팀 에이스",          mult: 850 },
+    { req: 108, name: "올타임 베스트5",         mult: 1300 },
+    { req: 110, name: "삼중 더블 제왕",         mult: 1900 },
+    { req: 112, name: "4쿼터의 지배자",         mult: 2800 },
+    { req: 114, name: "백전노장 아이콘",        mult: 4200 },
+    { req: 116, name: "월드 레전드 XI",         mult: 6200 },
+    { req: 120, name: "영구결번 GOAT 전당",     mult: 9000 }
+  ];
+  var OLYMPIC_LI = 13;
+
+  var KEYS = {
+    week: "od_week", three: "od_three", speed: "od_speed", handle: "od_handle",
+    stamina: "od_stamina", points: "od_points", best: "od_best", sound: "od_sound",
+    injured: "od_injured", injname: "od_injname", streak: "od_streak", league: "od_league",
+    hard: "od_hard", badges: "od_badges", sgoals: "od_sgoals", smiss: "od_smiss",
+    titles: "od_titles", shots: "od_shots", cup: "od_cup", cupt: "od_cupt",
+    ps: "od_ps", cured: "od_cured", logs: "od_log",
+    vmul: "od_vmul", lastshot: "od_lastshot", ssame: "od_ssame", oc: "od_oc", ogold: "od_ogold"
+  };
+  var SAVE_KEYS = ["week","three","speed","handle","stamina","points","best","sound","injured","injname","streak","league","hard","badges","sgoals","smiss","titles","shots","cup","cupt","ps","cured","logs","vmul","lastshot","ssame","oc","ogold"];
+
+  var SHOTS = {
+    three: { key: "three", name: "3점슛",      emoji: "🎯", pts: 3, cost: 12, gold: 0.20, flight: 560, base: 0.94, blockBase: 0.20 },
+    fade:  { key: "fade",  name: "페이드어웨이", emoji: "🌀", pts: 2, cost: 13, gold: 0.24, flight: 470, base: 0.965, blockBase: 0.03 },
+    dunk:  { key: "dunk",  name: "덩크",        emoji: "🔥", pts: 2, cost: 17, gold: 0.24, flight: 300, base: 0.955, blockBase: 0.24 }
+  };
+
+  var INJURIES = [
+    { name: "발목 염좌",   weeks: [2, 2] },
+    { name: "햄스트링",    weeks: [2, 3] },
+    { name: "무릎 타박상", weeks: [3, 4] },
+    { name: "어깨 근육통", weeks: [2, 3] }
+  ];
+
+  var CONF_COLORS = ["#ff7a1f", "#ffd166", "#ffffff", "#4cc9f0", "#ff5d73", "#8ae06b"];
+  var DEFAULT_LOG = "17세. 동네 길거리 농구 코트에서 첫 드리블! 목표는 영구결번 GOAT 전당과 올림픽 금메달.";
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function getNum(k, f) { var v = localStorage.getItem(k); if (v === null) return f; var n = Number(v); return isNaN(n) ? f : n; }
+  function getJson(k, f) { var raw = localStorage.getItem(k); if (raw === null) return f; try { var v = JSON.parse(raw); return v === null ? f : v; } catch (e) { return f; } }
+
+  function loadState() {
+    var logs = getJson(KEYS.logs, null);
+    if (!Array.isArray(logs) || logs.length === 0) logs = [DEFAULT_LOG];
+    var badges = getJson(KEYS.badges, []);
+    if (!Array.isArray(badges)) badges = [];
+    var shots = getJson(KEYS.shots, null);
+    if (!shots || typeof shots !== "object") shots = {};
+    shots = {
+      shot: getNumOr(shots.shot, 0), make: getNumOr(shots.make, 0),
+      swish: getNumOr(shots.swish, 0), kobe: getNumOr(shots.kobe, 0), dunk: getNumOr(shots.dunk, 0),
+      lucky: getNumOr(shots.lucky, 0), graze: getNumOr(shots.graze, 0), buzzer: getNumOr(shots.buzzer, 0),
+      block: getNumOr(shots.block, 0), air: getNumOr(shots.air, 0), brick: getNumOr(shots.brick, 0)
+    };
+    return {
+      week: getNum(KEYS.week, 1),
+      three: getNum(KEYS.three, 46),
+      speed: getNum(KEYS.speed, 45),
+      handle: getNum(KEYS.handle, 44),
+      stamina: getNum(KEYS.stamina, 100),
+      points: getNum(KEYS.points, 0),
+      best: getNum(KEYS.best, 0),
+      sound: localStorage.getItem(KEYS.sound) !== "0",
+      injured: getNum(KEYS.injured, 0),
+      injname: localStorage.getItem(KEYS.injname) || "",
+      streak: getNum(KEYS.streak, 0),
+      league: getNum(KEYS.league, -1),
+      hard: getNum(KEYS.hard, 0),
+      badges: badges,
+      sgoals: getNum(KEYS.sgoals, 0),
+      smiss: getNum(KEYS.smiss, 0),
+      titles: getNum(KEYS.titles, 0),
+      shots: shots,
+      cup: getNum(KEYS.cup, 0),
+      cupt: getNum(KEYS.cupt, 0),
+      ps: getNum(KEYS.ps, 0),
+      cured: getNum(KEYS.cured, 0),
+      logs: logs.slice(0, 4),
+      vmul: clamp(getNum(KEYS.vmul, 100), 70, 100),
+      lastshot: localStorage.getItem(KEYS.lastshot) || "",
+      ssame: getNum(KEYS.ssame, 0),
+      oc: getNum(KEYS.oc, 0),
+      ogold: getNum(KEYS.ogold, 0)
+    };
+  }
+  function getNumOr(v, f) { var n = Number(v); return isFinite(n) ? n : f; }
+
+  var state = loadState();
+
+  function put(k) {
+    if (k === "logs") localStorage.setItem(KEYS.logs, JSON.stringify(state.logs.slice(0, 4)));
+    else if (k === "badges") localStorage.setItem(KEYS.badges, JSON.stringify(state.badges));
+    else if (k === "shots") localStorage.setItem(KEYS.shots, JSON.stringify(state.shots));
+    else if (k === "sound") localStorage.setItem(KEYS.sound, state.sound ? "1" : "0");
+    else localStorage.setItem(KEYS[k], String(state[k]));
+  }
+  function saveState() { SAVE_KEYS.forEach(put); }
+  function pushLog(msg) { state.logs.unshift(msg); state.logs = state.logs.slice(0, 4); }
+
+  /* ================= derived values ================= */
+  function calcOvr() { return Math.min(STAT_CAP, Math.round(state.three * 0.42 + state.speed * 0.30 + state.handle * 0.28)); }
+  function autoLeagueIdx(ovr) { var idx = 0; for (var i = 0; i < LEAGUES.length; i++) { if (ovr >= LEAGUES[i].req) idx = i; } return idx; }
+  function curLeagueIdx() { var i = state.league >= 0 ? state.league : autoLeagueIdx(calcOvr()); return clamp(i, 0, LEAGUES.length - 1); }
+  function valueFor(ovr, li) {
+    var L = LEAGUES[clamp(li, 0, LEAGUES.length - 1)];
+    var raw = Math.pow(Math.max(1, ovr - 36), 1.42) * 0.045 * L.mult + state.points * 0.12;
+    return Math.max(0.1, Math.round(raw * 10) / 10);
+  }
+  function valueNow() { return Math.max(0.1, Math.round(valueFor(calcOvr(), curLeagueIdx()) * state.vmul / 100 * 10) / 10); }
+  function salaryFor(ovr, li) { return formatValue(Math.max(0.1, Math.round(valueFor(ovr, li) * 0.08 * 10) / 10)); }
+  function formatValue(v) {
+    if (v >= 10000) return (v / 10000).toFixed(2) + "조";
+    if (v >= 100) return Math.round(v).toLocaleString() + "억";
+    return v.toFixed(1) + "억";
+  }
+  function age() { return 17 + Math.floor((state.week - 1) / 8); }
+  function seasonIndex() { return Math.floor((state.week - 1) / 8); }
+  function weekInSeason() { return ((state.week - 1) % 8) + 1; }
+  function seasonTarget() { return Math.min(12, 7 + curLeagueIdx()); }
+  function isClutch() { return state.streak >= 2 || state.cup > 0 || state.oc > 0 || weekInSeason() === 8; }
+
+  /* v3 매운맛 게이지 구간: [초반 0~3] [중반 4~10] [후반/레전드 11~21] */
+  function gaugeTier(li) {
+    var g, gw, cy, t;
+    if (li <= 3) { t = li / 3; g = 0.11 - 0.02 * t; gw = 0.34 - 0.06 * t; cy = 0.98 - 0.10 * t; }
+    else if (li <= 10) { t = (li - 4) / 6; g = 0.08 - 0.02 * t; gw = 0.25 - 0.05 * t; cy = 0.85 - 0.22 * t; }
+    else { t = clamp((li - 11) / 10, 0, 1); g = 0.055 - 0.015 * t; gw = 0.18 - 0.04 * t; cy = 0.60 - 0.16 * t; }
+    return { goldW: g, goodW: gw, cycle: cy };
+  }
+  function blockReach(li) { return 1 + li * 0.02 + Math.max(0, li - 10) * 0.025; }
+  function readMulFor(li) { return 1.8 + li * 0.06; }
+
+  /* ================= badges ================= */
+  var BADGES = [
+    { id: "debut",   icon: "🏀", name: "첫 득점",      test: function () { return state.points >= 1; } },
+    { id: "p50",     icon: "🎯", name: "50득점",       test: function () { return state.points >= 50; } },
+    { id: "p100",    icon: "💯", name: "100득점",      test: function () { return state.points >= 100; } },
+    { id: "p300",    icon: "🔥", name: "300득점",      test: function () { return state.points >= 300; } },
+    { id: "p500",    icon: "🌋", name: "500득점",      test: function () { return state.points >= 500; } },
+    { id: "p1000",   icon: "👑", name: "1,000득점",    test: function () { return state.points >= 1000; } },
+    { id: "swish1",  icon: "💦", name: "첫 스위시",    test: function () { return state.shots.swish >= 1; } },
+    { id: "swish25", icon: "🌊", name: "스위시 마스터", test: function () { return state.shots.swish >= 25; } },
+    { id: "kobe1",   icon: "✨", name: "코비 모드",    test: function () { return state.shots.kobe >= 1; } },
+    { id: "kobe10",  icon: "🌙", name: "페이드 장인",  test: function () { return state.shots.kobe >= 10; } },
+    { id: "dunk1",   icon: "💥", name: "첫 덩크",      test: function () { return state.shots.dunk >= 1; } },
+    { id: "dunk25",  icon: "🏗️", name: "포스터 덩커",  test: function () { return state.shots.dunk >= 25; } },
+    { id: "lucky1",  icon: "🍀", name: "행운의 바운스", test: function () { return state.shots.lucky >= 1; } },
+    { id: "graze1",  icon: "🪶", name: "손끝 스침",    test: function () { return state.shots.graze >= 1; } },
+    { id: "buzzer1", icon: "🚨", name: "버저비터",     test: function () { return state.shots.buzzer >= 1; } },
+    { id: "streak3", icon: "🔥", name: "3연속 득점",   test: function () { return state.streak >= 3; } },
+    { id: "streak5", icon: "⚡", name: "5연속 득점",   test: function () { return state.streak >= 5; } },
+    { id: "streak10",icon: "🌈", name: "10연속 득점",  test: function () { return state.streak >= 10; } },
+    { id: "spicy",   icon: "🌶️", name: "매운맛 극복",  test: function (c) { return c.li >= 12 && state.streak >= 5; } },
+    { id: "ovr60",   icon: "📈", name: "OVR 60",       test: function (c) { return c.ovr >= 60; } },
+    { id: "ovr70",   icon: "📈", name: "OVR 70",       test: function (c) { return c.ovr >= 70; } },
+    { id: "ovr80",   icon: "⭐", name: "OVR 80",       test: function (c) { return c.ovr >= 80; } },
+    { id: "ovr90",   icon: "🌟", name: "OVR 90",       test: function (c) { return c.ovr >= 90; } },
+    { id: "ovr100",  icon: "💫", name: "OVR 100",      test: function (c) { return c.ovr >= 100; } },
+    { id: "ovr110",  icon: "🌠", name: "OVR 110",      test: function (c) { return c.ovr >= 110; } },
+    { id: "ovr120",  icon: "☄️", name: "OVR 120",      test: function (c) { return c.ovr >= 120; } },
+    { id: "val100",  icon: "💰", name: "몸값 100억",   test: function (c) { return c.val >= 100; } },
+    { id: "val1000", icon: "💎", name: "몸값 1,000억", test: function (c) { return c.val >= 1000; } },
+    { id: "val10000",icon: "🤑", name: "몸값 1조",     test: function (c) { return c.val >= 10000; } },
+    { id: "league_kbl", icon: "🇰🇷", name: "KBL 입성",  test: function (c) { return c.li >= 4; } },
+    { id: "league_nba", icon: "🇺🇸", name: "NBA 입성",  test: function (c) { return c.li >= 9; } },
+    { id: "league_goat",icon: "🐐", name: "명예의 전당", test: function (c) { return c.li >= 11; } },
+    { id: "league_mvp", icon: "🏅", name: "파이널 MVP",  test: function (c) { return c.li >= 12; } },
+    { id: "league_taeguk", icon: "🇰🇷", name: "태극마크",   test: function (c) { return c.li >= 13; } },
+    { id: "league_medal", icon: "🥇", name: "금메달리스트", test: function (c) { return c.li >= 14; } },
+    { id: "league_legend", icon: "🌌", name: "월드 레전드", test: function (c) { return c.li >= 20; } },
+    { id: "league_immortal", icon: "👑", name: "영구결번",   test: function (c) { return c.li >= 21; } },
+    { id: "title1",  icon: "🏆", name: "첫 리그 우승", test: function () { return state.titles >= 1; } },
+    { id: "titles5", icon: "🏅", name: "5회 우승",     test: function () { return state.titles >= 5; } },
+    { id: "cup1",    icon: "🥇", name: "파이널 우승",  test: function () { return state.cupt >= 1; } },
+    { id: "cup3",    icon: "🏆", name: "파이널 3회 우승", test: function () { return state.cupt >= 3; } },
+    { id: "olympic1", icon: "🎖️", name: "올림픽 제패",   test: function () { return state.ogold >= 1; } },
+    { id: "ironman", icon: "🛡️", name: "무결점 시즌",  test: function () { return state.ps >= 1; } },
+    { id: "comeback",icon: "💪", name: "부상 극복",    test: function () { return state.cured >= 1; } },
+    { id: "hard",    icon: "✍️", name: "승부사",       test: function () { return state.hard >= 1; } }
+  ];
+
+  /* ================= sound ================= */
+  var audioCtx = null;
+  function getAC() {
+    if (!state.sound) return null;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function tone(ac, freq, dur, type, vol, slideTo, delay) {
+    if (!ac) return;
+    try {
+      var t = ac.currentTime + (delay || 0);
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+      g.gain.setValueAtTime(vol || 0.1, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  function noise(ac, dur, vol, ftype, f0, f1, q, delay) {
+    if (!ac) return;
+    try {
+      var t = ac.currentTime + (delay || 0);
+      var len = Math.max(1, Math.floor(ac.sampleRate * dur));
+      var buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var f = ac.createBiquadFilter();
+      f.type = ftype || "bandpass";
+      f.frequency.setValueAtTime(f0 || 1000, t);
+      if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      f.Q.value = q || 1;
+      var g = ac.createGain();
+      g.gain.setValueAtTime(vol || 0.1, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(f); f.connect(g); g.connect(ac.destination);
+      src.start(t);
+    } catch (e) {}
+  }
+  function sfxBounce() { var ac = getAC(); if (!ac) return; tone(ac, 150, 0.09, "sine", 0.22, 55); tone(ac, 90, 0.07, "sine", 0.13, 40, 0.02); }
+  function sfxRelease() { var ac = getAC(); if (!ac) return; noise(ac, 0.05, 0.20, "highpass", 3200, null, 0.8); tone(ac, 300, 0.08, "triangle", 0.12, 140); noise(ac, 0.16, 0.10, "bandpass", 520, 1500, 1.2, 0.02); }
+  function sfxGoldTick() { var ac = getAC(); if (!ac) return; tone(ac, 1568, 0.045, "square", 0.05); tone(ac, 2349.3, 0.03, "sine", 0.05, null, 0.008); }
+  function sfxSwishSharp() { var ac = getAC(); if (!ac) return; noise(ac, 0.09, 0.30, "bandpass", 4200, 900, 0.8); noise(ac, 0.05, 0.16, "highpass", 5200); tone(ac, 900, 0.06, "triangle", 0.08, 1800); }
+  function sfxSwish(big) {
+    var ac = getAC(); if (!ac) return;
+    noise(ac, 0.26, big ? 0.24 : 0.16, "highpass", 2200, null, 0.7);
+    var notes = big ? [659.25, 830.61, 987.77, 1318.5] : [523.25, 659.25, 783.99];
+    notes.forEach(function (f, i) { tone(ac, f, big ? 0.42 : 0.28, "triangle", big ? 0.10 : 0.07, null, i * 0.05); });
+  }
+  function sfxRim() {
+    var ac = getAC(); if (!ac) return;
+    [1180, 1890, 2760].forEach(function (f, i) { tone(ac, f * (0.98 + Math.random() * 0.04), 0.26, i === 0 ? "square" : "triangle", i === 0 ? 0.13 : 0.07, f * 0.9); });
+    noise(ac, 0.05, 0.18, "highpass", 3200);
+  }
+  function sfxDunk() {
+    var ac = getAC(); if (!ac) return;
+    tone(ac, 110, 0.34, "sine", 0.45, 32);
+    tone(ac, 70, 0.28, "triangle", 0.28, 28, 0.01);
+    noise(ac, 0.30, 0.32, "lowpass", 1100, 180, 1);
+    tone(ac, 420, 0.16, "square", 0.08, 140, 0.02);
+    noise(ac, 0.10, 0.16, "bandpass", 2600, 1200, 2, 0.02);
+  }
+  function sfxDunkThud() {
+    var ac = getAC(); if (!ac) return;
+    tone(ac, 84, 0.30, "sine", 0.42, 30);
+    noise(ac, 0.22, 0.28, "lowpass", 700, 150, 1);
+    tone(ac, 1500, 0.14, "square", 0.06, 760, 0.01);
+  }
+  function sfxBlock() { var ac = getAC(); if (!ac) return; tone(ac, 140, 0.16, "square", 0.13, 60); noise(ac, 0.09, 0.18, "lowpass", 600); }
+  function sfxBuzzer() { var ac = getAC(); if (!ac) return; tone(ac, 220, 0.70, "sawtooth", 0.12); tone(ac, 221.5, 0.70, "square", 0.07); tone(ac, 440, 0.5, "square", 0.04, null, 0.02); noise(ac, 0.12, 0.10, "bandpass", 800, 500, 1); }
+  function sfxCheer(big) { var ac = getAC(); if (!ac) return; noise(ac, big ? 1.10 : 0.66, big ? 0.17 : 0.10, "bandpass", 950, 600, 0.6); noise(ac, big ? 0.90 : 0.50, big ? 0.08 : 0.05, "bandpass", 1800, 1300, 0.9, 0.06); noise(ac, big ? 0.70 : 0.40, big ? 0.06 : 0.035, "bandpass", 2600, 2100, 1.2, 0.12); }
+  function sfxHeat() { var ac = getAC(); if (!ac) return; noise(ac, 0.30, 0.12, "bandpass", 500, 1400, 0.9); tone(ac, 440, 0.14, "triangle", 0.09, 660); }
+  function sfxFireUp() { var ac = getAC(); if (!ac) return; noise(ac, 0.42, 0.18, "bandpass", 380, 2100, 0.8); tone(ac, 523.25, 0.14, "triangle", 0.09, 784); tone(ac, 784, 0.28, "triangle", 0.09, 1046, 0.1); tone(ac, 1046.5, 0.30, "square", 0.04, null, 0.16); }
+  function sfxTrain() { var ac = getAC(); if (!ac) return; tone(ac, 523.25, 0.12, "triangle", 0.09); tone(ac, 783.99, 0.16, "triangle", 0.09, null, 0.08); }
+  function sfxRest() { var ac = getAC(); if (!ac) return; tone(ac, 392, 0.18, "sine", 0.08); tone(ac, 523.25, 0.22, "sine", 0.08, null, 0.12); }
+  function sfxInjury() { var ac = getAC(); if (!ac) return; tone(ac, 220, 0.26, "sawtooth", 0.12, 110); noise(ac, 0.12, 0.16, "lowpass", 500); }
+  function sfxError() { var ac = getAC(); if (!ac) return; tone(ac, 140, 0.12, "square", 0.08); }
+  function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  /* ================= DOM refs ================= */
+  var $ = function (id) { return document.getElementById(id); };
+  var els = {
+    topbar: $("topbar"), ovrNum: $("ovrNum"), leagueName: $("leagueName"), streakChip: $("streakChip"), warnChip: $("warnChip"),
+    ageWeek: $("ageWeek"), pointsNum: $("pointsNum"), marketVal: $("marketVal"), staminaFill: $("staminaFill"), staminaVal: $("staminaVal"),
+    panePlay: $("panePlay"), paneCareer: $("paneCareer"), paneTrophy: $("paneTrophy"),
+    stage: $("stage"), courtSvg: $("courtSvg"), fxCanvas: $("fxCanvas"), flash: $("flash"), banner: $("banner"), toast: $("toast"), ptsPop: $("ptsPop"), clutchCount: $("clutchCount"),
+    clutchTag: $("clutchTag"), shotTypes: $("shotTypes"), shotChips: document.querySelectorAll(".shot-chip"),
+    gaugePop: $("gaugePop"), gaugeTitle: $("gaugeTitle"), gaugeTiming: $("gaugeTiming"), goodZone: $("goodZone"), goldZone: $("goldZone"), powerMarker: $("powerMarker"), gaugeFoot: $("gaugeFoot"),
+    comment: $("comment"), shootBtn: $("shootBtn"), shootLabel: $("shootLabel"), shootSub: $("shootSub"),
+    trainRow: $("trainRow"), trainBtns: document.querySelectorAll(".train-btn"),
+    tabbar: $("tabbar"), tabs: document.querySelectorAll(".tab"),
+    careerOvr: $("careerOvr"), cThree: $("cThree"), cSpeed: $("cSpeed"), cHandle: $("cHandle"),
+    barThree: $("barThree"), barSpeed: $("barSpeed"), barHandle: $("barHandle"),
+    seasonVal: $("seasonVal"), seasonFill: $("seasonFill"), seasonSub: $("seasonSub"),
+    cupCount: $("cupCount"), cupStatus: $("cupStatus"), factBest: $("factBest"), factTitles: $("factTitles"), factCup: $("factCup"),
+    logList: $("logList"), soundBtn: $("soundBtn"), openResetBtn: $("openResetBtn"), resetBox: $("resetBox"), cancelReset: $("cancelReset"), doReset: $("doReset"),
+    badgeCount: $("badgeCount"), badgeGrid: $("badgeGrid"), trophySummary: $("trophySummary"), ladderList: $("ladderList"),
+    offerModal: $("offerModal"), offerTitle: $("offerTitle"), offerSub: $("offerSub"), offerStats: $("offerStats"),
+    offerA: $("offerA"), offerATitle: $("offerATitle"), offerADesc: $("offerADesc"),
+    offerB: $("offerB"), offerBTitle: $("offerBTitle"), offerBDesc: $("offerBDesc"), offerGo: $("offerGo"),
+    defender: $("defender"), defBody: $("defBody"), player: $("player"), playerShadow: $("playerShadow"), playerBody: $("playerBody"), ball: $("ball"),
+    net: $("net"), rimG: $("rimG"), backboard: $("backboard")
+  };
+
+  /* ================= fx canvas ================= */
+  var ctx = els.fxCanvas.getContext("2d");
+  var map = { s: 1, ox: 0, oy: 0 };
+  var parts = [], fxRaf = 0, fxLast = 0;
+  var hitstopUntil = 0, emberAcc = 0;
+  var EMBER_COLORS = ["#ff7a1f", "#ffd166", "#ffefc2", "#ff5a1f"];
+
+  function sizeFx() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = els.stage.clientWidth || 1, h = els.stage.clientHeight || 1;
+    els.fxCanvas.width = Math.round(w * dpr);
+    els.fxCanvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var sc = Math.min(w / 360, h / 400);
+    map.s = sc; map.ox = (w - 360 * sc) / 2; map.oy = (h - 400 * sc) / 2;
+  }
+  function svgToPx(x, y) { return [map.ox + x * map.s, map.oy + y * map.s]; }
+  function ballCenterPx() {
+    var r = els.ball.getBoundingClientRect(), s = els.stage.getBoundingClientRect();
+    return [r.left - s.left + r.width / 2, r.top - s.top + r.height / 2];
+  }
+  function burst(x, y, n, colors, speed, gravity, life, size, shape) {
+    if (parts.length > 260) return;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * 6.283, sp = speed * (0.35 + Math.random() * 0.9);
+      parts.push({
+        x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - speed * 0.35,
+        g: gravity, drag: 1.3, rot: Math.random() * 6.283, vr: (Math.random() - 0.5) * 14,
+        life: life * (0.6 + Math.random() * 0.7), fade: life, size: size * (0.6 + Math.random() * 0.9),
+        color: colors[Math.floor(Math.random() * colors.length)], shape: shape
+      });
+    }
+    if (!fxRaf) { fxLast = performance.now(); fxRaf = requestAnimationFrame(fxTick); }
+  }
+  function ringBurst(x, y, color, maxR, life, w) {
+    parts.push({ x: x, y: y, vx: 0, vy: 0, g: 0, drag: 0, rot: 0, vr: 0, life: life, fade: life, size: 4, grow: maxR, color: color, shape: "ring", w: w || 4 });
+    if (!fxRaf) { fxLast = performance.now(); fxRaf = requestAnimationFrame(fxTick); }
+  }
+  function fxTick(t) {
+    fxRaf = 0;
+    if (performance.now() < hitstopUntil) { fxLast = t; fxRaf = requestAnimationFrame(fxTick); return; }
+    var dt = Math.min(0.05, ((t - fxLast) / 1000) || 0.016); fxLast = t;
+    var w = els.stage.clientWidth, h = els.stage.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+    if (state.streak >= 3 && activeTab === "play") {
+      emberAcc += dt;
+      if (emberAcc > 0.055 && parts.length < 235) {
+        emberAcc = 0;
+        var bc = ballCenterPx();
+        for (var e = 0; e < 2; e++) {
+          parts.push({ x: bc[0] + (Math.random() - 0.5) * 14, y: bc[1] - 4 + Math.random() * 8, vx: (Math.random() - 0.5) * 36, vy: -30 - Math.random() * 55, g: -120, drag: 1.0, rot: 0, vr: 0, life: 0.42 + Math.random() * 0.25, fade: 0.5, size: 7 + Math.random() * 5, color: EMBER_COLORS[Math.floor(Math.random() * EMBER_COLORS.length)], shape: "dot" });
+        }
+      }
+    }
+    var alive = false;
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.life -= dt;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      alive = true;
+      p.vy += p.g * dt; p.vx *= (1 - p.drag * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      ctx.globalAlpha = Math.min(1, p.life / p.fade);
+      ctx.fillStyle = p.color;
+      if (p.shape === "ring") {
+        var prog = 1 - p.life / p.fade;
+        ctx.globalAlpha = Math.min(1, (1 - prog) * 1.3) * Math.min(1, p.life / p.fade * 1.6);
+        ctx.strokeStyle = p.color; ctx.lineWidth = Math.max(0.8, (p.w || 4) * (1 - prog) + 0.6);
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size + p.grow * prog, 0, 6.283); ctx.stroke();
+      } else if (p.shape === "star") {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.beginPath();
+        for (var j = 0; j < 8; j++) {
+          var rr = (j % 2 ? 0.36 : 1) * p.size * 0.95;
+          var an = j * Math.PI / 4;
+          if (j === 0) ctx.moveTo(Math.cos(an) * rr, Math.sin(an) * rr); else ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr);
+        }
+        ctx.closePath(); ctx.fill(); ctx.restore();
+      } else if (p.shape === "rect") {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        ctx.restore();
+      } else {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size / 2, 0, 6.283); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (alive || (state.streak >= 3 && activeTab === "play")) fxRaf = requestAnimationFrame(fxTick);
+    else { parts = []; ctx.clearRect(0, 0, w, h); }
+  }
+
+  /* ================= small UI helpers ================= */
+  var toastT = null, bannerT = null;
+  function showToast(text) {
+    els.toast.textContent = text;
+    els.toast.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { els.toast.classList.remove("show"); }, 1700);
+  }
+  function showBanner(text, cls) {
+    els.banner.textContent = text;
+    els.banner.className = "banner " + (cls || "gold");
+    void els.banner.offsetWidth;
+    els.banner.classList.add("show");
+    clearTimeout(bannerT);
+    bannerT = setTimeout(function () { els.banner.classList.remove("show"); }, 1250);
+  }
+  function setComment(text, hot) {
+    els.comment.textContent = text;
+    els.comment.classList.toggle("hot", !!hot);
+  }
+  function replay(el, cls, ms) {
+    el.classList.remove(cls);
+    try { el.getBoundingClientRect(); } catch (e) {}
+    el.classList.add(cls);
+    clearTimeout(el._rt);
+    el._rt = setTimeout(function () { el.classList.remove(cls); }, ms);
+  }
+  function flashFx() { replay(els.flash, "go", 470); }
+  function punchZoom(scale) {
+    try { els.courtSvg.style.setProperty("--zp", String(scale)); } catch (e) {}
+    replay(els.courtSvg, "zoom", 380);
+  }
+  function shakeStage(level, ms) {
+    var all = ["shake", "shake-sm", "shake-md", "shake-xl"];
+    all.forEach(function (c) { els.stage.classList.remove(c); });
+    try { els.stage.getBoundingClientRect(); } catch (e) {}
+    var cls = level === "xl" ? "shake-xl" : level === "md" ? "shake-md" : level === "sm" ? "shake-sm" : "shake";
+    els.stage.classList.add(cls);
+    clearTimeout(els.stage._shT);
+    els.stage._shT = setTimeout(function () { all.forEach(function (c) { els.stage.classList.remove(c); }); }, ms || 520);
+  }
+  function showPtsPop(text, cls) {
+    var el = els.ptsPop;
+    el.textContent = text;
+    el.className = "pts-pop" + (cls ? " " + cls : "");
+    var p = svgToPx(180, 54);
+    el.style.left = p[0].toFixed(1) + "px";
+    el.style.top = p[1].toFixed(1) + "px";
+    void el.offsetWidth;
+    el.classList.add("show");
+  }
+  function holdThen(ms, fn) {
+    if (ms <= 0) { fn(); return; }
+    hitstopUntil = Math.max(hitstopUntil, performance.now() + ms);
+    var end = hitstopUntil;
+    (function w() { if (performance.now() < end) requestAnimationFrame(w); else fn(); })();
+  }
+  function burstCenter(n) {
+    var pt = svgToPx(180, 180);
+    burst(pt[0], pt[1], n, CONF_COLORS, 260, 520, 1.0, 7, "rect");
+  }
+
+  /* ================= badges ================= */
+  function evaluateBadges(announce) {
+    var ovr = calcOvr(), li = curLeagueIdx(), val = valueFor(ovr, li);
+    var newly = [];
+    BADGES.forEach(function (b) {
+      if (state.badges.indexOf(b.id) >= 0) return;
+      var ok = false;
+      try { ok = !!b.test({ ovr: ovr, li: li, val: val }); } catch (e) { ok = false; }
+      if (ok) { state.badges.push(b.id); newly.push(b); }
+    });
+    if (newly.length) {
+      put("badges");
+      if (announce) {
+        newly.forEach(function (b) { pushLog("🏆 업적: " + b.name); });
+        setTimeout(function () { showToast("🏆 업적: " + newly[0].name + (newly.length > 1 ? " 외 " + (newly.length - 1) + "개" : "")); }, 420);
+      }
+    }
+    return newly;
+  }
+
+  /* ================= render ================= */
+  function renderTop() {
+    var ovr = calcOvr(), li = curLeagueIdx();
+    els.ovrNum.textContent = String(ovr);
+    els.leagueName.textContent = LEAGUES[li].name;
+    if (state.streak >= 2) { els.streakChip.hidden = false; els.streakChip.textContent = (state.streak >= 3 ? "🔥🔥 " : "🔥 ") + state.streak + "연속"; }
+    else els.streakChip.hidden = true;
+    els.ageWeek.textContent = age() + "세 · " + weekInSeason() + "주차";
+    els.pointsNum.textContent = state.points + "점";
+    els.marketVal.textContent = formatValue(valueNow());
+    var st = Math.max(0, Math.round(state.stamina));
+    els.staminaFill.style.width = st + "%";
+    els.staminaFill.style.background = st <= 15 ? "var(--red)" : st <= 30 ? "var(--amber)" : "var(--green)";
+    els.staminaVal.textContent = st + "%";
+    els.staminaVal.style.color = st <= 15 ? "var(--red)" : st <= 30 ? "var(--amber)" : "var(--text)";
+    if (st <= 15) { els.warnChip.hidden = false; els.warnChip.textContent = "⚠️ 부상 위험"; els.warnChip.className = "chip danger"; }
+    else if (st <= 30) { els.warnChip.hidden = false; els.warnChip.textContent = "주의"; els.warnChip.className = "chip warn"; }
+    else els.warnChip.hidden = true;
+    renderGlow();
+  }
+
+  function renderGlow() {
+    var hot = state.streak >= 3, warm = state.streak === 2;
+    els.ball.classList.toggle("glow", warm && !hot);
+    els.ball.classList.toggle("onfire", hot);
+    els.rimG.classList.toggle("glow", warm && !hot);
+    els.rimG.classList.toggle("onfire", hot);
+    els.stage.classList.toggle("onfire", hot);
+  }
+
+  function renderShootBtn() {
+    var btn = els.shootBtn, lab = els.shootLabel, sub = els.shootSub;
+    btn.classList.remove("locked", "busy", "armed", "warm", "onfire");
+    if (state.injured > 0) {
+      btn.classList.add("locked"); btn.disabled = true;
+      lab.innerHTML = "🏥 부상 결장 " + state.injured + "주";
+      sub.textContent = (state.injname || "부상") + " · 재활 치료로 회복";
+      return;
+    }
+    btn.disabled = false;
+    if (state.streak >= 3) btn.classList.add("onfire");
+    else if (state.streak === 2) btn.classList.add("warm");
+    if (state.busy) {
+      btn.classList.add("busy");
+      lab.innerHTML = "🏀 슛!";
+      sub.textContent = "공이 날아가는 중...";
+      return;
+    }
+    if (gauge.open) {
+      var sh = SHOTS[selectedShot];
+      btn.classList.add("armed");
+      lab.innerHTML = "🎯 골드에서 떼기!";
+      sub.textContent = gauge.armed ? "한 번 더 탭하면 발사!" : sh.name + " · 골드 존 정확히!";
+      return;
+    }
+    if (state.oc === 1) { lab.innerHTML = "🇰🇷 올림픽 예선! <em>한 방!</em>"; sub.textContent = "성공하면 4강, 실패하면 탈락"; }
+    else if (state.oc === 2) { lab.innerHTML = "🇰🇷 올림픽 4강! <em>한 방!</em>"; sub.textContent = "성공하면 결승, 실패하면 탈락"; }
+    else if (state.oc === 3) { lab.innerHTML = "🇰🇷 올림픽 결승! <em>한 방!</em>"; sub.textContent = "금메달까지 단 한 방! 실패하면 탈락"; }
+    else if (state.cup === 1) { lab.innerHTML = "🏆 4강전 출전! <em>한 방!</em>"; sub.textContent = "성공하면 결승, 실패하면 즉시 탈락"; }
+    else if (state.cup === 2) { lab.innerHTML = "🏆 결승전 출전! <em>한 방!</em>"; sub.textContent = "우승까지 단 한 방! 실패하면 즉시 탈락"; }
+    else {
+      lab.innerHTML = "🏀 슛! <em>(경기 출전)</em>";
+      sub.textContent = (state.streak >= 3 ? "🔥 ON FIRE! " : "") + "누르면 게이지 · 골드에서 떼면 발사!";
+    }
+  }
+
+  function renderControls() {
+    var clutch = isClutch();
+    els.stage.classList.toggle("clutch", clutch);
+    els.clutchTag.hidden = !clutch;
+    if (clutch) {
+      els.clutchTag.textContent = state.oc === 1 ? "🇰🇷 올림픽 예선 · 버저비터!" : state.oc === 2 ? "🇰🇷 올림픽 4강 · 버저비터!" : state.oc === 3 ? "🇰🇷 올림픽 결승 · 버저비터!" : state.cup === 1 ? "🏆 4강전 · 버저비터!" : state.cup === 2 ? "🏆 결승전 · 버저비터!" : "🔥 클러치 · 버저비터!";
+    }
+    Array.prototype.forEach.call(els.shotChips, function (c) {
+      var ck = c.getAttribute("data-shot");
+      c.classList.toggle("on", ck === selectedShot);
+      c.classList.toggle("risk", ck === state.lastshot && state.lastshot !== "");
+      c.disabled = state.busy || state.injured > 0 || gauge.open;
+    });
+    Array.prototype.forEach.call(els.trainBtns, function (b) {
+      var k = b.getAttribute("data-train");
+      var t = b.querySelector("b"), s = b.querySelector("small");
+      if (k === "rest") {
+        if (state.injured > 0) {
+          b.classList.add("rehab"); b.classList.remove("locked"); b.disabled = state.busy;
+          t.textContent = "🛌 재활 치료"; s.textContent = "1주 경과·체력 회복";
+        } else {
+          b.classList.remove("rehab", "locked"); b.disabled = state.busy;
+          t.textContent = "🛌 휴식/회복"; s.textContent = "체력 +32 · 1주";
+        }
+        return;
+      }
+      var locked = state.injured > 0;
+      b.classList.toggle("locked", locked);
+      b.disabled = locked || state.busy;
+      if (k === "three") { t.textContent = "3점 슈팅+"; s.textContent = "체력 -10 · 1주"; }
+      else if (k === "speed") { t.textContent = "돌파/스피드+"; s.textContent = "체력 -10 · 1주"; }
+      else { t.textContent = "드리블/시야+"; s.textContent = "체력 -10 · 1주"; }
+    });
+    renderShootBtn();
+  }
+
+  function renderCareer() {
+    var ovr = calcOvr(), li = curLeagueIdx();
+    els.careerOvr.textContent = "OVR " + ovr;
+    els.cThree.textContent = String(Math.round(state.three));
+    els.cSpeed.textContent = String(Math.round(state.speed));
+    els.cHandle.textContent = String(Math.round(state.handle));
+    els.barThree.style.width = Math.min(100, state.three / STAT_CAP * 100) + "%";
+    els.barSpeed.style.width = Math.min(100, state.speed / STAT_CAP * 100) + "%";
+    els.barHandle.style.width = Math.min(100, state.handle / STAT_CAP * 100) + "%";
+    var target = seasonTarget();
+    els.seasonVal.textContent = state.sgoals + " / " + target + "점";
+    els.seasonFill.style.width = Math.min(100, target > 0 ? state.sgoals / target * 100 : 0) + "%";
+    els.seasonSub.textContent = "시즌 " + (seasonIndex() + 1) + " · " + weekInSeason() + "/8주차 · 실축 " + state.smiss + "회 · 우승 시 스탯 +1씩 & 플레이오프" + (li >= 11 ? " · 🌶️ 매운맛 리그" : "");
+    els.cupCount.textContent = "파이널 우승 " + state.cupt + "회 · 🥇 " + state.ogold + "회";
+    if (state.oc === 1) els.cupStatus.textContent = "🇰🇷 올림픽 예선 대기! 한 방으로 4강을 노려요 (실패 = 탈락)";
+    else if (state.oc === 2) els.cupStatus.textContent = "🇰🇷 올림픽 4강 대기! 한 방으로 결승 진출!";
+    else if (state.oc === 3) els.cupStatus.textContent = "🇰🇷 올림픽 결승 대기! 금메달까지 단 한 방!";
+    else if (state.cup === 1) els.cupStatus.textContent = "🏆 4강전 대기! 코트에서 슛 한 방으로 승부하세요 (실패 = 즉시 탈락).";
+    else if (state.cup === 2) els.cupStatus.textContent = "🏆 결승전 대기! 한 방으로 우승을 가르세요 (실패 = 즉시 탈락)!";
+    else if (li === OLYMPIC_LI) els.cupStatus.textContent = "🇰🇷 국가대표 리그 — 시즌 목표 달성 시 태극마크 → 예선·4강·결승 3연속 한 방으로 금메달!";
+    else if (li >= 3) els.cupStatus.textContent = "시즌 목표 달성 시 플레이오프 자동 진출 (4강 → 결승)";
+    else els.cupStatus.textContent = "🔒 KBL 2부 리그부터 플레이오프가 열려요";
+    els.factBest.textContent = formatValue(Math.max(state.best, valueNow()));
+    els.factTitles.textContent = state.titles + "회";
+    els.factCup.textContent = state.cupt + "회";
+    els.logList.innerHTML = "";
+    state.logs.slice(0, 4).forEach(function (msg) {
+      var d = document.createElement("div");
+      d.className = "log-item";
+      d.textContent = msg;
+      els.logList.appendChild(d);
+    });
+    els.soundBtn.textContent = state.sound ? "🔊 효과음 켜짐" : "🔇 효과음 꺼짐";
+  }
+
+  function renderTrophy() {
+    els.badgeCount.textContent = state.badges.length + " / " + BADGES.length;
+    els.badgeGrid.innerHTML = "";
+    BADGES.forEach(function (b) {
+      var got = state.badges.indexOf(b.id) >= 0;
+      var d = document.createElement("div");
+      d.className = "badge" + (got ? " got" : "");
+      var ic = document.createElement("span"); ic.className = "b-ic"; ic.textContent = got ? b.icon : "🔒";
+      var nm = document.createElement("span"); nm.className = "b-nm"; nm.textContent = b.name;
+      d.appendChild(ic); d.appendChild(nm);
+      els.badgeGrid.appendChild(d);
+    });
+    els.trophySummary.textContent = "리그 우승 " + state.titles + "회 · 파이널 우승 " + state.cupt + "회 · 🥇 올림픽 금메달 " + state.ogold + "회 · 무결점 시즌 " + state.ps + "회 · 부상 극복 " + state.cured + "회";
+    var li = curLeagueIdx(), ovr = calcOvr();
+    els.ladderList.innerHTML = "";
+    LEAGUES.forEach(function (L, i) {
+      var cls = i === li ? "cur" : (i < li ? "done" : "lock");
+      var st = i === li ? "현재" : (i < li ? "통과" : (ovr >= L.req ? "가능" : "잠김"));
+      var d = document.createElement("div");
+      d.className = "ladder-row " + cls;
+      var a = document.createElement("span"); a.className = "l-idx"; a.textContent = String(i + 1);
+      var b = document.createElement("b"); b.className = "l-name"; b.textContent = L.name;
+      var c = document.createElement("span"); c.className = "l-req"; c.textContent = "OVR " + L.req;
+      var e = document.createElement("span"); e.className = "l-st"; e.textContent = st;
+      d.appendChild(a); d.appendChild(b); d.appendChild(c); d.appendChild(e);
+      els.ladderList.appendChild(d);
+    });
+  }
+
+  function renderAll() { renderTop(); renderControls(); renderCareer(); renderTrophy(); }
+
+  /* ================= gauge ================= */
+  var selectedShot = "three";
+  var gauge = { open: false, armed: false, pos: 0, dir: 1, speed: 1, goldL: 0.3, goldW: 0.2, goodL: 0.2, goodW: 0.4, raf: 0, lastT: 0, downAt: 0, lastZone: "", randPos: false };
+  var cdT = null;
+
+  function zoneOf(pos) {
+    if (pos >= gauge.goldL && pos <= gauge.goldL + gauge.goldW) return "perfect";
+    if (pos >= gauge.goodL && pos <= gauge.goodL + gauge.goodW) return "good";
+    if (pos >= gauge.goodL - 0.11 && pos <= gauge.goodL + gauge.goodW + 0.11) return "ok";
+    return "bad";
+  }
+  function updateGaugeUI() {
+    els.powerMarker.style.left = (gauge.pos * 100).toFixed(2) + "%";
+    var z = zoneOf(gauge.pos);
+    if (z !== gauge.lastZone) {
+      if (z === "perfect") { els.goldZone.classList.add("in"); sfxGoldTick(); vibrate(8); }
+      else els.goldZone.classList.remove("in");
+      gauge.lastZone = z;
+    }
+    els.gaugeTiming.textContent = z === "perfect" ? "PERFECT!" : z === "good" ? "GOOD" : z === "ok" ? "아슬" : "";
+    els.gaugeTiming.style.color = z === "perfect" ? "#ffd84d" : z === "good" ? "#fff7ea" : "rgba(255,247,234,.55)";
+  }
+  function startClutchCount() {
+    var el = els.clutchCount;
+    clearInterval(cdT); cdT = null;
+    if (!isClutch()) { el.hidden = true; return; }
+    var seq = ["3", "2", "1", "BUZZ!"], i = 0;
+    function tickCd() {
+      if (!gauge.open || i >= seq.length) { el.hidden = true; el.classList.remove("show"); clearInterval(cdT); cdT = null; return; }
+      el.textContent = seq[i]; i++;
+      el.hidden = false;
+      el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+    }
+    tickCd();
+    cdT = setInterval(tickCd, 280);
+  }
+  function gaugeTick(t) {
+    if (!gauge.open) return;
+    var dt = Math.min(0.05, (t - gauge.lastT) / 1000); gauge.lastT = t;
+    gauge.pos += gauge.dir * gauge.speed * dt;
+    if (gauge.pos >= 1) { gauge.pos = 1; gauge.dir = -1; }
+    else if (gauge.pos <= 0) { gauge.pos = 0; gauge.dir = 1; }
+    updateGaugeUI();
+    gauge.raf = requestAnimationFrame(gaugeTick);
+  }
+  function openGauge() {
+    if (state.busy || state.injured > 0 || gauge.open) return;
+    gauge.open = true; gauge.armed = false; gauge.pos = 0; gauge.dir = 1; gauge.lastZone = "";
+    var li = curLeagueIdx();
+    var tier = gaugeTier(li);
+    var sh = SHOTS[selectedShot];
+    var fireW = state.streak >= 6 ? 0.02 : state.streak >= 3 ? 0.01 : 0;
+    gauge.speed = 1 / tier.cycle;
+    gauge.goldW = tier.goldW + fireW;
+    gauge.goodW = tier.goodW + fireW;
+    var randPos = li >= 4 || isClutch();
+    gauge.randPos = randPos;
+    if (randPos) gauge.goldL = 0.12 + Math.random() * (0.76 - gauge.goldW);
+    else gauge.goldL = 0.50 - gauge.goldW / 2;
+    var margin = (gauge.goodW - gauge.goldW) / 2;
+    gauge.goodL = clamp(gauge.goldL - margin, 0.01, 0.99 - gauge.goodW);
+    els.goldZone.style.left = (gauge.goldL * 100) + "%";
+    els.goldZone.style.width = (gauge.goldW * 100) + "%";
+    els.goldZone.dataset.l = String(gauge.goldL);
+    els.goldZone.dataset.r = String(gauge.goldL + gauge.goldW);
+    els.goldZone.dataset.w = String(gauge.goldW);
+    els.goldZone.dataset.pos = randPos ? "rand" : "fixed";
+    els.goldZone.classList.remove("in");
+    els.goodZone.style.left = (gauge.goodL * 100) + "%";
+    els.goodZone.style.width = (gauge.goodW * 100) + "%";
+    els.gaugePop.hidden = false;
+    els.shotTypes.classList.add("off");
+    els.gaugeTitle.textContent = sh.emoji + " " + sh.name + " · 골드에서 떼기!" + (state.streak >= 3 ? " 🔥" : "") + (randPos && li >= 4 ? " 🎲" : "");
+    els.gaugeFoot.textContent = (state.streak >= 3 ? "🔥 ON FIRE! 골드+" + Math.round(fireW * 100) + "%p · " : "") + (randPos ? "🎲 위치 랜덤 · " : "") + "골드에서 떼기! (톡 탭이면 한 번 더)";
+    updateGaugeUI();
+    renderShootBtn();
+    sfxBounce();
+    startClutchCount();
+    gauge.lastT = performance.now();
+    gauge.raf = requestAnimationFrame(gaugeTick);
+  }
+  function closeGauge() {
+    gauge.open = false; gauge.armed = false;
+    cancelAnimationFrame(gauge.raf);
+    clearInterval(cdT); cdT = null;
+    els.clutchCount.hidden = true;
+    els.goldZone.classList.remove("in");
+    els.gaugePop.hidden = true;
+    els.shotTypes.classList.remove("off");
+    els.shootBtn.classList.remove("armed");
+  }
+  function armGauge() {
+    gauge.armed = true;
+    els.gaugeFoot.textContent = "한 번 더 탭하면 발사! 🏀";
+    renderShootBtn();
+  }
+
+  /* ================= shot outcome ================= */
+  function computeOutcome(sh, timing, clutch, read) {
+    var li = curLeagueIdx();
+    var tb = timing === "perfect" ? sh.base : timing === "good" ? 0.76 : timing === "ok" ? 0.48 : 0.15;
+    var adj = clamp((state.three - Math.max(45, LEAGUES[li].req)) * 0.005, -0.20, 0.15);
+    var prob = clamp(tb + adj + (sh.key === "three" ? -0.05 : sh.key === "fade" ? 0.02 : 0), 0.04, 0.985);
+    var blockMul = timing === "perfect" ? 0.35 : timing === "good" ? 0.7 : timing === "ok" ? 1 : 1.15;
+    var defAdj = clamp(1.15 - (state.speed + state.handle - 90) * 0.003, 0.45, 1.2);
+    var reach = blockReach(li);
+    var readMul = read ? readMulFor(li) : 1;
+    var pBlock = clamp(sh.blockBase * blockMul * defAdj * reach * readMul, 0.004, 0.92);
+    var kind, made = false, blocked = false, graze = false;
+    if (Math.random() < pBlock) { blocked = true; kind = "block"; }
+    else if (Math.random() < prob) {
+      made = true;
+      if (sh.key === "three") {
+        if (timing === "perfect") kind = "swish";
+        else if (timing === "good") kind = "bucket";
+        else kind = Math.random() < 0.35 ? "lucky" : "bucket";
+      } else if (sh.key === "fade") {
+        if (timing === "perfect") kind = "kobe";
+        else kind = Math.random() < 0.28 ? "lucky" : "bucket";
+      } else {
+        kind = "dunk";
+        if (timing === "ok" && Math.random() < 0.25) kind = "lucky";
+      }
+      if (kind !== "swish" && kind !== "kobe" && timing === "good" && Math.random() < 0.22) graze = true;
+    } else {
+      if (timing === "bad") kind = Math.random() < 0.6 ? "air" : "brick";
+      else if (timing === "ok") kind = Math.random() < 0.3 ? "air" : "brick";
+      else kind = Math.random() < 0.10 ? "air" : "brick";
+    }
+    var preStreak = state.streak;
+    var fireBonus = (made && preStreak >= 3) ? 1 : 0;
+    var pts = made ? sh.pts + (clutch ? 1 : 0) + fireBonus : 0;
+    var dunkFail = (kind === "brick" && sh.key === "dunk");
+    return { kind: kind, made: made, blocked: blocked, timing: timing, graze: graze, clutch: !!clutch, pts: pts, fireBonus: fireBonus, dunkFail: dunkFail, read: !!read };
+  }
+
+  function buildResultText(sh, out) {
+    var r = {};
+    if (out.kind === "swish") { r.banner = "SWISH!! 💦"; r.bcls = "gold"; r.comment = "🎯 3점슛 골드 릴리즈! 그물이 춤춘다! +" + out.pts + "점"; }
+    else if (out.kind === "kobe") { r.banner = "코비 모드!! ✨"; r.bcls = "ice"; r.comment = "🌀 페이드어웨이 퍼펙트! 수비를 완전히 흘렸다! +" + out.pts + "점"; }
+    else if (out.kind === "dunk") { r.banner = out.timing === "perfect" ? "BOOM!! 덩크!!" : "덩크!! 🔥"; r.bcls = "fire"; r.comment = (out.timing === "perfect" ? "🔥 포스터 덩크!! 림이 흔들린다! +" : "🔥 돌파 덩크! +") + out.pts + "점"; }
+    else if (out.kind === "lucky") { r.banner = "행운의 바운스! 🍀"; r.bcls = "gold"; r.comment = "림을 맞고 굴러 들어갔다! +" + out.pts + "점"; }
+    else if (out.kind === "bucket") { r.banner = "들어간다!! 🏀"; r.bcls = "gold"; r.comment = sh.emoji + " " + sh.name + " 성공! +" + out.pts + "점"; }
+    else if (out.kind === "brick") {
+      if (out.dunkFail) { r.banner = "쾅! 튕김! 💥"; r.bcls = "bad"; r.comment = "🔥 덩크가 림을 강타! 쾅! 튕겨나갔다!"; }
+      else { r.banner = "BRICK! 🧱"; r.bcls = "bad"; r.comment = (out.timing === "bad" ? "릴리스가 아쉬웠다!" : "아깝다!") + " 림을 맞고 튕겼다"; }
+    }
+    else if (out.kind === "air") { r.banner = "에어볼... 💨"; r.bcls = "bad"; r.comment = "공이 림을 완전히 벗어났다..."; }
+    else { r.banner = "BLOCK!! 🚫"; r.bcls = "bad"; r.comment = out.read ? "수비수가 패턴을 읽고 뛰어올랐다! 🚫 다른 샷을 섞어보자" : "수비수에게 막혔다! 🌀 페이드어웨이로 피해보자"; }
+    if (out.graze && out.made) { r.banner = "손끝 스침 클린 샷! 🪶"; r.comment = "🪶 수비수 손끝을 스치고 깔끔하게 성공! +" + out.pts + "점"; }
+    if (out.clutch && out.made) { r.banner = "버저비터!! 🔥"; r.bcls = "fire"; r.comment = "🔥 " + r.comment + " (클러치 +1)"; }
+    if (out.fireBonus) { r.comment += " 🔥연속 +1"; }
+    return r;
+  }
+
+  /* ================= ball flight ================= */
+  var ballHome = { x: 207, y: 298 };
+  function setBall(x, y, rot) { els.ball.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + rot.toFixed(1) + ")"); }
+  function resetBall() { setBall(ballHome.x, ballHome.y, 0); }
+  function resetPlayer() {
+    els.player.setAttribute("transform", "translate(180 320)");
+    if (els.playerShadow) els.playerShadow.setAttribute("opacity", "1");
+  }
+  function landPlayer() {
+    var s0 = performance.now(), durL = 380;
+    (function f() {
+      var k = Math.min(1, (performance.now() - s0) / durL);
+      var y = 168 + 152 * (k * k * (3 - 2 * k));
+      els.player.setAttribute("transform", "translate(180 " + y.toFixed(1) + ")");
+      if (k < 1) requestAnimationFrame(f);
+      else { els.player.setAttribute("transform", "translate(180 320)"); if (els.playerShadow) els.playerShadow.setAttribute("opacity", "1"); }
+    })();
+  }
+  function defenderHandPx() {
+    var m = /translate\(([-\d.]+)/.exec(els.defender.getAttribute("transform") || "");
+    var dx = m ? parseFloat(m[1]) : 180;
+    return svgToPx(dx + 25, 246 - 47);
+  }
+  function grazeDefender(strong) {
+    var p = defenderHandPx();
+    burst(p[0], p[1], strong ? 14 : 8, ["#ffffff", "#ffd166", "#9fd0ff"], strong ? 190 : 120, 120, 0.42, 4.5, "dot");
+  }
+  function trailFor(sh, out) {
+    if (out.kind === "swish") return { rate: 15, n: 2, colors: ["#ffd166", "#ff9a3c", "#ff6a00", "#fff1c2"], sp: 34, g: -70, life: 0.30, size: 6, shape: "dot" };
+    if (out.kind === "kobe") return { rate: 16, n: 1, colors: ["#ffe066", "#ffd700", "#fff3b0", "#ffb300"], sp: 30, g: -55, life: 0.55, size: 7, shape: "star" };
+    if (out.kind === "dunk") return { rate: 16, n: 2, colors: ["#ff7a1f", "#ffd166", "#ffe9b8"], sp: 30, g: -40, life: 0.28, size: 6.5, shape: "dot" };
+    if (!out.made) return { rate: 32, n: 1, colors: ["#dcd2c0"], sp: 10, g: 0, life: 0.22, size: 3.5, shape: "dot" };
+    if (sh.key === "fade") return { rate: 24, n: 1, colors: ["#ffe9b8", "#ffd166"], sp: 16, g: -20, life: 0.30, size: 4.5, shape: "dot" };
+    return { rate: 26, n: 1, colors: ["#ffe1a6", "#ffd166"], sp: 14, g: 0, life: 0.24, size: 4, shape: "dot" };
+  }
+
+  function flyShot(sh, out, onImpact) {
+    var kind = out.kind;
+    var gold = out.timing === "perfect" && out.made;
+    var slo = gold && (kind === "swish" || kind === "kobe" || kind === "dunk");
+    var dunkMode = sh.key === "dunk" && kind !== "air" && kind !== "block";
+    var p0, p1, p2, dur;
+    if (kind === "air") { p0 = { x: ballHome.x, y: ballHome.y }; p1 = { x: 210, y: 0 }; p2 = { x: 274, y: 78 }; dur = 600; }
+    else if (kind === "block") { p0 = { x: ballHome.x, y: ballHome.y }; p1 = { x: 200, y: 170 }; p2 = { x: 192, y: 150 }; dur = 230; }
+    else if (sh.key === "fade") { p0 = { x: 198, y: 302 }; p1 = { x: 116, y: 40 }; p2 = { x: 180, y: 46 }; dur = 470; }
+    else if (sh.key === "dunk") { p0 = { x: 204, y: 300 }; p1 = { x: 196, y: 120 }; p2 = { x: 180, y: 46 }; dur = 330; }
+    else { p0 = { x: ballHome.x, y: ballHome.y }; p1 = { x: 180, y: 20 }; p2 = { x: 180, y: 46 }; dur = 560; }
+    if (kind === "brick" || kind === "lucky") {
+      if (sh.key === "fade") p2 = { x: 164, y: 42 };
+      else if (sh.key === "dunk") p2 = { x: 176, y: 44 };
+      else p2 = { x: 157, y: 44 };
+    }
+    if (slo) dur = Math.round(dur * 1.18);
+    var rotEnd = kind === "air" ? 900 : sh.key === "dunk" ? 720 : 560;
+    var start = performance.now(), trailT = 0;
+    var tr = trailFor(sh, out);
+
+    function step() {
+      var now = performance.now();
+      var kr = Math.min(1, (now - start) / dur);
+      var k = slo ? (kr < 0.6 ? kr / 0.6 * 0.72 : 0.72 + (kr - 0.6) / 0.4 * 0.28) : kr;
+      var x, y;
+      if (dunkMode) {
+        var kph = Math.min(1, k / 0.72);
+        var eo = 1 - (1 - kph) * (1 - kph);
+        var py = 320 - 152 * eo;
+        var px = 180 + 4 * Math.sin(kph * Math.PI);
+        els.player.setAttribute("transform", "translate(" + px.toFixed(1) + " " + py.toFixed(1) + ")");
+        if (els.playerShadow) els.playerShadow.setAttribute("opacity", "0");
+        if (k < 0.72) { x = px + 27 - 3 * kph; y = py - 22 - 54 * eo; }
+        else {
+          var tk = (k - 0.72) / 0.28; tk = tk * tk * (3 - 2 * tk);
+          var hx = 180 + 4 * Math.sin(0.72 * Math.PI) + 24, hy = 320 - 152 - 76;
+          x = hx + (p2.x - hx) * tk; y = hy + (p2.y - hy) * tk;
+        }
+      } else {
+        x = (1 - k) * (1 - k) * p0.x + 2 * (1 - k) * k * p1.x + k * k * p2.x;
+        y = (1 - k) * (1 - k) * p0.y + 2 * (1 - k) * k * p1.y + k * k * p2.y;
+      }
+      setBall(x, y, rotEnd * k);
+      if (now - trailT > tr.rate) {
+        trailT = now;
+        var pt = svgToPx(x, y);
+        burst(pt[0], pt[1], tr.n, tr.colors, tr.sp, tr.g, tr.life, tr.size, tr.shape);
+      }
+      if (k < 1) { requestAnimationFrame(step); return; }
+      contact();
+    }
+    function bez(a, b, c, dur2, done) {
+      var s2 = performance.now();
+      function f() {
+        var k = Math.min(1, (performance.now() - s2) / dur2);
+        var x = (1 - k) * (1 - k) * a.x + 2 * (1 - k) * k * b.x + k * k * c.x;
+        var y = (1 - k) * (1 - k) * a.y + 2 * (1 - k) * k * b.y + k * k * c.y;
+        setBall(x, y, rotEnd + 300 * k);
+        if (k < 1) requestAnimationFrame(f); else done();
+      }
+      requestAnimationFrame(f);
+    }
+    function contact() {
+      var hp = svgToPx(180, 46);
+      var bp = svgToPx(p2.x, p2.y);
+      if (kind === "swish") {
+        punchZoom(1.07); shakeStage("md", 460);
+        ringBurst(hp[0], hp[1], "#ffe066", 62, 0.42, 5);
+        ringBurst(hp[0], hp[1], "#ffffff", 40, 0.32, 3);
+        ringBurst(hp[0], hp[1], "#ff9a3c", 86, 0.50, 3);
+        burst(hp[0], hp[1], 32, ["#ffd166", "#ff9a3c", "#ff6a00", "#fff1c2", "#ffffff"], 300, 480, 0.8, 7, "dot");
+        sfxSwishSharp(); vibrate(18);
+        showPtsPop("+" + out.pts + "!", "gold"); out._popped = true;
+        holdThen(70, post);
+        return;
+      }
+      if (kind === "kobe") {
+        punchZoom(1.05); shakeStage("md", 420);
+        ringBurst(hp[0], hp[1], "#ffe066", 56, 0.44, 4);
+        burst(hp[0], hp[1], 28, ["#ffe066", "#ffd700", "#fff3b0", "#ffb300"], 280, 300, 0.9, 8, "star");
+        grazeDefender(true);
+        sfxSwishSharp(); vibrate(18);
+        showPtsPop("+" + out.pts + "!", "gold"); out._popped = true;
+        holdThen(70, post);
+        return;
+      }
+      if (kind === "dunk") {
+        punchZoom(1.10); shakeStage("xl", 640);
+        replay(els.rimG, "spring-lg", 800); replay(els.backboard, "vib", 540);
+        ringBurst(hp[0], hp[1], "#ffffff", 98, 0.50, 6);
+        ringBurst(hp[0], hp[1], "#ff9a3c", 128, 0.58, 4);
+        ringBurst(hp[0], hp[1], "#ffd166", 70, 0.40, 3);
+        burst(hp[0], hp[1], 42, ["#ffb347", "#ff7a1f", "#ffd166", "#ffffff", "#ff5a1f"], 340, 620, 1.0, 9, "dot");
+        sfxDunk(); sfxCheer(true); flashFx(); vibrate([18, 20, 35]);
+        showPtsPop("+" + out.pts + "!", "fire"); out._popped = true;
+        setTimeout(landPlayer, 180);
+        holdThen(100, post);
+        return;
+      }
+      if (kind === "bucket") {
+        punchZoom(1.035); shakeStage("sm", 300);
+        burst(bp[0], bp[1], 14, ["#ffe1a6", "#ffd166", "#ffffff"], 180, 420, 0.6, 5, "dot");
+        holdThen(35, post);
+        return;
+      }
+      if (kind === "lucky") {
+        replay(els.rimG, "vib", 380); shakeStage("sm", 300);
+        sfxRim(); vibrate(12);
+        burst(hp[0], hp[1], 12, ["#ffd166", "#ffffff", "#c9b79c"], 160, 380, 0.6, 5, "dot");
+        holdThen(45, post);
+        return;
+      }
+      if (kind === "brick") {
+        var df = !!out.dunkFail;
+        replay(els.rimG, df ? "spring-lg" : "vib", df ? 760 : 380);
+        replay(els.backboard, "vib", df ? 540 : 360);
+        shakeStage(df ? "xl" : "sm", df ? 560 : 300);
+        sfxRim();
+        if (df) { sfxDunkThud(); vibrate([18, 20, 35]); showPtsPop("쾅! 튕김!", "bad"); out._popped = true; }
+        else vibrate(12);
+        burst(hp[0], hp[1], df ? 26 : 12, ["#c9b79c", "#8f7c62", "#ffffff"], df ? 260 : 160, 420, 0.6, 5, "dot");
+        if (df) setTimeout(landPlayer, 140);
+        holdThen(df ? 100 : 30, post);
+        return;
+      }
+      post();
+    }
+    function post() {
+      var e = { x: p2.x, y: p2.y };
+      if (kind === "lucky") bez(e, { x: e.x - 6, y: 10 }, { x: 180, y: 70 }, 300, onImpact);
+      else if (kind === "brick") {
+        if (sh.key === "dunk") bez(e, { x: e.x - 30, y: 14 }, { x: 110, y: 156 }, 330, onImpact);
+        else bez(e, { x: e.x - 8, y: 4 }, { x: e.x - 44, y: 110 }, 330, onImpact);
+      }
+      else if (kind === "air") bez({ x: 274, y: 78 }, { x: 292, y: 140 }, { x: 284, y: 210 }, 360, onImpact);
+      else if (kind === "block") bez({ x: 192, y: 150 }, { x: 230, y: 160 }, { x: 268, y: 238 }, 300, onImpact);
+      else if (kind === "dunk") bez({ x: 180, y: 46 }, { x: 180, y: 60 }, { x: 180, y: 86 }, 110, onImpact);
+      else bez({ x: 180, y: 46 }, { x: 180, y: 58 }, { x: 180, y: 80 }, 140, onImpact);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ================= impact ================= */
+  function impactVisual(out, sh) {
+    var bpos = ballCenterPx();
+    if (out.made && !out._popped) {
+      showPtsPop("+" + out.pts + "!", (out.fireBonus || out.clutch) ? "fire" : "gold");
+      out._popped = true;
+    }
+    if (out.kind === "swish") {
+      replay(els.net, "swish-hard", 640);
+      sfxSwish(true); sfxCheer(true);
+      flashFx();
+      burst(bpos[0], bpos[1], 30, CONF_COLORS, 260, 520, 0.95, 7, "rect");
+    } else if (out.kind === "kobe") {
+      replay(els.net, "swish-hard", 640);
+      sfxSwish(true); sfxCheer(true); flashFx();
+      burst(bpos[0], bpos[1], 28, ["#ffe066", "#ffd700", "#fff3b0", "#ffffff"], 250, 380, 0.95, 8, "star");
+      grazeDefender(true);
+    } else if (out.kind === "bucket") {
+      replay(els.net, "swish", 560);
+      sfxSwish(false); sfxCheer(false); flashFx();
+      burst(bpos[0], bpos[1], 22, CONF_COLORS, 240, 520, 0.9, 7, "rect");
+      if (out.graze) grazeDefender(false);
+    } else if (out.kind === "dunk") {
+      replay(els.net, "swish-hard", 640);
+      burst(bpos[0], bpos[1], 26, ["#ffb347", "#ff7a1f", "#ffd166", "#ffffff"], 260, 560, 0.9, 7, "rect");
+    } else if (out.kind === "lucky") {
+      replay(els.net, "swish", 520);
+      setTimeout(function () { sfxSwish(false); }, 130);
+      flashFx();
+      burst(bpos[0], bpos[1], 22, CONF_COLORS, 220, 520, 0.9, 6, "rect");
+      if (out.graze) grazeDefender(false);
+    } else if (out.kind === "brick") {
+      if (out.dunkFail) burst(bpos[0], bpos[1], 16, ["#c9b79c", "#8f7c62"], 180, 420, 0.6, 5, "dot");
+    } else if (out.kind === "air") {
+      sfxBlock();
+    } else if (out.kind === "block") {
+      replay(els.stage, "shake", 260); sfxBlock(); vibrate(40);
+      burst(bpos[0], bpos[1], 14, ["#8fb0ff", "#ffffff"], 200, 420, 0.6, 5, "dot");
+    }
+  }
+
+  var INJ_T = null;
+  function rollInjury(pre) {
+    var p = pre <= 15 ? 0.80 : pre <= 30 ? 0.32 : 0;
+    if (p <= 0 || Math.random() >= p) return null;
+    var inj = INJURIES[Math.floor(Math.random() * INJURIES.length)];
+    var wk = inj.weeks[0] + Math.floor(Math.random() * (inj.weeks[1] - inj.weeks[0] + 1));
+    return { name: inj.name, weeks: wk };
+  }
+  function applyInjury(inj, done) {
+    state.injured = inj.weeks;
+    state.injname = inj.name;
+    pushLog("🤕 " + inj.name + " — " + inj.weeks + "주 결장");
+    showBanner("🤕 " + inj.name + "!", "bad");
+    setComment("🤕 부상 발생! " + inj.name + " · " + inj.weeks + "주 결장 — 재활 치료로 회복", false);
+    sfxInjury(); vibrate([30, 40, 30]);
+    renderAll(); saveState();
+    if (done) setTimeout(done, 1050);
+  }
+
+  function applyImpact(out, sh, ctxInfo) {
+    var li = curLeagueIdx();
+    var drop = 0;
+    state.stamina = clamp(state.stamina - sh.cost, 0, 100);
+    state.shots.shot++;
+    if (out.made) {
+      state.points += out.pts;
+      state.streak++;
+      if (!ctxInfo.isCup && !ctxInfo.isOly) state.sgoals += out.pts;
+      state.shots.make++;
+      if (out.kind === "swish") state.shots.swish++;
+      if (out.kind === "kobe") state.shots.kobe++;
+      if (out.kind === "dunk") state.shots.dunk++;
+      if (out.kind === "lucky") state.shots.lucky++;
+      if (out.graze) state.shots.graze++;
+      if (out.clutch) state.shots.buzzer++;
+      if (state.vmul < 100) state.vmul = Math.min(100, state.vmul + 1);
+    } else {
+      state.streak = 0;
+      if (!ctxInfo.isCup && !ctxInfo.isOly) state.smiss++;
+      if (out.kind === "block") state.shots.block++;
+      if (out.kind === "air") state.shots.air++;
+      if (out.kind === "brick") state.shots.brick++;
+      if (li >= 4) { drop = li >= 11 ? 3 : 2; state.vmul = Math.max(70, state.vmul - drop); }
+    }
+    if (ctxInfo.isOly) {
+      if (out.made) {
+        if (state.oc === 1) {
+          state.oc = 2; pushLog("🇰🇷 올림픽 4강 진출!");
+          setTimeout(function () { showToast("🇰🇷 올림픽 4강 진출!!"); sfxCheer(true); }, 1050);
+        } else if (state.oc === 2) {
+          state.oc = 3; pushLog("🇰🇷 올림픽 결승 진출!");
+          setTimeout(function () { showToast("🇰🇷 올림픽 결승 진출!!"); sfxCheer(true); }, 1050);
+        } else {
+          state.oc = 0; state.ogold++; pushLog("🥇 올림픽 금메달!! (통산 " + state.ogold + "회)");
+          setTimeout(function () { showBanner("🥇 올림픽 금메달!!", "gold"); sfxCheer(true); flashFx(); burstCenter(48); vibrate([40, 40, 80]); }, 1150);
+        }
+      } else {
+        state.oc = 0; pushLog("😢 올림픽 탈락... 다음 시즌에 다시 도전!");
+        setTimeout(function () { showToast("😢 올림픽 탈락..."); }, 950);
+      }
+    } else if (ctxInfo.isCup) {
+      if (out.made) {
+        if (state.cup === 1) {
+          state.cup = 2; pushLog("🏆 플레이오프 4강 승리! 결승 진출!");
+          setTimeout(function () { showToast("🏆 4강 승리! 결승 진출!!"); sfxCheer(true); }, 1050);
+        } else {
+          state.cup = 0; state.cupt++; pushLog("🏆 파이널 우승!! (통산 " + state.cupt + "회)");
+          setTimeout(function () { showBanner("🏆 파이널 우승!!", "gold"); sfxCheer(true); flashFx(); burstCenter(40); vibrate([40, 40, 80]); }, 1150);
+        }
+      } else {
+        state.cup = 0; pushLog("플레이오프 탈락... 다음 시즌에 도전!");
+        setTimeout(function () { showToast("😢 플레이오프 탈락..."); }, 950);
+      }
+    } else {
+      state.week++;
+    }
+    state.best = Math.max(state.best, valueNow());
+
+    var txt = buildResultText(sh, out);
+    if (drop) txt.comment += " 📉 몸값 -" + drop + "%";
+    showBanner(txt.banner, txt.bcls);
+    setComment(txt.comment, out.made);
+    impactVisual(out, sh);
+    if (out.made && state.streak === 2) {
+      setTimeout(function () {
+        if (state.streak === 2) { showBanner("🔥 HEATING UP!", "fire"); sfxHeat(); }
+      }, 520);
+    } else if (out.made && state.streak >= 3) {
+      setTimeout(function () {
+        if (state.streak >= 3) { showBanner("🔥🔥 ON FIRE!!", "fire"); sfxFireUp(); }
+      }, 520);
+    }
+    evaluateBadges(true);
+    renderAll();
+
+    var inj = rollInjury(ctxInfo.pre);
+    clearTimeout(INJ_T);
+    INJ_T = setTimeout(function () {
+      if (inj) applyInjury(inj, function () { finishAction(!ctxInfo.isCup && !ctxInfo.isOly); });
+      else finishAction(!ctxInfo.isCup && !ctxInfo.isOly);
+    }, out.made ? 950 : 650);
+  }
+
+  /* ================= actions ================= */
+  function finishAction(weekAdvanced) {
+    state.busy = false;
+    resetBall();
+    resetPlayer();
+    saveState();
+    renderAll();
+    if (weekAdvanced && state.week > 1 && ((state.week - 1) % 8) === 0) {
+      setTimeout(seasonEnd, 260);
+    }
+  }
+
+  function releaseShot() {
+    if (!gauge.open || state.busy) return;
+    var timing = zoneOf(gauge.pos);
+    var sh = SHOTS[selectedShot];
+    closeGauge();
+    if (state.cup === 0 && state.week > 1 && ((state.week - 1) % 8) === 0) { /* league week already exhausted */ }
+    var clutch = isClutch();
+    var read = state.lastshot === sh.key;
+    if (read) state.ssame = (state.ssame || 1) + 1; else state.ssame = 1;
+    state.lastshot = sh.key;
+    var out = computeOutcome(sh, timing, clutch, read);
+    var ctxInfo = { pre: state.stamina, isCup: state.cup > 0, isOly: state.oc > 0 };
+    state.busy = true;
+    renderControls();
+    if (read) showBanner("수비수가 패턴을 읽었다! 🚫", "bad long");
+
+    sfxRelease();
+    if (clutch) { sfxBuzzer(); }
+    replay(els.defBody, "jump", 450);
+    if (sh.key === "fade") replay(els.playerBody, "fadejump", 580);
+    else if (sh.key === "dunk") {
+      if (out.kind === "block" || out.kind === "air") replay(els.playerBody, "jump", 380);
+    }
+
+    flyShot(sh, out, function () {
+      setTimeout(function () { applyImpact(out, sh, ctxInfo); }, out.made ? 40 : 20);
+    });
+  }
+
+  function doTrain(kind) {
+    var pre = state.stamina;
+    var labels = { three: "3점 슈팅", speed: "돌파/스피드", handle: "드리블/시야" };
+    var key = kind;
+    var gain = state[key] >= 110 ? 1 : 2;
+    state[key] = Math.min(STAT_CAP, state[key] + gain);
+    state.stamina = clamp(state.stamina - 10, 0, 100);
+    state.week++;
+    state.busy = true;
+    setComment("💪 " + labels[kind] + " 훈련 완료! " + labels[kind] + " +" + gain + " · 체력 -10", false);
+    showToast("+" + gain + " " + labels[kind] + "!");
+    sfxTrain();
+    var pt = svgToPx(180, 330);
+    burst(pt[0], pt[1], 10, ["#8ae06b", "#ffd166"], 140, 300, 0.6, 5, "rect");
+    var inj = rollInjury(pre);
+    evaluateBadges(true);
+    renderAll(); saveState();
+    if (inj) applyInjury(inj, function () { finishAction(true); });
+    else setTimeout(function () { finishAction(true); }, 320);
+  }
+
+  function doRest() {
+    if (state.stamina >= 100) {
+      setComment("체력이 이미 100%! 훈련이나 경기로 실력을 키우자.", false);
+      sfxError();
+      return;
+    }
+    state.stamina = Math.min(100, state.stamina + 32);
+    state.week++;
+    state.busy = true;
+    setComment("🛌 휴식 완료! 체력 +32", false);
+    showToast("체력 +32");
+    sfxRest();
+    renderAll(); saveState();
+    setTimeout(function () { finishAction(true); }, 300);
+  }
+
+  function doRehab() {
+    if (state.injured <= 0 || state.busy) return;
+    state.injured -= 1;
+    state.stamina = Math.min(100, state.stamina + 25);
+    state.week++;
+    state.busy = true;
+    if (state.injured <= 0) {
+      state.injured = 0; state.cured++;
+      pushLog("🎉 부상 완치! 코트 복귀!");
+      showBanner("🎉 부상 완치! 코트 복귀!", "gold");
+      setComment("🎉 부상 완치! 코트 복귀! — 다시 뛰자!", true);
+      sfxCheer(true); flashFx();
+      var pt = svgToPx(180, 300);
+      burst(pt[0], pt[1], 26, CONF_COLORS, 220, 520, 0.9, 6, "rect");
+    } else {
+      setComment("🛌 재활 치료 중... " + state.injname + " (" + state.injured + "주 남음) · 체력 +25", false);
+      showToast("재활 " + state.injured + "주 남음");
+      sfxRest();
+    }
+    evaluateBadges(true);
+    renderAll(); saveState();
+    setTimeout(function () { finishAction(true); }, state.injured > 0 ? 320 : 950);
+  }
+
+  /* ================= season end / offers ================= */
+  var pendingOffer = null;
+  function seasonEnd() {
+    var li = curLeagueIdx();
+    var target = seasonTarget();
+    var sg = state.sgoals, sm = state.smiss;
+    var met = sg >= target;
+    var gotCup = false, gotOly = false;
+    if (met) {
+      state.titles++;
+      if (sm === 0) state.ps++;
+      state.three = Math.min(STAT_CAP, state.three + 1);
+      state.speed = Math.min(STAT_CAP, state.speed + 1);
+      state.handle = Math.min(STAT_CAP, state.handle + 1);
+      pushLog("🏆 " + LEAGUES[li].name + " 시즌 우승! (" + sg + "점)");
+      if (li === OLYMPIC_LI) {
+        if (state.oc === 0) { state.oc = 1; gotOly = true; pushLog("🇰🇷 대한민국 국가대표 발탁! 올림픽 예선 시작"); }
+      } else if (li >= 3 && state.cup === 0) { state.cup = 1; gotCup = true; }
+    } else {
+      pushLog("시즌 종료 — 목표 " + target + "점 중 " + sg + "점 (미달)");
+    }
+    state.sgoals = 0; state.smiss = 0;
+    evaluateBadges(false);
+    saveState(); renderAll();
+    openSeasonModal(met, li, sg, target, gotCup, gotOly);
+    sfxTrain();
+  }
+
+  function openSeasonModal(met, li, sg, target, gotCup, gotOly) {
+    var ovr = calcOvr(), next = li + 1;
+    els.offerStats.textContent = "시즌 " + (seasonIndex()) + " · " + sg + "점 (목표 " + target + "점) · 통산 우승 " + state.titles + "회 · 파이널 우승 " + state.cupt + "회 · 🥇 " + state.ogold + "회";
+    if (met) {
+      els.offerTitle.textContent = "🏆 시즌 우승!";
+      els.offerSub.textContent = gotOly ? "🇰🇷 대한민국 국가대표 발탁! 올림픽 예선이 기다린다" : gotCup ? "플레이오프 진출! 4강전이 기다린다" : (next >= LEAGUES.length ? "영구결번 GOAT 전당의 주인공!" : "이적 오퍼가 도착했다!");
+    } else {
+      els.offerTitle.textContent = "시즌 종료";
+      els.offerSub.textContent = "목표 미달 (" + sg + "/" + target + "점). 다음 시즌 다시 도전!";
+    }
+    if (met && next < LEAGUES.length) {
+      els.offerA.hidden = false; els.offerB.hidden = false; els.offerGo.hidden = true;
+      var cur = LEAGUES[li], nx = LEAGUES[next];
+      els.offerATitle.textContent = "잔류 — " + cur.name;
+      els.offerADesc.textContent = "연봉 " + salaryFor(ovr, li) + " · 몸값 " + formatValue(valueFor(ovr, li)) + " · 체력 +15 보너스";
+      els.offerBTitle.textContent = "이적 — " + nx.name + (ovr < nx.req ? " (도전!)" : " (승격!)");
+      els.offerBDesc.textContent = "연봉 " + salaryFor(ovr, next) + " · 몸값 " + formatValue(valueFor(ovr, next)) + " · 권장 OVR " + nx.req + (ovr < nx.req ? " · 도전 보너스!" : "");
+    } else {
+      els.offerA.hidden = true; els.offerB.hidden = true; els.offerGo.hidden = false;
+      els.offerGo.querySelector("b").textContent = met ? "GOAT의 길 계속" : "다시 도전!";
+      els.offerGo.querySelector("span").textContent = met ? "영구결번 GOAT 전당을 지킨다" : "다음 시즌을 준비한다";
+    }
+    els.offerModal.hidden = false;
+    pendingOffer = { li: li, next: (met && next < LEAGUES.length) ? next : -1, ovr: ovr, met: met };
+  }
+  function closeModal() {
+    els.offerModal.hidden = true;
+    pendingOffer = null;
+    evaluateBadges(true);
+    renderAll();
+    saveState();
+  }
+
+  /* ================= tabs / reset / sound ================= */
+  var activeTab = "play";
+  function setTab(tab) {
+    if (gauge.open) { closeGauge(); renderControls(); }
+    activeTab = tab;
+    els.panePlay.hidden = tab !== "play";
+    els.paneCareer.hidden = tab !== "career";
+    els.paneTrophy.hidden = tab !== "trophy";
+    els.trainRow.hidden = tab !== "play";
+    Array.prototype.forEach.call(els.tabs, function (t) { t.classList.toggle("on", t.getAttribute("data-tab") === tab); });
+    if (tab === "play") sizeFx();
+    if (tab === "career") renderCareer();
+    if (tab === "trophy") renderTrophy();
+  }
+
+  /* ================= events ================= */
+  Array.prototype.forEach.call(els.tabs, function (t) {
+    t.addEventListener("click", function () { setTab(t.getAttribute("data-tab")); });
+  });
+  Array.prototype.forEach.call(els.shotChips, function (c) {
+    c.addEventListener("click", function () {
+      if (gauge.open || state.busy || state.injured > 0) return;
+      selectedShot = c.getAttribute("data-shot");
+      renderControls();
+      var sh = SHOTS[selectedShot];
+      var sameAsLast = state.lastshot === selectedShot;
+      setComment(sh.emoji + " " + sh.name + " 선택 — " + (selectedShot === "three" ? "성공 시 +3점!" : selectedShot === "fade" ? "수비수 블록을 피하기 쉬워요!" : "림을 강타하는 화끈한 +2점!") + (sameAsLast ? " 🚫 연속 선택! 수비가 패턴을 읽는다" : ""), false);
+      var pt = svgToPx(180, 60);
+      burst(pt[0], pt[1], 6, ["#ffe1a6"], 90, 260, 0.4, 4, "dot");
+      sfxBounce();
+    });
+  });
+
+  els.shootBtn.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    if (state.busy) return;
+    if (state.injured > 0) { sfxError(); setComment("🏥 부상 결장 중... 🛌 재활 치료로 먼저 회복하자", false); return; }
+    if (gauge.open) {
+      if (gauge.armed) releaseShot();
+      return;
+    }
+    gauge.downAt = performance.now();
+    openGauge();
+  });
+  function onPointerUp() {
+    if (!gauge.open || gauge.armed) return;
+    if (performance.now() - gauge.downAt < 190) { armGauge(); return; }
+    releaseShot();
+  }
+  window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("pointercancel", onPointerUp);
+  els.shootBtn.addEventListener("click", function () {
+    if (gauge.open || state.busy) return;
+    if (state.injured > 0) { sfxError(); setComment("🏥 부상 결장 중... 🛌 재활 치료로 먼저 회복하자", false); return; }
+    openGauge();
+  });
+  els.shootBtn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  Array.prototype.forEach.call(els.trainBtns, function (b) {
+    b.addEventListener("click", function () {
+      if (state.busy) return;
+      var kind = b.getAttribute("data-train");
+      if (state.injured > 0) {
+        if (kind === "rest") doRehab();
+        return;
+      }
+      if (kind === "rest") doRest();
+      else doTrain(kind);
+    });
+  });
+
+  els.soundBtn.addEventListener("click", function () {
+    state.sound = !state.sound; put("sound"); renderCareer();
+    if (state.sound) sfxTrain();
+  });
+  els.openResetBtn.addEventListener("click", function () { els.resetBox.hidden = false; els.openResetBtn.hidden = true; });
+  els.cancelReset.addEventListener("click", function () { els.resetBox.hidden = true; els.openResetBtn.hidden = false; });
+  els.doReset.addEventListener("click", function () {
+    Object.keys(KEYS).forEach(function (k) { localStorage.removeItem(KEYS[k]); });
+    state = loadState();
+    selectedShot = "three";
+    els.resetBox.hidden = true; els.openResetBtn.hidden = false;
+    closeGauge();
+    resetBall();
+    resetPlayer();
+    setComment("🔄 새 커리어 시작! 17세, 동네 길거리 농구부터 다시!", false);
+    renderAll(); saveState();
+    showToast("🔄 새 커리어 시작!");
+  });
+
+  els.offerA.addEventListener("click", function () {
+    if (!pendingOffer) return;
+    state.league = pendingOffer.li;
+    state.stamina = Math.min(100, state.stamina + 15);
+    pushLog("✍️ 잔류 계약: " + LEAGUES[pendingOffer.li].name);
+    closeModal();
+    showToast("✍️ 잔류! 체력 +15");
+  });
+  els.offerB.addEventListener("click", function () {
+    if (!pendingOffer || pendingOffer.next < 0) return;
+    var nx = LEAGUES[pendingOffer.next];
+    if (pendingOffer.ovr < nx.req) state.hard++;
+    state.league = pendingOffer.next;
+    pushLog("✍️ 이적! " + nx.name + " 입성");
+    closeModal();
+    showToast("✍️ 이적 완료! " + nx.name);
+    setTimeout(function () { sfxCheer(true); }, 150);
+  });
+  els.offerGo.addEventListener("click", function () {
+    var wasMet = pendingOffer && pendingOffer.met;
+    closeModal();
+    showToast(wasMet ? "🐐 GOAT의 길!" : "💪 다시 도전!");
+  });
+
+  /* ================= defender loop ================= */
+  var defT = 0, defLast = 0;
+  function defTick(t) {
+    requestAnimationFrame(defTick);
+    if (!defLast) defLast = t;
+    var dt = Math.min(0.05, (t - defLast) / 1000); defLast = t;
+    if (activeTab !== "play") return;
+    var li = curLeagueIdx();
+    var speed = (1.25 + li * 0.09) * (gauge.open ? 1.5 : 1);
+    defT += dt * speed;
+    var x = 180 + Math.sin(defT) * 62;
+    els.defender.setAttribute("transform", "translate(" + x.toFixed(1) + " 246)");
+  }
+
+  /* ================= init ================= */
+  window.addEventListener("resize", sizeFx);
+  window.addEventListener("orientationchange", function () { setTimeout(sizeFx, 120); });
+
+  resetBall();
+  resetPlayer();
+  renderAll();
+  sizeFx();
+  setTab("play");
+  evaluateBadges(false);
+  setComment("🎯 샷 고르고 🏀 슛! — 골드에서 떼면 최고의 한 방!", false);
+  requestAnimationFrame(defTick);
+})();
+</script>
+</body>
+</html>

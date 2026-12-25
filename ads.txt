@@ -1,0 +1,14 @@
+# ============================================================
+# 원샷 아케이드 ads.txt  (Google AdSense 승인 후 채우는 파일)
+# ------------------------------------------------------------
+# 1) 애드센스 승인 후 https://adsense.google.com → 계정 → 계정 정보에서
+#    게시자 ID(pub-XXXXXXXXXXXXXXXX)를 확인합니다.
+# 2) 아래 '#' 으로 주석 처리된 google.com 줄을 복사해, # 을 지우고
+#    XXXX 부분을 실제 게시자 ID로 바꿔 파일 맨 아래에 붙여 넣습니다.
+# 3) 사이트의 루트 도메인 주소/ads.txt 로 접속했을 때 그 줄이 보이면 완료입니다.
+#    예) https://내도메인.com/ads.txt
+#    ※ GitHub Pages 기본 주소(아이디.github.io/저장소이름/)처럼
+#      하위 경로에 놓인 ads.txt 는 AdSense가 찾지 못합니다.
+#      → 커스텀 도메인을 연결해 루트(https://내도메인.com/ads.txt)에 두는 것을 권장합니다.
+#
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
