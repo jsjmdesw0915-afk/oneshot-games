@@ -608,20 +608,265 @@ html, body {
   100% { transform: scaleY(1) scaleX(1); }
 }
 
-.player-kick { animation: playerKick 0.24s ease-out; transform-origin: 180px 114px; }
-@keyframes playerKick {
-  0% { transform: translate(0, 0) scale(1); }
-  35% { transform: translate(0, -8px) scale(1.12); }
-  100% { transform: translate(0, 0) scale(1); }
+/* ============================================================
+   v9: character art + motion — striker & goalkeeper redraw
+   ============================================================ */
+.goal-svg .ink { stroke: #0c1512; stroke-width: 0.95; stroke-linejoin: round; stroke-linecap: round; }
+
+/* --- Goalkeeper (kit color comes from club.gkC via --gkc) --- */
+.keeper-g { will-change: transform; }
+.keeper-g .gk { fill: var(--gkc, #ff9f1c); }
+.keeper-g .gk-sh { fill: rgba(0, 0, 0, 0.22); }
+.keeper-g .gk-hi { fill: rgba(255, 255, 255, 0.26); }
+.keeper-g .gkshorts { fill: #182234; }
+.keeper-g .gkt { fill: #ffffff; }
+.keeper-g .gskin { fill: #f2bd8f; }
+.keeper-g .gskin-sh { fill: #d09365; }
+.keeper-g .glove { fill: #f8f9fd; }
+.keeper-g .glove-acc { fill: var(--gkc, #ff9f1c); }
+.keeper-g .ghair { fill: #201b30; }
+.keeper-g .giboot { fill: #1b2233; }
+#kFaceB { display: none; }
+#kSweat { opacity: 0; }
+
+/* ready-stance sway (idle) */
+.keeper-body { animation: keeperSway 1.9s ease-in-out infinite; }
+@keyframes keeperSway {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(0.55px, -1.1px) rotate(1.6deg); }
+  50% { transform: translate(0, 0.3px) rotate(0deg); }
+  75% { transform: translate(-0.55px, -1.1px) rotate(-1.6deg); }
+}
+.keeper-g .k-arm-l { animation: gkArmL 1.3s ease-in-out infinite; }
+.keeper-g .k-arm-r { animation: gkArmR 1.3s ease-in-out infinite; }
+@keyframes gkArmL { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(6deg); } }
+@keyframes gkArmR { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(-6deg); } }
+.keeper-g .k-head { animation: gkHeadIdle 2.6s ease-in-out infinite; }
+@keyframes gkHeadIdle { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
+/* full-stretch dive */
+.keeper-g.dive { transition: transform 0.22s cubic-bezier(0.18, 0.9, 0.3, 1.15); }
+.keeper-g.dive .keeper-body, .keeper-g.dive .k-arm-l, .keeper-g.dive .k-arm-r, .keeper-g.dive .k-head { animation: none; }
+.keeper-g.dive .k-arm-l, .keeper-g.dive .k-arm-r, .keeper-g.dive .k-glove, .keeper-g.dive .keeper-body, .keeper-g.dive .k-head, .keeper-g.dive #keeperPose { transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+.keeper-g.dive-left .k-arm-l { transform: rotate(150deg); }
+.keeper-g.dive-left .k-arm-r { transform: rotate(-146deg); }
+.keeper-g.dive-right .k-arm-l { transform: rotate(146deg); }
+.keeper-g.dive-right .k-arm-r { transform: rotate(-150deg); }
+.keeper-g.dive-center .k-arm-l { transform: rotate(160deg); }
+.keeper-g.dive-center .k-arm-r { transform: rotate(-160deg); }
+.keeper-g.dive .k-glove { transform: scale(1.14); }
+.keeper-g.dive-left #keeperPose { transform: translate(-1.5px, 0.6px) rotate(-5deg); }
+.keeper-g.dive-right #keeperPose { transform: translate(1.5px, 0.6px) rotate(5deg); }
+.keeper-g.dive-center #keeperPose { transform: translate(0, -5px); }
+
+/* beaten: frustrated look-back when scored on */
+.keeper-g.beaten .keeper-body { animation: gkBeaten 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards; }
+@keyframes gkBeaten {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  40% { transform: translate(0, 2.4px) rotate(9deg); }
+  100% { transform: translate(0, 4px) rotate(12deg); }
+}
+.keeper-g.beaten .k-head { animation: gkHeadBack 0.9s ease-out forwards; }
+@keyframes gkHeadBack {
+  0% { transform: rotate(0deg) translate(0, 0); }
+  45% { transform: rotate(-26deg) translate(0, 1px); }
+  100% { transform: rotate(-20deg) translate(0, 1.5px); }
+}
+.keeper-g.beaten .k-arm-l { animation: gkArmDropL 0.8s ease-out forwards; }
+@keyframes gkArmDropL { 0% { transform: rotate(150deg); } 100% { transform: rotate(18deg); } }
+.keeper-g.beaten .k-arm-r { animation: gkArmDropR 0.8s ease-out forwards; }
+@keyframes gkArmDropR { 0% { transform: rotate(-150deg); } 100% { transform: rotate(-18deg); } }
+.keeper-g.beaten #kFaceN { display: none; }
+.keeper-g.beaten #kFaceB { display: inline; }
+.keeper-g.beaten #kSweat { opacity: 1; animation: kSweatDrop 0.9s ease-in-out infinite; }
+@keyframes kSweatDrop {
+  0% { opacity: 0; transform: translate(0, -1px); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(0.6px, 3px); }
 }
 
-.keeper-g { will-change: transform; }
-.keeper-g.dive { transition: transform 0.24s cubic-bezier(0.18, 0.9, 0.3, 1.15); }
-@keyframes keeperIdle {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(0, -2.5px); }
+/* --- Striker (kit palette by league tier via --sk* on #playerWrap) --- */
+#playerWrap .stk-jersey { fill: var(--sk1, #e63946); }
+#playerWrap .stk-jersey-sh { fill: var(--sk3, #a81f2b); }
+#playerWrap .stk-collar, #playerWrap .stk-cuff { fill: var(--sk2, #ffffff); }
+#playerWrap .stk-shorts { fill: var(--sh1, #26323a); }
+#playerWrap .stk-shorts-trim { fill: var(--sh2, #e63946); }
+#playerWrap .stk-sock { fill: var(--skn, #ffffff); }
+#playerWrap .stk-trim2 { fill: var(--sk2, #ffffff); }
+#playerWrap .stk-boot { fill: var(--sb, #1b1b1b); }
+#playerWrap .stk-skin { fill: #f0b98a; }
+#playerWrap .stk-skin-sh { fill: #cf8f63; }
+#playerWrap .stk-hair { fill: #1d1830; }
+#playerWrap .stk-hair-hi { fill: #3c3560; }
+#playerWrap .stk-num { fill: var(--snum, #ffffff); font-family: "Black Han Sans", "Barlow Condensed", Impact, sans-serif; font-weight: 900; }
+#playerWrap .stk-stripe { fill: var(--sk2, #ffffff); opacity: 0.9; display: none; }
+#playerWrap .stk-star { fill: var(--sk2, #ffd166); display: none; }
+#playerWrap .stk-armband { fill: var(--sk2, #ffd166); display: none; }
+#playerWrap.tier-0 .stk-collar, #playerWrap.tier-0 .stk-cuff { display: none; }
+#playerWrap.tier-2 .stk-stripe, #playerWrap.tier-3 .stk-stripe { display: inline; }
+#playerWrap.tier-3 .stk-star, #playerWrap.tier-3 .stk-armband { display: inline; }
+#stkAura { opacity: 0; }
+#playerWrap.tier-3 #stkAura { animation: stkAuraPulse 2.4s ease-in-out infinite; }
+@keyframes stkAuraPulse { 0%, 100% { opacity: 0.34; } 50% { opacity: 0.72; } }
+
+/* poised idle: breathing bounce + weight shift over the ball */
+.stk-body { animation: stkBreath 2.4s ease-in-out infinite; }
+@keyframes stkBreath {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(0.5px, -0.75px) rotate(1.3deg); }
+  50% { transform: translate(0, 0.2px) rotate(0deg); }
+  75% { transform: translate(-0.5px, -0.75px) rotate(-1.3deg); }
 }
-.keeper-body { animation: keeperIdle 0.85s ease-in-out infinite; }
+.stk-head { animation: stkHeadIdle 2.4s ease-in-out infinite; }
+@keyframes stkHeadIdle { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+.stk-arm-l { animation: stkArmLIdle 2.4s ease-in-out infinite; }
+.stk-arm-r { animation: stkArmRIdle 2.4s ease-in-out infinite; }
+@keyframes stkArmLIdle { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(3deg); } }
+@keyframes stkArmRIdle { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-3deg); } }
+#stkShadow { animation: stkShadowIdle 2.4s ease-in-out infinite; }
+@keyframes stkShadowIdle { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.78; } }
+
+/* shoot: run-up lunge → plant → leg swing → follow-through (contact ≈ 80–95ms) */
+.player-kick .stk-body { animation: stkKickBody 0.52s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes stkKickBody {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  8% { transform: translate(1.5px, -3px) rotate(2deg) scale(0.99, 0.99); }
+  17% { transform: translate(5.5px, -15px) rotate(-2deg) scale(0.94, 0.96); }
+  34% { transform: translate(4.5px, -13px) rotate(-8deg) scale(0.94, 0.96); }
+  56% { transform: translate(1.5px, -3.5px) rotate(-2deg) scale(1, 1); }
+  70% { transform: translate(0.3px, 0.9px) rotate(0deg) scale(1.03, 0.95); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+}
+.player-kick .stk-leg-r { animation: stkKickLegR 0.52s cubic-bezier(0.25, 0.9, 0.35, 1) both; }
+@keyframes stkKickLegR {
+  0% { transform: rotate(0deg); }
+  8% { transform: rotate(-20deg); }
+  17% { transform: rotate(-78deg); }
+  34% { transform: rotate(-112deg); }
+  56% { transform: rotate(-24deg); }
+  72% { transform: rotate(4deg); }
+  100% { transform: rotate(0deg); }
+}
+.player-kick .stk-leg-l { animation: stkKickLegL 0.52s ease-in-out both; }
+@keyframes stkKickLegL {
+  0% { transform: rotate(0deg); }
+  8% { transform: rotate(-6deg); }
+  17% { transform: rotate(16deg); }
+  34% { transform: rotate(22deg); }
+  56% { transform: rotate(6deg); }
+  72% { transform: rotate(-2deg); }
+  100% { transform: rotate(0deg); }
+}
+.player-kick .stk-arm-l { animation: stkKickArmL 0.52s ease-in-out both; }
+@keyframes stkKickArmL {
+  0% { transform: rotate(0deg); }
+  17% { transform: rotate(42deg); }
+  34% { transform: rotate(56deg); }
+  60% { transform: rotate(12deg); }
+  100% { transform: rotate(0deg); }
+}
+.player-kick .stk-arm-r { animation: stkKickArmR 0.52s ease-in-out both; }
+@keyframes stkKickArmR {
+  0% { transform: rotate(0deg); }
+  17% { transform: rotate(26deg); }
+  34% { transform: rotate(34deg); }
+  60% { transform: rotate(8deg); }
+  100% { transform: rotate(0deg); }
+}
+.player-kick .stk-head { animation: stkKickHead 0.52s ease-in-out both; }
+@keyframes stkKickHead {
+  0% { transform: rotate(0deg); }
+  17% { transform: rotate(6deg); }
+  34% { transform: rotate(-4deg); }
+  100% { transform: rotate(0deg); }
+}
+.player-kick #stkShadow { animation: stkShadowKick 0.52s ease-in-out both; }
+@keyframes stkShadowKick {
+  0% { transform: translate(0, 0) scale(1, 1); opacity: 0.95; }
+  17% { transform: translate(5.2px, 0) scale(0.62, 0.62); opacity: 0.55; }
+  34% { transform: translate(4.4px, 0) scale(0.66, 0.66); opacity: 0.6; }
+  56% { transform: translate(1.5px, 0) scale(0.92, 0.92); opacity: 0.85; }
+  70% { transform: translate(0, 0) scale(1.06, 1.06); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1, 1); opacity: 0.95; }
+}
+
+/* goal: arms-up fist-pump celebratory hop */
+#playerWrap.cheer .stk-body { animation: stkCheerHop 1.3s cubic-bezier(0.25, 0.9, 0.3, 1) both; }
+@keyframes stkCheerHop {
+  0% { transform: translate(0, 0) scale(1, 1); }
+  8% { transform: translate(0, 0.9px) scale(1.05, 0.93); }
+  22% { transform: translate(0, -7px) scale(0.97, 1.03); }
+  36% { transform: translate(0, 0.6px) scale(1.04, 0.95); }
+  50% { transform: translate(0, -5.2px) scale(0.98, 1.02); }
+  64% { transform: translate(0, 0.3px) scale(1.02, 0.97); }
+  78% { transform: translate(0, -2.4px) scale(1, 1); }
+  90% { transform: translate(0, 1.0px) scale(1.02, 0.97); }
+  100% { transform: translate(0, 0) scale(1, 1); }
+}
+#playerWrap.cheer .stk-arm-l { animation: stkCheerArmL 1.3s ease-in-out both; }
+@keyframes stkCheerArmL {
+  0% { transform: rotate(0deg); }
+  10% { transform: rotate(156deg); }
+  22% { transform: rotate(134deg); }
+  34% { transform: rotate(164deg); }
+  46% { transform: rotate(138deg); }
+  58% { transform: rotate(160deg); }
+  78% { transform: rotate(152deg); }
+  100% { transform: rotate(0deg); }
+}
+#playerWrap.cheer .stk-arm-r { animation: stkCheerArmR 1.3s ease-in-out both; }
+@keyframes stkCheerArmR {
+  0% { transform: rotate(0deg); }
+  10% { transform: rotate(-156deg); }
+  22% { transform: rotate(-134deg); }
+  34% { transform: rotate(-164deg); }
+  46% { transform: rotate(-138deg); }
+  58% { transform: rotate(-160deg); }
+  78% { transform: rotate(-152deg); }
+  100% { transform: rotate(0deg); }
+}
+#playerWrap.cheer .stk-head { animation: stkCheerHead 1.3s ease-in-out both; }
+@keyframes stkCheerHead {
+  0% { transform: rotate(0deg) translate(0, 0); }
+  20% { transform: rotate(-8deg) translate(0, -1px); }
+  60% { transform: rotate(6deg) translate(0, -0.6px); }
+  100% { transform: rotate(0deg) translate(0, 0); }
+}
+#playerWrap.cheer #stkShadow { animation: stkShadowCheer 1.3s ease-in-out both; }
+@keyframes stkShadowCheer {
+  0% { transform: scale(1, 1); opacity: 0.95; }
+  22% { transform: scale(0.72, 0.72); opacity: 0.55; }
+  36% { transform: scale(1.04, 1.04); opacity: 1; }
+  50% { transform: scale(0.78, 0.78); opacity: 0.6; }
+  64% { transform: scale(1.02, 1.02); opacity: 1; }
+  78% { transform: scale(0.88, 0.88); opacity: 0.72; }
+  90% { transform: scale(1.02, 1.02); opacity: 1; }
+  100% { transform: scale(1, 1); opacity: 0.95; }
+}
+
+/* miss: brief knee-drop + head-tilt slump */
+#playerWrap.dejected .stk-body { animation: stkDejectedBody 1.3s ease-in-out both; }
+@keyframes stkDejectedBody {
+  0% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+  18% { transform: translate(0, 0) scale(1.07, 0.9) rotate(-1.5deg); }
+  62% { transform: translate(0, 0) scale(1.07, 0.9) rotate(-1.5deg); }
+  100% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+}
+#playerWrap.dejected .stk-head { animation: stkDejectedHead 1.3s ease-in-out both; }
+@keyframes stkDejectedHead {
+  0% { transform: rotate(0deg) translate(0, 0); }
+  20% { transform: rotate(-15deg) translate(0.8px, 1.4px); }
+  62% { transform: rotate(-15deg) translate(0.8px, 1.4px); }
+  100% { transform: rotate(0deg) translate(0, 0); }
+}
+#playerWrap.dejected .stk-arm-l { animation: stkDejectedArmL 1.3s ease-in-out both; }
+@keyframes stkDejectedArmL { 0% { transform: rotate(0deg); } 20% { transform: rotate(16deg); } 62% { transform: rotate(16deg); } 100% { transform: rotate(0deg); } }
+#playerWrap.dejected .stk-arm-r { animation: stkDejectedArmR 1.3s ease-in-out both; }
+@keyframes stkDejectedArmR { 0% { transform: rotate(0deg); } 20% { transform: rotate(-16deg); } 62% { transform: rotate(-16deg); } 100% { transform: rotate(0deg); } }
+#playerWrap.dejected .stk-leg-l { animation: stkDejectedLegL 1.3s ease-in-out both; }
+@keyframes stkDejectedLegL { 0% { transform: rotate(0deg); } 20% { transform: rotate(9deg); } 62% { transform: rotate(9deg); } 100% { transform: rotate(0deg); } }
+#playerWrap.dejected .stk-leg-r { animation: stkDejectedLegR 1.3s ease-in-out both; }
+@keyframes stkDejectedLegR { 0% { transform: rotate(0deg); } 20% { transform: rotate(-9deg); } 62% { transform: rotate(-9deg); } 100% { transform: rotate(0deg); } }
 
 /* v3: on-goal aim guides & impact fx */
 .goal-svg.enabled { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
@@ -1081,6 +1326,85 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
   .cup-badge.ready, .cup-badge.active { animation: none; }
 }
 
+/* ============================================================
+   v8: 더비 빅매치 · 커리어 하이라이트 · 골 세리머니 배지
+   ============================================================ */
+.derby-badge {
+  display: none; position: absolute; left: 8px; top: 6px; z-index: 6;
+  align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px;
+  background: linear-gradient(90deg, #7a1010, #c1121f 55%, #7a1010);
+  border: 1.5px solid #ffd166; color: #fff3c4;
+  font-size: 11px; font-weight: 800; letter-spacing: -0.2px; white-space: nowrap;
+  box-shadow: 0 0 12px rgba(255, 209, 102, 0.75), 0 2px 0 rgba(0, 0, 0, 0.35);
+  animation: derbyBadgeGlow 0.9s ease-in-out infinite;
+  pointer-events: none;
+}
+.derby-badge.show { display: inline-flex; }
+.derby-badge b { font-family: "Barlow Condensed", Pretendard, sans-serif; font-size: 13px; color: #ffd166; line-height: 1; }
+@keyframes derbyBadgeGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(255, 209, 102, 0.55), 0 2px 0 rgba(0, 0, 0, 0.35); filter: brightness(1); }
+  50% { box-shadow: 0 0 20px rgba(255, 209, 102, 1), 0 0 6px rgba(230, 57, 70, 0.9), 0 2px 0 rgba(0, 0, 0, 0.35); filter: brightness(1.12); }
+}
+.field-stage.derby {
+  border-color: #ffd166;
+  box-shadow: inset 0 0 36px rgba(230, 57, 70, 0.34), inset 0 0 0 1px rgba(255, 209, 102, 0.35);
+  animation: derbyStageGlow 1.1s ease-in-out infinite;
+}
+.field-stage.derby.clutch { box-shadow: inset 0 0 52px rgba(230, 57, 70, 0.52); }
+@keyframes derbyStageGlow {
+  0%, 100% { border-color: #ffd166; }
+  50% { border-color: #ff8a8a; }
+}
+
+/* v8: 골 세리머니 배지 (더비 결승골 · 해트트릭급 연속 골 · 구석 파넨카 등) */
+.ceremony {
+  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 7;
+  display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px;
+  width: 98%; pointer-events: none; opacity: 0;
+}
+.ceremony.show { opacity: 1; }
+.cer {
+  display: inline-flex; align-items: center; justify-content: center; max-width: 100%;
+  padding: 3px 9px 4px; border-radius: 999px;
+  font-family: "Black Han Sans", Jua, Pretendard, sans-serif; font-size: 12.5px; line-height: 1.15;
+  letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: #1f1700; background: linear-gradient(180deg, #fff3b0, #ffd166);
+  border: 2px solid #fff6d6; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 18px rgba(255, 209, 102, 0.75);
+  animation: cerPop 2.05s cubic-bezier(0.18, 0.89, 0.32, 1.28) both;
+}
+.cer.derby { color: #fff6d6; background: linear-gradient(180deg, #d62839, #8f1010); border-color: #ffd166; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4), 0 0 22px rgba(255, 120, 100, 0.9); }
+.cer.hat { color: #1f1700; background: linear-gradient(180deg, #fff6c2, #ffb703); border-color: #ffffff; }
+.cer.special { color: #04202c; background: linear-gradient(180deg, #aef4ff, #4cc9f0); border-color: #eafcff; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 18px rgba(76, 201, 240, 0.8); }
+.cer.gold { color: #1f1700; background: linear-gradient(180deg, #fff3b0, #ffd166); }
+.cer.bad { color: #ffffff; background: linear-gradient(180deg, #a52a22, #6b1410); border-color: #ff9a94; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 14px rgba(230, 57, 70, 0.7); }
+@keyframes cerPop {
+  0% { opacity: 0; transform: scale(0.55) translateY(8px); }
+  10% { opacity: 1; transform: scale(1.14) translateY(0); }
+  18% { transform: scale(1); }
+  82% { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(0.96) translateY(-8px); }
+}
+
+/* v8: 부상 위험 · 회복 한눈에 */
+.risk-chip { padding: 2px 6px; }
+.risk-chip.caution { background: #f5b700; color: #2b1d00; animation-duration: 1.4s; }
+.tr-btn.rest.need-rest {
+  border-color: #9be3bb;
+  background: linear-gradient(180deg, rgba(43, 182, 115, 0.42), rgba(9, 32, 18, 0.78));
+  animation: restGlow 1.05s ease-in-out infinite;
+}
+.tr-btn.rest.need-rest .tr-name { color: #c8ffe0; }
+.tr-btn.rest.need-rest .tr-sub { color: #b8ffd6; opacity: 1; }
+@keyframes restGlow {
+  0%, 100% { box-shadow: 0 3px 0 rgba(6, 24, 13, 0.55), 0 0 0 rgba(124, 240, 176, 0); }
+  50% { box-shadow: 0 3px 0 rgba(6, 24, 13, 0.55), 0 0 16px rgba(124, 240, 176, 0.95); }
+}
+.fact.record { border-color: rgba(255, 209, 102, 0.55); }
+@media (prefers-reduced-motion: reduce) {
+  .derby-badge, .field-stage.derby, .tr-btn.rest.need-rest { animation: none; }
+  .stk-body, .stk-head, .stk-arm-l, .stk-arm-r, #stkShadow, .keeper-body, .keeper-g .k-arm-l, .keeper-g .k-arm-r, .keeper-g .k-head, #playerWrap.tier-3 #stkAura { animation: none; }
+}
+
 </style>
 </head>
 <body>
@@ -1118,9 +1442,11 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       <div class="field-stage" id="fieldStage">
         <div class="flash-overlay" id="flashOverlay"></div>
         <canvas class="fx-canvas" id="fxCanvas"></canvas>
+        <span class="derby-badge" id="derbyBadge" aria-live="polite">🔥 더비 매치 <b>2배</b></span>
         <div class="goal-wrap">
           <div class="goal-banner" id="goalBanner">GOAL!!</div>
           <div class="stat-toast" id="statToast">슈팅 +3</div>
+          <div class="ceremony" id="ceremony" aria-live="polite"></div>
           <svg class="goal-svg" id="goalSvg" viewBox="94 0 172 128" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <defs>
           <radialGradient id="openGrad" cx="50%" cy="45%" r="62%">
@@ -1128,24 +1454,43 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
             <stop offset="65%" stop-color="#ffd166" stop-opacity="0.34"/>
             <stop offset="100%" stop-color="#ffd166" stop-opacity="0"/>
           </radialGradient>
+          <pattern id="netPattern" width="6.2" height="6.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6.2" stroke="rgba(255,255,255,0.44)" stroke-width="0.6"/>
+            <line x1="0" y1="0" x2="6.2" y2="0" stroke="rgba(255,255,255,0.44)" stroke-width="0.6"/>
+          </pattern>
+          <linearGradient id="goalPostGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#cfd9dc"/>
+          </linearGradient>
+          <radialGradient id="stkAuraGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffd166" stop-opacity="0.5"/>
+            <stop offset="100%" stop-color="#ffd166" stop-opacity="0"/>
+          </radialGradient>
         </defs>
         <rect x="0" y="0" width="360" height="128" fill="none"/>
-        <!-- Penalty box chalk -->
-        <rect x="46" y="18" width="268" height="106" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
-        <!-- Goal posts + net -->
+        <!-- v9: Pitch chalk — penalty box, goal line, penalty spot -->
+        <g id="pitchChalk" fill="none">
+          <rect x="46" y="16" width="268" height="108" stroke="rgba(255,255,255,0.42)" stroke-width="2.2"/>
+          <line x1="94" y1="44.6" x2="266" y2="44.6" stroke="rgba(255,255,255,0.66)" stroke-width="2.2"/>
+          <circle cx="180" cy="86" r="2.6" fill="#ffffff" stroke="none"/>
+        </g>
+        <!-- v9: Goal net with depth (ripples on goal) -->
         <g id="goalNet" class="goal-net">
-          <rect x="108" y="8" width="144" height="36" fill="rgba(255,255,255,0.14)" stroke="#ffffff" stroke-width="4" rx="2"/>
-          <g stroke="rgba(255,255,255,0.34)" stroke-width="1">
-            <line x1="126" y1="8" x2="126" y2="44"/>
-            <line x1="144" y1="8" x2="144" y2="44"/>
-            <line x1="162" y1="8" x2="162" y2="44"/>
-            <line x1="180" y1="8" x2="180" y2="44"/>
-            <line x1="198" y1="8" x2="198" y2="44"/>
-            <line x1="216" y1="8" x2="216" y2="44"/>
-            <line x1="234" y1="8" x2="234" y2="44"/>
-            <line x1="108" y1="20" x2="252" y2="20"/>
-            <line x1="108" y1="32" x2="252" y2="32"/>
-          </g>
+          <path d="M 108 8 L 117.5 2.2 L 242.5 2.2 L 252 8 Z" fill="url(#netPattern)" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linejoin="round"/>
+          <rect x="117.5" y="2.2" width="125" height="42.4" fill="url(#netPattern)" stroke="rgba(255,255,255,0.34)" stroke-width="1.1"/>
+          <rect x="108" y="8" width="144" height="36.6" fill="url(#netPattern)"/>
+          <path d="M 108 8 L 117.5 2.2 L 117.5 44.6 L 108 44.6 Z" fill="rgba(255,255,255,0.12)"/>
+          <path d="M 252 8 L 242.5 2.2 L 242.5 44.6 L 252 44.6 Z" fill="rgba(255,255,255,0.12)"/>
+        </g>
+        <!-- v9: Goal frame (cel-shaded posts & crossbar) -->
+        <g id="goalFrame">
+          <rect x="106.3" y="6.2" width="147.4" height="4.0" rx="1.5" fill="url(#goalPostGrad)" stroke="#16301f" stroke-width="0.75"/>
+          <rect x="106.5" y="6.4" width="3.9" height="38.4" rx="1.3" fill="url(#goalPostGrad)" stroke="#16301f" stroke-width="0.75"/>
+          <rect x="249.6" y="6.4" width="3.9" height="38.4" rx="1.3" fill="url(#goalPostGrad)" stroke="#16301f" stroke-width="0.75"/>
+          <rect x="108.6" y="6.6" width="1.2" height="37.6" fill="rgba(120,150,160,0.5)"/>
+          <rect x="251.7" y="6.6" width="1.2" height="37.6" fill="rgba(120,150,160,0.5)"/>
+          <rect x="108.5" y="8.1" width="143" height="1.0" fill="rgba(120,150,160,0.45)"/>
+          <path d="M 106.8 7.4 L 253.2 7.4" stroke="#fff6c2" stroke-width="0.7" stroke-linecap="round" opacity="0.9"/>
         </g>
         <!-- Open-side glow (the side the keeper is not on) -->
         <rect id="openZone" x="112" y="11" width="62" height="31" rx="8" fill="url(#openGrad)" stroke="rgba(255,246,194,0.7)" stroke-width="1.4" stroke-dasharray="5 4"/>
@@ -1164,16 +1509,83 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
             <text class="spot-ic" y="4">🥄</text>
           </g>
         </g>
-        <!-- Keeper -->
+        <!-- v9: Goalkeeper — athletic keeper with gloves, headband, crisp kit -->
         <g id="keeper" class="keeper-g" transform="translate(180, 42)">
           <g id="keeperScale">
-            <g class="keeper-body">
-              <rect id="keeperShirt" x="-13" y="-12" width="26" height="17" rx="4" fill="#ff9f1c" stroke="#1b1b1b" stroke-width="1.8"/>
-              <line id="keeperArmL" x1="-13" y1="-6" x2="-20" y2="-11" stroke="#ff9f1c" stroke-width="4" stroke-linecap="round"/>
-              <line id="keeperArmR" x1="13" y1="-6" x2="20" y2="-11" stroke="#ff9f1c" stroke-width="4" stroke-linecap="round"/>
-              <circle cx="-21" cy="-12" r="4.2" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.2"/>
-              <circle cx="21" cy="-12" r="4.2" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.2"/>
-              <circle cx="0" cy="-18" r="6" fill="#ffd9b3" stroke="#1b1b1b" stroke-width="1.5"/>
+            <g id="keeperPose">
+              <ellipse id="keeperShadow" cx="0" cy="5.9" rx="12" ry="2.6" fill="rgba(0,0,0,0.32)"/>
+              <g class="keeper-body">
+                <!-- legs + socks + cleats -->
+                <path class="gk ink" d="M -6.4 1.0 L -2.6 1.0 L -2.8 4.4 L -6.1 4.4 Z"/>
+                <path class="gk ink" d="M 6.4 1.0 L 2.6 1.0 L 2.8 4.4 L 6.1 4.4 Z"/>
+                <path fill="rgba(0,0,0,0.2)" d="M -3.3 1.0 L -2.6 1.0 L -2.8 4.4 L -3.6 4.4 Z"/>
+                <path fill="rgba(0,0,0,0.2)" d="M 4.9 1.0 L 6.4 1.0 L 6.1 4.4 L 4.6 4.4 Z"/>
+                <path class="gkt ink" d="M -6.4 0.9 L -2.6 0.9 L -2.66 2.0 L -6.36 2.0 Z"/>
+                <path class="gkt ink" d="M 6.4 0.9 L 2.6 0.9 L 2.66 2.0 L 6.36 2.0 Z"/>
+                <path class="giboot ink" d="M -6.8 4.1 L -2.2 4.1 L -1.7 5.5 Q -1.7 6.1 -2.5 6.1 L -6.3 6.1 Q -7.1 6.1 -7.1 5.5 Z"/>
+                <path class="giboot ink" d="M 6.8 4.1 L 2.2 4.1 L 1.7 5.5 Q 1.7 6.1 2.5 6.1 L 6.3 6.1 Q 7.1 6.1 7.1 5.5 Z"/>
+                <path fill="rgba(255,255,255,0.35)" d="M -6.6 4.7 L -4.2 4.7 L -4.2 5.2 L -6.8 5.2 Z"/>
+                <path fill="rgba(255,255,255,0.35)" d="M 6.6 4.7 L 4.2 4.7 L 4.2 5.2 L 6.8 5.2 Z"/>
+                <!-- shorts -->
+                <path class="gkshorts ink" d="M -7.0 -4.8 L 7.0 -4.8 L 8.4 1.2 Q 8.5 2.0 7.5 2.0 L 1.3 2.0 L 0 -0.9 L -1.3 2.0 L -7.5 2.0 Q -8.5 2.0 -8.4 1.2 Z"/>
+                <path class="gk" d="M -7.8 -4.6 L -6.7 -4.6 L -7.6 1.4 L -8.35 1.4 Z"/>
+                <path class="gk" d="M 7.8 -4.6 L 6.7 -4.6 L 7.6 1.4 L 8.35 1.4 Z"/>
+                <!-- arms (behind torso) -->
+                <g transform="translate(-8.4,-10.4)"><g id="kArmL" class="k-arm k-arm-l">
+                  <path id="keeperArmL" class="gk ink" d="M -1.9 -1.0 Q -3.8 1.2 -4.0 5.2 L -3.5 8.2 Q -3.3 9.9 -2.0 10.0 L -0.5 9.8 Q 0.6 9.3 0.3 7.4 L 0.9 4.6 Q 1.6 1.6 1.7 -0.8 Z"/>
+                  <path class="gkt ink" d="M -4.05 8.0 L 0.45 7.8 L 0.3 9.2 L -3.9 9.4 Z"/>
+                  <g transform="translate(-2.5,11.8)"><g id="kGloveL" class="k-glove">
+                    <path class="glove ink" d="M -2.9 0.4 Q -3.1 -2.6 -0.3 -2.8 Q 2.9 -2.6 2.9 0.4 Q 2.9 3.0 0 3.1 Q -2.9 3.0 -2.9 0.4 Z"/>
+                    <path class="glove-acc" d="M -2.85 0.0 L 2.85 0.0 L 2.85 1.0 L -2.85 1.0 Z"/>
+                    <path class="ink" fill="none" stroke-width="0.7" d="M -1.0 3.0 L -1.0 1.2 M 1.0 3.0 L 1.0 1.2"/>
+                  </g></g>
+                </g></g>
+                <g transform="translate(8.4,-10.4)"><g id="kArmR" class="k-arm k-arm-r">
+                  <path id="keeperArmR" class="gk ink" d="M 1.9 -1.0 Q 3.8 1.2 4.0 5.2 L 3.5 8.2 Q 3.3 9.9 2.0 10.0 L 0.5 9.8 Q -0.6 9.3 -0.3 7.4 L -0.9 4.6 Q -1.6 1.6 -1.7 -0.8 Z"/>
+                  <path class="gkt ink" d="M 4.05 8.0 L -0.45 7.8 L -0.3 9.2 L 3.9 9.4 Z"/>
+                  <g transform="translate(2.5,11.8)"><g id="kGloveR" class="k-glove">
+                    <path class="glove ink" d="M 2.9 0.4 Q 3.1 -2.6 0.3 -2.8 Q -2.9 -2.6 -2.9 0.4 Q -2.9 3.0 0 3.1 Q 2.9 3.0 2.9 0.4 Z"/>
+                    <path class="glove-acc" d="M 2.85 0.0 L -2.85 0.0 L -2.85 1.0 L 2.85 1.0 Z"/>
+                    <path class="ink" fill="none" stroke-width="0.7" d="M 1.0 3.0 L 1.0 1.2 M -1.0 3.0 L -1.0 1.2"/>
+                  </g></g>
+                </g></g>
+                <!-- torso jersey -->
+                <path id="keeperShirt" class="gk ink" d="M -4.2 -13.4 L -8.6 -11.5 Q -9.8 -11.0 -9.6 -9.8 L -6.6 -4.2 L 6.6 -4.2 L 9.6 -9.8 Q 9.8 -11.0 8.6 -11.5 L 4.2 -13.4 Z"/>
+                <path class="gk-sh" d="M 7.0 -7.4 L 9.1 -9.6 Q 9.3 -10.5 8.5 -11.0 L 7.2 -11.8 L 4.4 -4.2 L 6.5 -4.2 Z"/>
+                <path class="gk-hi" d="M -7.9 -11.3 Q -9.1 -11.0 -8.9 -10.1 L -7.9 -8.1 Q -7.3 -8.5 -7.5 -9.1 L -6.5 -10.7 Z"/>
+                <path class="gkt" opacity="0.92" d="M -8.3 -8.6 L 8.3 -8.6 L 7.6 -7.2 L -7.6 -7.2 Z"/>
+                <path class="gkt ink" d="M -4.6 -13.4 Q 0 -10.9 4.6 -13.4 L 4.2 -14.8 Q 0 -12.2 -4.2 -14.8 Z"/>
+                <text x="0" y="-4.9" text-anchor="middle" font-size="4.6" font-weight="900" font-family="'Black Han Sans','Barlow Condensed',Impact,sans-serif" fill="#ffffff" stroke="#0c1512" stroke-width="0.35" paint-order="stroke">1</text>
+                <!-- head -->
+                <g transform="translate(0,-13.4)"><g id="kHead" class="k-head">
+                  <rect class="gskin ink" x="-2.1" y="-2.0" width="4.2" height="2.6" rx="0.8"/>
+                  <path class="gskin ink" d="M -4.8 -5.2 Q -5.0 -10.0 -0.1 -10.2 Q 5.0 -10.0 4.8 -5.2 Q 4.8 -0.8 0 -0.6 Q -4.8 -0.8 -4.8 -5.2 Z"/>
+                  <path class="gskin-sh" d="M 3.0 -8.6 Q 4.6 -7.4 4.7 -5.0 Q 4.7 -1.0 0.4 -0.7 Q 2.3 -2.2 2.6 -5.8 Z" opacity="0.85"/>
+                  <path class="ghair ink" d="M -5.1 -4.2 C -5.9 -5.6 -5.8 -8.6 -4.5 -10.0 L -5.6 -12.6 L -2.8 -11.2 L -1.9 -13.7 L 0.1 -11.4 L 1.8 -14.0 L 3.0 -11.5 L 5.4 -12.6 L 4.8 -9.8 C 5.8 -8.4 5.8 -6.2 5.0 -4.4 L 3.8 -3.4 Q 3.6 -6.2 2.2 -7.0 Q 0 -6.0 -2.2 -7.0 Q -3.6 -6.2 -3.8 -3.4 Z"/>
+                  <path fill="rgba(60,53,96,1)" d="M -3.6 -10.2 Q -1.4 -12.4 1.4 -11.8 Q -1.0 -11.0 -2.6 -9.0 Z"/>
+                  <rect class="gkt ink" x="-4.9" y="-8.5" width="9.8" height="1.25" rx="0.5"/>
+                  <!-- focused face -->
+                  <g id="kFaceN">
+                    <path class="ink" fill="none" stroke-width="0.85" d="M -3.1 -5.5 L -1.0 -4.7 M 3.1 -5.5 L 1.0 -4.7"/>
+                    <ellipse cx="-1.75" cy="-3.7" rx="1.12" ry="1.12" fill="#ffffff" stroke="#0c1512" stroke-width="0.5"/>
+                    <ellipse cx="1.75" cy="-3.7" rx="1.12" ry="1.12" fill="#ffffff" stroke="#0c1512" stroke-width="0.5"/>
+                    <circle cx="-1.75" cy="-3.6" r="0.6" fill="#101820"/>
+                    <circle cx="1.75" cy="-3.6" r="0.6" fill="#101820"/>
+                    <path class="ink" fill="none" stroke-width="0.8" d="M -1.2 -2.2 Q 0 -1.6 1.2 -2.2"/>
+                  </g>
+                  <!-- beaten face (goal conceded) -->
+                  <g id="kFaceB">
+                    <path class="ink" fill="none" stroke-width="0.8" d="M -3.2 -5.9 L -1.2 -5.4 M 3.2 -5.9 L 1.2 -5.4"/>
+                    <ellipse cx="-1.75" cy="-3.75" rx="1.28" ry="1.28" fill="#ffffff" stroke="#0c1512" stroke-width="0.5"/>
+                    <ellipse cx="1.75" cy="-3.75" rx="1.28" ry="1.28" fill="#ffffff" stroke="#0c1512" stroke-width="0.5"/>
+                    <circle cx="-1.75" cy="-3.45" r="0.48" fill="#101820"/>
+                    <circle cx="1.75" cy="-3.45" r="0.48" fill="#101820"/>
+                    <ellipse cx="0" cy="-1.25" rx="1.25" ry="0.85" fill="#7a1f2b" stroke="#0c1512" stroke-width="0.55"/>
+                  </g>
+                  <!-- sweat drop when beaten -->
+                  <path id="kSweat" d="M 5.6 -9.6 Q 7.3 -7.2 5.6 -6.2 Q 3.9 -7.2 5.6 -9.6 Z" fill="#8fd8ff" stroke="#1c5e86" stroke-width="0.45"/>
+                </g></g>
+              </g>
             </g>
           </g>
         </g>
@@ -1185,19 +1597,87 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
           <circle class="reticle-ring" cx="0" cy="0" r="11" fill="rgba(255, 255, 255, 0.08)" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="5 3"/>
           <circle class="reticle-dot" cx="0" cy="0" r="2.6" fill="#ffffff"/>
         </g>
-        <!-- Penalty spot -->
-        <circle cx="180" cy="86" r="3" fill="#fff"/>
-        <!-- Ball shadow & ball -->
+        <!-- Ball shadow & ball (cel-shaded match ball) -->
         <ellipse id="ballShadow" cx="180" cy="95" rx="9" ry="3.2" fill="rgba(0,0,0,0.34)"/>
         <g id="ball" transform="translate(180, 86)">
-          <circle cx="0" cy="0" r="10" fill="#ffffff" stroke="#111" stroke-width="2"/>
-          <polygon points="0,-5 4.8,-1.5 3,4.2 -3,4.2 -4.8,-1.5" fill="#111"/>
+          <circle cx="0" cy="0" r="10" fill="#ffffff" stroke="#101820" stroke-width="1.4"/>
+          <path d="M 9.6 -1.6 A 9.7 9.7 0 0 1 -2.2 9.4 A 9.2 9.2 0 0 0 9.6 -1.6 Z" fill="#c9d4dc"/>
+          <polygon points="0,-5 4.8,-1.5 3,4.2 -3,4.2 -4.8,-1.5" fill="#101820"/>
+          <path d="M -8.4 -5.2 L -5.1 -3.9 L -6.4 -0.6 L -9.6 -1.8 Z" fill="#101820"/>
+          <path d="M 8.6 -4.6 L 5.4 -3.3 L 6.4 0.2 L 9.6 -0.8 Z" fill="#101820"/>
+          <path d="M -0.6 5.4 L 2.4 5.0 L 1.6 8.6 L -1.2 8.4 Z" fill="#101820"/>
+          <ellipse cx="-3.4" cy="-5.2" rx="2.6" ry="1.5" fill="rgba(255,255,255,0.85)" transform="rotate(-32 -3.4 -5.2)"/>
         </g>
-        <!-- Player silhouette -->
-        <g id="playerWrap">
-          <g transform="translate(180, 114)">
-            <ellipse cx="0" cy="4" rx="14" ry="4" fill="rgba(0,0,0,0.28)"/>
-            <rect x="-9" y="-12" width="18" height="16" rx="4" fill="#e63946" stroke="#fff" stroke-width="1.5"/>
+        <!-- v9: Striker — sports-anime poster athlete (back view, tier kit) -->
+        <g id="playerWrap" class="tier-0" pointer-events="none">
+          <ellipse id="stkAura" cx="152" cy="109" rx="25" ry="21" fill="url(#stkAuraGrad)" opacity="0"/>
+          <g id="stkAnchor" transform="translate(152, 130.4)">
+            <ellipse id="stkShadow" cx="0" cy="0" rx="12.5" ry="2.2" fill="rgba(0,0,0,0.34)"/>
+            <g id="stkBody" class="stk-body">
+              <!-- legs (pivot at hips) -->
+              <g transform="translate(-4.4,-12.0)"><g id="stkLegL" class="stk-leg stk-leg-l">
+                <path class="stk-skin ink" d="M -2.2 0 L 2.2 0 L 2.7 4.8 L -2.7 4.8 Z"/>
+                <path class="stk-sock ink" d="M -2.6 4.5 L 2.6 4.5 L 2.1 11.4 L -2.1 11.4 Z"/>
+                <path class="stk-trim2" d="M -2.66 4.5 L 2.66 4.5 L 2.58 6.2 L -2.58 6.2 Z"/>
+                <path fill="rgba(0,0,0,0.2)" d="M 0.8 6.3 L 2.56 6.2 L 2.06 11.3 L 0.4 11.3 Z"/>
+                <path class="stk-boot ink" d="M -2.9 10.8 L 2.9 10.8 L 3.4 12.5 Q 3.4 13.1 2.6 13.1 L -2.6 13.1 Q -3.4 13.1 -3.4 12.5 Z"/>
+                <rect class="stk-boot" x="-2.5" y="12.9" width="1.2" height="0.7" rx="0.25"/>
+                <rect class="stk-boot" x="1.3" y="12.9" width="1.2" height="0.7" rx="0.25"/>
+                <path fill="rgba(255,255,255,0.4)" d="M -2.3 11.4 L 0.1 11.4 L 0.1 12.0 L -2.5 12.0 Z"/>
+              </g></g>
+              <g transform="translate(4.4,-12.0)"><g id="stkLegR" class="stk-leg stk-leg-r">
+                <path class="stk-skin ink" d="M -2.2 0 L 2.2 0 L 2.7 4.8 L -2.7 4.8 Z"/>
+                <path class="stk-sock ink" d="M -2.6 4.5 L 2.6 4.5 L 2.1 11.4 L -2.1 11.4 Z"/>
+                <path class="stk-trim2" d="M -2.66 4.5 L 2.66 4.5 L 2.58 6.2 L -2.58 6.2 Z"/>
+                <path fill="rgba(0,0,0,0.2)" d="M 0.8 6.3 L 2.56 6.2 L 2.06 11.3 L 0.4 11.3 Z"/>
+                <path class="stk-boot ink" d="M -2.9 10.8 L 2.9 10.8 L 3.4 12.5 Q 3.4 13.1 2.6 13.1 L -2.6 13.1 Q -3.4 13.1 -3.4 12.5 Z"/>
+                <rect class="stk-boot" x="-2.5" y="12.9" width="1.2" height="0.7" rx="0.25"/>
+                <rect class="stk-boot" x="1.3" y="12.9" width="1.2" height="0.7" rx="0.25"/>
+                <path fill="rgba(255,255,255,0.4)" d="M -2.3 11.4 L 0.1 11.4 L 0.1 12.0 L -2.5 12.0 Z"/>
+              </g></g>
+              <!-- shorts -->
+              <path class="stk-shorts ink" d="M -7.9 -18.0 L 7.9 -18.0 L 9.8 -11.8 Q 9.9 -10.4 8.6 -10.4 L 1.5 -10.4 L 0 -13.1 L -1.5 -10.4 L -8.6 -10.4 Q -9.9 -10.4 -9.8 -11.8 Z"/>
+              <path class="stk-shorts-trim" d="M -9.0 -17.8 L -7.5 -17.8 L -8.6 -11.9 L -9.7 -11.9 Z"/>
+              <path class="stk-shorts-trim" d="M 9.0 -17.8 L 7.5 -17.8 L 8.6 -11.9 L 9.7 -11.9 Z"/>
+              <path fill="rgba(255,255,255,0.15)" d="M -7.3 -17.2 L -2.2 -17.2 L -3.6 -13.8 L -8.2 -13.8 Z"/>
+              <!-- jersey -->
+              <path class="stk-jersey ink" d="M -4.9 -33.6 L -11.4 -31.2 Q -12.7 -30.6 -12.4 -29.2 L -8.8 -17.8 Q -8.6 -17.0 -7.6 -17.0 L 7.6 -17.0 Q 8.6 -17.0 8.8 -17.8 L 12.4 -29.2 Q 12.7 -30.6 11.4 -31.2 L 4.9 -33.6 Z"/>
+              <path class="stk-jersey-sh" d="M 9.1 -23.0 L 11.8 -28.9 Q 12.1 -30.0 11.2 -30.6 L 9.4 -31.4 L 5.2 -17.1 L 8.1 -17.1 Z"/>
+              <path class="stk-stripe" d="M -11.9 -28.9 L -10.2 -29.8 L -6.6 -18.1 L -8.4 -17.5 Z"/>
+              <path class="stk-stripe" d="M 11.9 -28.9 L 10.2 -29.8 L 6.6 -18.1 L 8.4 -17.5 Z"/>
+              <path fill="rgba(255,255,255,0.22)" d="M -10.4 -31.0 Q -11.9 -30.6 -11.6 -29.5 L -10.1 -25.0 Q -9.4 -25.4 -9.6 -26.3 L -8.4 -29.9 Z"/>
+              <!-- tier: yolk / chest band (tier 2+) -->
+              <path class="stk-yoke" d="M -10.7 -28.8 L 10.7 -28.8 L 9.8 -26.6 L -9.8 -26.6 Z"/>
+              <!-- tier: gold star (tier 3) -->
+              <path class="stk-star" d="M 0 -30.9 L 0.65 -29.3 L 2.3 -29.2 L 1.0 -28.2 L 1.5 -26.7 L 0 -27.7 L -1.5 -26.7 L -1.0 -28.2 L -2.3 -29.2 L -0.65 -29.3 Z"/>
+              <!-- collar -->
+              <path class="stk-collar ink" d="M -5.1 -33.6 Q 0 -30.8 5.1 -33.6 L 4.7 -35.2 Q 0 -32.3 -4.7 -35.2 Z"/>
+              <!-- number -->
+              <text class="stk-num" x="0" y="-18.2" text-anchor="middle" font-size="10.8" stroke="#0d1710" stroke-width="0.45" paint-order="stroke">9</text>
+              <!-- arms (pivot at shoulders) -->
+              <g transform="translate(-9.6,-30.2) rotate(-6)"><g id="stkArmL" class="stk-arm stk-arm-l">
+                <path class="stk-skin ink" d="M -3.5 4.0 L 2.0 4.0 L 1.0 8.8 L -0.8 11.6 Q -1.4 13.3 -3.2 13.2 Q -5.1 13.1 -5.1 11.1 L -4.6 7.6 Z"/>
+                <path class="stk-jersey ink" d="M -4.2 -0.9 Q -6.0 1.2 -5.8 4.6 L 2.5 5.1 Q 3.5 2.9 3.3 -0.5 Z"/>
+                <path class="stk-cuff ink" d="M -5.82 3.8 L 2.5 4.3 L 2.46 5.7 L -5.76 5.2 Z"/>
+                <path class="stk-armband" d="M -5.9 1.9 L -4.5 2.2 L -4.9 3.5 L -6.3 3.2 Z"/>
+                <path class="stk-skin-sh" d="M -0.4 5.6 L 0.8 8.8 L -0.6 11.4 L -1.4 8.2 Z" opacity="0.7"/>
+              </g></g>
+              <g transform="translate(10.0,-30.2) rotate(6)"><g id="stkArmR" class="stk-arm stk-arm-r">
+                <path class="stk-skin ink" d="M 3.5 4.0 L -2.0 4.0 L -1.0 8.8 L 0.8 11.6 Q 1.4 13.3 3.2 13.2 Q 5.1 13.1 5.1 11.1 L 4.6 7.6 Z"/>
+                <path class="stk-jersey ink" d="M 4.2 -0.9 Q 6.0 1.2 5.8 4.6 L -2.5 5.1 Q -3.5 2.9 -3.3 -0.5 Z"/>
+                <path class="stk-cuff ink" d="M 5.82 3.8 L -2.5 4.3 L -2.46 5.7 L 5.76 5.2 Z"/>
+                <path class="stk-skin-sh" d="M 0.4 5.6 L -0.8 8.8 L 0.6 11.4 L 1.4 8.2 Z" opacity="0.7"/>
+              </g></g>
+              <!-- head (pivot at neck) -->
+              <g transform="translate(0,-33.6)"><g id="stkHead" class="stk-head">
+                <rect class="stk-skin ink" x="-2.4" y="-2.0" width="4.8" height="2.8" rx="0.8"/>
+                <path class="stk-skin ink" d="M -5.0 -6.6 Q -5.3 -11.2 -0.2 -11.4 Q 5.3 -11.2 5.0 -6.6 Q 5.0 -1.8 0 -1.6 Q -5.0 -1.8 -5.0 -6.6 Z"/>
+                <path class="stk-skin-sh" d="M 3.0 -10.0 Q 4.8 -8.8 4.9 -6.4 Q 4.9 -2.0 0.4 -1.7 Q 2.4 -3.4 2.7 -7.0 Z" opacity="0.85"/>
+                <path class="stk-hair ink" d="M -5.3 -5.4 C -6.0 -7.2 -5.9 -9.4 -4.7 -10.9 L -5.8 -13.6 L -2.9 -12.1 L -2.0 -15.0 L 0.1 -12.3 L 1.9 -15.2 L 3.1 -12.4 L 5.6 -13.8 L 5.0 -10.4 C 6.0 -9.0 6.0 -6.6 5.3 -5.0 L 4.2 -2.9 L 2.6 -4.9 L 1.1 -2.8 L -0.5 -5.0 L -2.1 -2.8 L -3.7 -4.7 Z"/>
+                <path class="stk-hair-hi" d="M -3.6 -11.6 Q -1.4 -13.6 1.4 -12.9 Q -1.0 -12.2 -2.6 -10.2 Z"/>
+                <path fill="none" stroke="#ffd166" stroke-width="0.55" stroke-linecap="round" opacity="0.8" d="M -5.2 -11.2 L -2.6 -13.1"/>
+              </g></g>
+            </g>
           </g>
         </g>
       </svg>
@@ -1206,7 +1686,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
         <span class="clutch-chip field-clutch" id="clutchChip">🔥 클러치 샷</span>
       </div>
 
-      <div class="injury-banner" id="injuryBanner" hidden>🏥 <b id="injuryBannerName">햄스트링</b> · <span id="injuryBannerWeeks">3주</span> 결장 중 — 아래 재활 치료로 회복!</div>
+      <div class="injury-banner" id="injuryBanner" hidden>🏥 <b id="injuryBannerName">햄스트링</b> · <span id="injuryBannerWeeks">3주</span> 결장 — 아래 <b>재활 치료</b>로 회복!</div>
 
       <!-- v7: 첫 화면 컵 대회 배지 한 줄 (챔스 · 월드컵) -->
       <div class="cup-strip" id="cupStrip" aria-label="컵 대회 현황">
@@ -1255,6 +1735,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
 
       <div class="facts-row">
         <span class="fact">💰 최고 몸값 <b id="bestVal">0.1억</b></span>
+        <span class="fact record">🔥 최고 연속 골 <b id="bestStreakVal">0연속</b></span>
+        <span class="fact record">⚔️ 더비 승리 <b id="derbyWinsVal">0회</b></span>
       </div>
 
       <div class="stats-strip">
@@ -1460,10 +1942,13 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     cup: "os_cup",
     /* v5 (new keys; missing values default to 0 / "") */
     injuryWeeks: "os_injury_weeks",
-    injuryName: "os_injury_name"
+    injuryName: "os_injury_name",
+    /* v8 (new keys; missing values default safely) */
+    bestStreak: "os_best_streak",
+    derbyWins: "os_derby_wins"
   };
 
-  var SAVE_KEYS = ["week", "shoot", "pace", "vision", "stamina", "goals", "best", "sound", "injured", "streak", "logs", "clubIdx", "hard", "badges", "sgoals", "smiss", "titles", "shots", "cup", "injuryWeeks", "injuryName"];
+  var SAVE_KEYS = ["week", "shoot", "pace", "vision", "stamina", "goals", "best", "sound", "injured", "streak", "logs", "clubIdx", "hard", "badges", "sgoals", "smiss", "titles", "shots", "cup", "injuryWeeks", "injuryName", "bestStreak", "derbyWins"];
 
   var SPECIALS = {
     banana: { name: "감아차기", banner: "감아차기 원더골!! 🍌", comm: "🍌 감아차기 환상 곡선! 골망 구석에 꽂혔다!", trail: "rgba(76, 201, 240, ALPHA)", ctrlX: 46, ctrlY: 28, flight: 340, rot: 900 },
@@ -1538,6 +2023,10 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     var injuryName = localStorage.getItem(KEYS.injuryName) || "";
     if (injuryWeeks > 0 && !injuryName) injuryName = "햄스트링";
     if (injuryWeeks <= 0) injuryWeeks = 0;
+    var streak0 = Math.max(0, getNum(KEYS.streak, 0));
+    /* v8: os_best_streak가 없으면 현재 연속 골에서 안전하게 시작 */
+    var bestStreak0 = Math.max(0, getNum(KEYS.bestStreak, streak0), streak0);
+    var derbyWins0 = Math.max(0, getNum(KEYS.derbyWins, 0));
     return {
       week: getNum(KEYS.week, 1),
       shoot: getNum(KEYS.shoot, 46),
@@ -1548,7 +2037,9 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       best: getNum(KEYS.best, 0.1),
       sound: localStorage.getItem(KEYS.sound) !== "0",
       injured: getNum(KEYS.injured, 0),
-      streak: getNum(KEYS.streak, 0),
+      streak: streak0,
+      bestStreak: bestStreak0,
+      derbyWins: derbyWins0,
       clubIdx: getNum(KEYS.club, -1),
       hard: getNum(KEYS.hard, 0),
       badges: badges,
@@ -1617,6 +2108,10 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       var dip = 1 - Math.min(0.12, state.smiss * 0.03);
       v = Math.max(0.1, Math.round(v * dip * 10) / 10);
     }
+    /* v8: 더비 승리 1회당 몸값 +1% (최대 +10%) — 더비 스타의 상징 */
+    if (state.derbyWins > 0) {
+      v = Math.max(0.1, Math.round(v * (1 + Math.min(0.10, state.derbyWins * 0.01)) * 10) / 10);
+    }
     return v;
   }
 
@@ -1637,6 +2132,61 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
   function seasonTarget() {
     var i = curClubIdx();
     return 3 + Math.floor(i / 2);
+  }
+
+  /* ---------- v8: 더비 빅매치 (4주마다) · 커리어 하이라이트 · 세리머니 배지 ---------- */
+  var DERBY_EVERY = 4;
+  function isDerbyWeek(w) {
+    return w > 0 && w % DERBY_EVERY === 0;
+  }
+  function derbyWeekNow() {
+    /* 지금 주차가 리그 더비 주간인지 (컵 도전 중·은퇴 후엔 숨김) */
+    return isDerbyWeek(state.week) && !cupMode && getAge() < 36;
+  }
+  function updateDerbyBadge() {
+    if (!els.derbyBadge) return;
+    var show = derbyWeekNow();
+    els.derbyBadge.classList.toggle("show", show);
+    if (show) els.derbyBadge.setAttribute("aria-label", "더비 매치 주간 · 승리 시 보상 2배");
+  }
+
+  var ceremonyTimer = null;
+  function showCeremony(items) {
+    if (!els.ceremony) return;
+    if (ceremonyTimer) { clearTimeout(ceremonyTimer); ceremonyTimer = null; }
+    els.ceremony.innerHTML = "";
+    if (!items || !items.length) { els.ceremony.classList.remove("show"); return; }
+    items.slice(0, 3).forEach(function (it, i) {
+      var d = document.createElement("div");
+      d.className = "cer " + (it.tone || "gold");
+      d.style.animationDelay = (i * 0.14) + "s";
+      d.textContent = it.text;
+      els.ceremony.appendChild(d);
+    });
+    els.ceremony.classList.remove("show");
+    void els.ceremony.offsetWidth;
+    els.ceremony.classList.add("show");
+    ceremonyTimer = setTimeout(function () {
+      els.ceremony.classList.remove("show");
+      els.ceremony.innerHTML = "";
+      ceremonyTimer = null;
+    }, 2350);
+  }
+  function ceremonyForGoal(info) {
+    var items = [];
+    var derby = !!(shotCfg && shotCfg.derby);
+    if (derby) items.push({ text: "🏆 더비 결승골! 보상 2배", tone: "derby" });
+    if (state.streak === 3) items.push({ text: "🎩 해트트릭! 3연속 골", tone: "hat" });
+    else if (state.streak === 5) items.push({ text: "🔥 5연속 골!", tone: "hat" });
+    else if (state.streak === 10) items.push({ text: "🌋 10연속 골 대기록", tone: "hat" });
+    else if (state.streak > 3 && state.streak % 3 === 0) items.push({ text: "👑 " + state.streak + "연속 골!", tone: "hat" });
+    if (info.special === "panenka") items.push({ text: "🥄 구석 파넨카!", tone: "special" });
+    else if (info.special === "banana") items.push({ text: "🍌 구석 감아차기!", tone: "special" });
+    else if (info.special === "rocket") items.push({ text: "🚀 대포알 한 방!", tone: "special" });
+    if (info.fake) items.push({ text: "🎭 페이크 성공!", tone: "gold" });
+    if (shotCfg && shotCfg.clutch && !derby) items.push({ text: "🔥 클러치 골!", tone: "gold" });
+    if (!items.length && (info.outcome === "fingertip" || info.outcome === "postIn")) items.push({ text: "😱 극적인 골!", tone: "gold" });
+    return items.slice(0, 3);
   }
 
   function pushLog(msg) {
@@ -2033,6 +2583,11 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     cupBadgeWcPill: document.getElementById("cupBadgeWcPill"),
     cupBadgeUclSub: document.getElementById("cupBadgeUclSub"),
     cupBadgeWcSub: document.getElementById("cupBadgeWcSub"),
+    /* v8: 더비 배지 · 세리머니 · 커리어 하이라이트 */
+    derbyBadge: document.getElementById("derbyBadge"),
+    ceremony: document.getElementById("ceremony"),
+    bestStreakVal: document.getElementById("bestStreakVal"),
+    derbyWinsVal: document.getElementById("derbyWinsVal"),
     sShootFill: document.getElementById("sShootFill"),
     sPaceFill: document.getElementById("sPaceFill"),
     sVisionFill: document.getElementById("sVisionFill")
@@ -2260,6 +2815,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     if (state.clubIdx < 0) state.clubIdx = autoClubIdx(ovr);
     if (state.clubIdx >= CLUBS.length) state.clubIdx = CLUBS.length - 1;
     var club = CLUBS[state.clubIdx];
+    applyStrikerLook(state.clubIdx);
     var val = calcValue(ovr);
     if (val > state.best) {
       state.best = val;
@@ -2279,6 +2835,9 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.marketVal.textContent = formatValue(val);
     els.goalsNum.textContent = state.goals + "골";
     els.bestVal.textContent = formatValue(state.best);
+    /* v8: 개인 커리어 하이라이트 (선수·기록 탭) */
+    if (els.bestStreakVal) els.bestStreakVal.textContent = state.bestStreak + "연속";
+    if (els.derbyWinsVal) els.derbyWinsVal.textContent = state.derbyWins + "회";
 
     els.sShoot.textContent = state.shoot;
     els.sPace.textContent = state.pace;
@@ -2293,18 +2852,27 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     else if (state.stamina <= 30) els.staminaFill.classList.add("warn");
     els.staminaVal.textContent = state.stamina + "%";
 
-    /* v5: 부상 상태·위험 표시 */
+    /* v5/v8: 부상 상태·위험 표시 — 30% 이하부터 한눈에 보이게 */
     var injuredNow = state.injuryWeeks > 0;
     var isDanger = !injuredNow && state.stamina <= 15;
+    var isCaution = !injuredNow && state.stamina > 15 && state.stamina <= 30;
+    var lowNow = isDanger || isCaution;
     els.injuryChip.textContent = "🏥 부상 " + state.injuryWeeks + "주";
     els.injuryChip.classList.toggle("show", injuredNow);
-    els.riskChip.classList.toggle("show", isDanger);
-    els.staminaLabel.hidden = isDanger;
+    els.riskChip.classList.toggle("show", lowNow);
+    els.riskChip.classList.toggle("caution", isCaution);
+    if (lowNow) {
+      els.riskChip.textContent = (isDanger ? "🚨 위험 " : "⚠️ 위험 ") + Math.round(injuryRisk(state.stamina) * 100) + "%";
+    } else {
+      els.riskChip.textContent = "⚠️ 부상 위험";
+    }
+    els.staminaLabel.hidden = lowNow;
     els.injuryBanner.hidden = !injuredNow;
     if (injuredNow) {
       els.injuryBannerName.textContent = state.injuryName || "부상";
       els.injuryBannerWeeks.textContent = state.injuryWeeks + "주";
     }
+    updateDerbyBadge();
 
     var nxt = CLUBS[state.clubIdx + 1];
     els.nextClub.textContent = nxt ? ("다음 승급: " + nxt.name + " (OVR " + nxt.ovr + ")") : "🏛️ 최고 등급 달성!";
@@ -2352,9 +2920,10 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.trShoot.parentNode.parentNode.classList.toggle("maxed", state.shoot >= STAT_CAP);
     els.trPace.parentNode.parentNode.classList.toggle("maxed", state.pace >= STAT_CAP);
     els.trVision.parentNode.parentNode.classList.toggle("maxed", state.vision >= STAT_CAP);
-    els.trRestName.textContent = injuredNow ? "🛌 재활 치료" : "휴식/회복";
-    els.trRestSub.textContent = injuredNow ? "1주 경과 · 체력+32" : "체력 +38";
+    els.trRestName.textContent = injuredNow ? "🛌 재활 치료" : (lowNow ? "💚 회복 추천" : "휴식/회복");
+    els.trRestSub.textContent = injuredNow ? "1주 경과 · 체력+32" : (lowNow ? "위험↓ · 체력+38" : "체력 +38");
     els.trRest.classList.toggle("rehab", injuredNow);
+    els.trRest.classList.toggle("need-rest", lowNow);
 
     var locked = retired || shotActive || shotAnimating || !!pendingOffer() || !!cupMode;
     var trBtns = els.trainRow.querySelectorAll("button[data-act]");
@@ -2443,7 +3012,9 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     if (cupMode) {
       var c = CUP[cupMode];
       main.textContent = "🏆 " + c.rounds[Math.min(cupRound, c.rounds.length - 1)] + " 슛!";
-      sub.textContent = c.name + " · 누르면 게이지 등장";
+      sub.textContent = state.stamina <= 30
+        ? "⚠️ 체력 " + state.stamina + "% · 부상 위험 " + Math.round(injuryRisk(state.stamina) * 100) + "%"
+        : c.name + " · 누르면 게이지 등장";
     } else {
       main.textContent = "⚽ 슛! (경기 출전)";
       if (state.stamina <= 30) {
@@ -2520,6 +3091,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
         els.commentary.textContent = "🛌 재활 치료 — " + state.injuryName + " (" + state.injuryWeeks + "주 남음 · 체력 " + state.stamina + "%)";
         pushLog("🛌 재활 치료 (남은 " + state.injuryWeeks + "주 · 체력 +32%)");
         beep(392, 0.12, "sine");
+        setTimeout(function () { showToast("🛌 재활 치료 · " + state.injuryWeeks + "주 남음"); }, 420);
       }
       evaluateBadges(true);
       flushSeasonMsg();
@@ -2535,6 +3107,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     flushSeasonMsg();
     saveState();
     beep(392, 0.14, "sine");
+    setTimeout(function () { showToast("💚 체력 " + state.stamina + "% 회복!"); }, 420);
     render(false);
   }
 
@@ -2545,6 +3118,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
   var shotCtx = null; // { mode: "league" | "ucl" | "wc", round: n }
   var shotCfg = null;
   var flightId = 0;
+  var artTok = 0; /* v9: 스트라이커 세리머니/실축 연출 토큰 */
 
   var SWEETS = {
     left:   { x: 126, y: 19 },
@@ -2576,10 +3150,43 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
 
   function applyKeeperLook(club) {
     try {
+      if (els.keeper) els.keeper.style.setProperty("--gkc", club.gkC);
       if (els.keeperShirt) els.keeperShirt.setAttribute("fill", club.gkC);
       if (els.keeperArmL) els.keeperArmL.setAttribute("stroke", club.gkC);
       if (els.keeperArmR) els.keeperArmR.setAttribute("stroke", club.gkC);
       if (els.keeperScale) els.keeperScale.setAttribute("transform", "scale(" + club.ks + ")");
+    } catch (e) {}
+  }
+
+  /* v9: 스트라이커 유니폼 — 리그 티어별로 색·칼라·트림이 조금씩 달라진다 (거리→K리그→유럽→챔스/레전드) */
+  var STRIKER_TIERS = [
+    { j1: "#e63946", j2: "#ffffff", j3: "#a81f2b", sh1: "#26323a", sh2: "#e63946", skn: "#ffffff", sb: "#1b1b1b", num: "#ffffff" }, /* 0 street */
+    { j1: "#d7263d", j2: "#ffffff", j3: "#941626", sh1: "#1d3557", sh2: "#d7263d", skn: "#d7263d", sb: "#f3f3f3", num: "#ffffff" }, /* 1 K-League */
+    { j1: "#1f4bd8", j2: "#ffffff", j3: "#14319a", sh1: "#f4f6fb", sh2: "#1f4bd8", skn: "#1f4bd8", sb: "#ffd166", num: "#ffffff" }, /* 2 European */
+    { j1: "#1b1433", j2: "#ffd166", j3: "#0d0a1c", sh1: "#14102a", sh2: "#ffd166", skn: "#ffd166", sb: "#111118", num: "#ffd166" }  /* 3 Champions/Legend */
+  ];
+  function strikerTierOf(ci) {
+    if (ci <= 1) return 0;
+    if (ci <= 5) return 1;
+    if (ci <= 10) return 2;
+    return 3;
+  }
+  function applyStrikerLook(ci) {
+    try {
+      if (!els.playerWrap) return;
+      var tier = strikerTierOf(ci);
+      var pal = STRIKER_TIERS[tier];
+      els.playerWrap.classList.remove("tier-0", "tier-1", "tier-2", "tier-3");
+      els.playerWrap.classList.add("tier-" + tier);
+      var st = els.playerWrap.style;
+      st.setProperty("--sk1", pal.j1);
+      st.setProperty("--sk2", pal.j2);
+      st.setProperty("--sk3", pal.j3);
+      st.setProperty("--sh1", pal.sh1);
+      st.setProperty("--sh2", pal.sh2);
+      st.setProperty("--skn", pal.skn);
+      st.setProperty("--sb", pal.sb);
+      st.setProperty("--snum", pal.num);
     } catch (e) {}
   }
 
@@ -2665,6 +3272,9 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     }
     /* v6: 클러치·컵 결승은 골드 존을 넓혀주지 않는다 — 속도 ↑ + 긴장 연출로 더 짜릿하게 */
     if (clutch) half *= 0.94;
+    /* v8: 더비 주간(4주마다 리그) — 게이지가 살짝 빨라지고 키퍼 눈치도 빨라진다 */
+    var derby = !isCup && isDerbyWeek(state.week);
+    if (derby) { half *= 0.95; guessDelay /= 1.06; }
     goodW = Math.max(10.5, goodW);
     goldW = Math.max(3.2, Math.min(goodW - 3, goldW));
     var goodStart = 100 - goodW;
@@ -2690,7 +3300,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       saveR: (15 + ci * 0.9) * (state.hard ? 1.10 : 1) * (isCup ? 1.07 : 1) * (clutch ? 1.04 : 1),
       guessDelay: guessDelay,
       clutch: clutch,
-      isCup: !!isCup
+      isCup: !!isCup,
+      derby: derby
     };
   }
 
@@ -2903,8 +3514,10 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     }
     keeperCommitX = keeperGuessSide < 0 ? 128 : keeperGuessSide > 0 ? 232 : 180;
     els.keeper.classList.add("dive");
+    els.keeper.classList.remove("dive-left", "dive-right", "dive-center", "beaten");
+    els.keeper.classList.add(keeperGuessSide < 0 ? "dive-left" : keeperGuessSide > 0 ? "dive-right" : "dive-center");
     if (readMode) els.keeper.classList.add("reading");
-    els.keeper.setAttribute("transform", "translate(" + keeperCommitX + ", 46) rotate(" + (keeperGuessSide * 68) + ")");
+    els.keeper.setAttribute("transform", "translate(" + keeperCommitX + ", 46) rotate(" + (keeperGuessSide * 76) + ")");
     if (readMode) {
       els.keeperTell.textContent = keeperGuessSide < 0 ? "👀 왼쪽 읽음!" : keeperGuessSide > 0 ? "오른쪽 읽음! 👀" : "👀 중앙 읽음!";
     } else {
@@ -3012,6 +3625,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.panePlay.classList.add("gauge-open");
     els.fieldStage.classList.add("aiming");
     els.fieldStage.classList.toggle("clutch", shotCfg.clutch);
+    els.fieldStage.classList.toggle("derby", !!shotCfg.derby);
     els.goalSvg.classList.add("enabled", "spots-on");
     els.goalSvg.classList.remove("slowmo");
     els.goalWrap.classList.remove("zoom-punch");
@@ -3024,7 +3638,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.ballShadow.setAttribute("cy", "95");
     els.ballShadow.setAttribute("rx", "9");
 
-    els.keeper.classList.remove("dive", "reading");
+    els.keeper.classList.remove("dive", "reading", "dive-left", "dive-right", "dive-center", "beaten");
+    els.playerWrap.classList.remove("player-kick", "cheer", "dejected");
     keeperX = 180;
     keeperDir = Math.random() < 0.5 ? 1 : -1;
     keeperPhase = Math.random() * Math.PI * 2;
@@ -3067,6 +3682,9 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       var cc = CUP[shotCtx.mode];
       els.shotTitle.textContent = "🏆 [" + cc.rounds[shotCtx.round] + "] 골드에서 떼거나 한 번 더 탭!";
       els.commentary.textContent = "🏆 " + cc.name + " " + cc.rounds[shotCtx.round] + "! 골키퍼 " + club.gkn + "급 — 빈 구석을 직접 조준!" + laneTxt;
+    } else if (shotCfg.derby) {
+      els.shotTitle.textContent = "🔥 더비 매치! 골드에서 떼거나 한 번 더 탭!";
+      els.commentary.textContent = "🔥 더비 매치! " + club.name + " 라이벌전 — 넣으면 보상 2배, 놓치면 체력 -10!" + laneTxt;
     } else {
       els.shotTitle.textContent = "🎯 골드일 때 떼기 · 한 번 더 탭!";
       els.commentary.textContent = shotCfg.clutch
@@ -3172,13 +3790,16 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
 
     els.shotPanel.classList.remove("charging");
     refreshShootBtn();
-    els.fieldStage.classList.remove("aiming", "clutch");
+    els.fieldStage.classList.remove("aiming", "clutch", "derby");
     els.goalSvg.classList.remove("enabled", "spots-on");
     els.aimMarker.setAttribute("opacity", "0");
     els.trajPath.setAttribute("opacity", "0");
     els.clutchChip.classList.remove("show");
     els.keeperTell.setAttribute("opacity", "0");
     ["left", "center", "right"].forEach(function (k) { if (els.spots[k]) els.spots[k].classList.remove("hot"); });
+    els.playerWrap.classList.remove("cheer", "dejected", "player-kick");
+    els.keeper.classList.remove("beaten");
+    artTok++;
     resizeFx();
 
     var cfg = shotCfg;
@@ -3240,16 +3861,18 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       endX = tx; endY = 8;
     }
 
-    // Keeper dive visual
+    // Keeper dive visual (v9: full-stretch pose toward the ball side)
     keeperState = "done";
     els.keeper.classList.add("dive");
     if (committed) {
       var lunge = Math.max(-14, Math.min(14, tx - keeperCommitX));
-      els.keeper.setAttribute("transform", "translate(" + (keeperCommitX + lunge).toFixed(1) + ", 46) rotate(" + (keeperGuessSide * 68) + ")");
+      els.keeper.setAttribute("transform", "translate(" + (keeperCommitX + lunge).toFixed(1) + ", 46) rotate(" + (keeperGuessSide * 76) + ")");
     } else {
       var kdir = (kx >= keeperX) ? 1 : -1;
       var ktx = Math.max(114, Math.min(246, kx));
-      els.keeper.setAttribute("transform", "translate(" + ktx.toFixed(1) + ", 40) rotate(" + (kdir * 46) + ")");
+      els.keeper.classList.remove("dive-left", "dive-right", "dive-center");
+      els.keeper.classList.add(kdir > 0 ? "dive-right" : "dive-left");
+      els.keeper.setAttribute("transform", "translate(" + ktx.toFixed(1) + ", 43) rotate(" + (kdir * 66) + ")");
       keeperX = ktx;
     }
 
@@ -3287,9 +3910,9 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     spawnBurst(180, 92, ["#6cc47f", "#a3e0a8", "#ffffff"], perfect ? 14 : 8, 80);
     if (perfect) els.goalSvg.classList.add("slowmo");
 
-    var HITSTOP_KICK = 80;
+    var HITSTOP_KICK = perfect ? 96 : (cfg.derby ? 88 : 80);
     var kickTime = performance.now();
-    var freezeAtHit = outcome === "save" ? 80 : (outcome === "postOut" || outcome === "barOut") ? 95 : 110;
+    var freezeAtHit = outcome === "save" ? 80 : (outcome === "postOut" || outcome === "barOut") ? 95 : (perfect ? 130 : (cfg.derby ? 120 : 110));
 
     setTimeout(function () {
       if (myFlight !== flightId) return;
@@ -3367,6 +3990,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
 
   function applyStreakBonus() {
     var s = state.streak;
+    /* v8: 최고 연속 골 기록 갱신 */
+    if (s > state.bestStreak) state.bestStreak = s;
     var txt = null;
     if (s === 3) { state.shoot = Math.min(STAT_CAP, state.shoot + 1); txt = "🔥 3연속 골! 보너스 슈팅 +1"; }
     else if (s === 5) { state.vision = Math.min(STAT_CAP, state.vision + 1); state.stamina = Math.min(100, state.stamina + 20); txt = "🔥 5연속 골! 보너스 시야 +1 · 체력 +20"; }
@@ -3380,7 +4005,9 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
   }
 
   function goalImpact(outcome, info) {
-    var big = !!info.perfect || outcome === "fingertip" || outcome === "postIn";
+    els.keeper.classList.add("beaten");
+    var derbyHit = !!(shotCfg && shotCfg.derby);
+    var big = !!info.perfect || outcome === "fingertip" || outcome === "postIn" || derbyHit;
     flashStage();
     shakeStage(big);
     els.goalNet.classList.remove("ripple");
@@ -3391,9 +4018,9 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.goalWrap.classList.add("zoom-punch");
     sfxGoal(!!info.perfect);
     sfxCheer(big);
-    vibrate(info.perfect ? [35, 30, 90] : [25, 25, 45]);
-    var colors = info.perfect ? ["#ffd166", "#fff3b0", "#ffffff", "#ff6b6b"] : ["#ffffff", "#ffd166", "#4cc9f0"];
-    spawnBurst(info.endX, info.endY, colors, info.perfect ? 46 : 26, info.perfect ? 190 : 145);
+    vibrate(info.perfect ? [35, 30, 90] : (derbyHit ? [30, 25, 70] : [25, 25, 45]));
+    var colors = info.perfect ? ["#ffd166", "#fff3b0", "#ffffff", "#ff6b6b"] : (derbyHit ? ["#ffd166", "#ff6b6b", "#ffffff", "#ffef9a"] : ["#ffffff", "#ffd166", "#4cc9f0"]);
+    spawnBurst(info.endX, info.endY, colors, info.perfect ? 46 : (derbyHit ? 36 : 26), info.perfect ? 190 : (derbyHit ? 170 : 145));
     var ap = svgToCanvasPt(info.endX, info.endY);
     spawnRing(ap.x, ap.y, big ? "#ffd166" : "#ffffff", 14, 70, 0.4);
   }
@@ -3409,6 +4036,15 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.keeper.classList.remove("dive", "reading");
     keeperReadSide = null;
     keeperReadShown = false;
+    /* v9: 골 → 환호 점프(주먹 펌핑) · 실축 → 무릎 꺾임/고개 숙임 */
+    var myCheer = ++artTok;
+    els.playerWrap.classList.remove("player-kick", "cheer", "dejected");
+    void els.playerWrap.offsetWidth;
+    els.playerWrap.classList.add(isGoal ? "cheer" : "dejected");
+    setTimeout(function () {
+      if (myCheer !== artTok) return;
+      els.playerWrap.classList.remove("cheer", "dejected", "player-kick");
+    }, 1350);
     render(isGoal || info.perfect);
     /* v4: 다음 슛을 위해 게이지·안내 문구를 초기 상태로 */
     power = 0; powerDir = 1; lastGoldIn = false;
@@ -3431,7 +4067,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       els.shotPanel.classList.remove("active", "charging");
       els.panePlay.classList.remove("gauge-open");
       /* 결과 연출이 끝나면 키퍼도 제자리로 */
-      els.keeper.classList.remove("dive", "reading");
+      els.keeper.classList.remove("dive", "reading", "dive-left", "dive-right", "dive-center", "beaten");
       els.keeper.setAttribute("transform", "translate(180, 42) rotate(0)");
       els.keeperTell.setAttribute("opacity", "0");
       els.keeperTell.classList.remove("read");
@@ -3442,6 +4078,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
   function finishLeagueShot(outcome, isGoal, info) {
     var preStamina = state.stamina;
     state.stamina = Math.max(0, state.stamina - 25); /* v6: 슛 체력 소모 22 → 25 */
+    var derby = !!(shotCfg && shotCfg.derby);
+    var derbySnap = derby ? { goals: state.goals, sgoals: state.sgoals, shoot: state.shoot, pace: state.pace, vision: state.vision } : null;
 
     if (isGoal) {
       goalImpact(outcome, info);
@@ -3526,7 +4164,26 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
           : "⚽ 골망 흔들었다! 침착한 구석 마무리!";
         pushLog((fake ? "🎭 페이크 성공! " : "") + "⚽ 골! 통산 " + state.goals + "골");
       }
+      if (derby) {
+        /* v8: 더비 결승골 — 이번 골로 얻은 골·스탯 보상 2배 + 더비 승리 기록 */
+        var dGain = state.goals - derbySnap.goals;
+        state.goals += dGain;
+        state.sgoals += dGain;
+        state.shoot = Math.min(STAT_CAP, state.shoot + (state.shoot - derbySnap.shoot));
+        state.pace = Math.min(STAT_CAP, state.pace + (state.pace - derbySnap.pace));
+        state.vision = Math.min(STAT_CAP, state.vision + (state.vision - derbySnap.vision));
+        state.derbyWins += 1;
+        var totGoals = state.goals - derbySnap.goals;
+        var totShoot = state.shoot - derbySnap.shoot;
+        var totPace = state.pace - derbySnap.pace;
+        var totVision = state.vision - derbySnap.vision;
+        var derbyGainTxt = "골 +" + totGoals + " · 슈팅 +" + totShoot + " · 스피드 +" + totPace + (totVision ? " · 시야 +" + totVision : "");
+        pushLog("🔥 더비 승리! 보상 2배 (" + derbyGainTxt + ")");
+        els.commentary.textContent = "🔥 더비 승리! 보상 2배 — " + derbyGainTxt + " (더비 통산 " + state.derbyWins + "승)";
+        showToast("🔥 더비 2배! " + derbyGainTxt);
+      }
       applyStreakBonus();
+      showCeremony(ceremonyForGoal(info));
     } else {
       state.streak = 0;
       state.smiss += 1;
@@ -3571,6 +4228,13 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
           ? "😱 골키퍼가 예측하고 몸을 날렸다! 반대쪽을 노려라!"
           : "😱 골키퍼 정면 선방... 다음 경기엔 꼭 꽂아요!") + dipNote;
         pushLog("PK 실축 (연속골 초기화)" + dipNote);
+      }
+      if (derby) {
+        /* v8: 더비 패배 — 연승 초기화에 더해 체력까지 -10 */
+        state.stamina = Math.max(0, state.stamina - 10);
+        showCeremony([{ text: "💥 더비 패배... 체력 -10", tone: "bad" }]);
+        els.commentary.textContent = "💥 더비 패배! " + els.commentary.textContent + " 체력 -10 추가!";
+        pushLog("💥 더비 패배 — 체력 -10 추가 · 연승 초기화");
       }
     }
 
@@ -3617,6 +4281,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       if (info.perfect) state.shots.perfect += 1;
       if (info.special) state.shots[info.special] += 1;
       applyStreakBonus();
+      showCeremony(ceremonyForGoal(info));
 
       cupRound = ctx.round + 1;
       if (cupRound >= c.rounds.length) {
@@ -3729,8 +4394,9 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.offerModal.classList.remove("show");
     els.shotPanel.classList.remove("active", "charging");
     els.panePlay.classList.remove("gauge-open");
-    els.fieldStage.classList.remove("aiming", "clutch");
+    els.fieldStage.classList.remove("aiming", "clutch", "derby");
     els.goalSvg.classList.remove("enabled", "spots-on", "slowmo");
+    showCeremony([]);
     els.keeper.classList.remove("dive");
     els.aimMarker.setAttribute("opacity", "0");
     els.trajPath.setAttribute("opacity", "0");
@@ -3805,8 +4471,9 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       els.goalBanner.className = "goal-banner";
       els.statToast.className = "stat-toast";
       if (!shotActive && !shotAnimating) {
-        els.keeper.classList.remove("dive");
+        els.keeper.classList.remove("dive", "dive-left", "dive-right", "dive-center", "beaten", "reading");
         els.keeper.setAttribute("transform", "translate(180, 42) rotate(0)");
+        els.playerWrap.classList.remove("player-kick", "cheer", "dejected");
       }
       resizeFx();
     }
@@ -3820,6 +4487,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
   if (state.clubIdx < 0) state.clubIdx = autoClubIdx(calcOvr());
   if (state.clubIdx >= CLUBS.length) state.clubIdx = CLUBS.length - 1;
   applyKeeperLook(CLUBS[state.clubIdx]);
+  applyStrikerLook(state.clubIdx);
   evaluateBadges(false);
   if (state.week > 1) {
     var ci0 = curClubIdx();
