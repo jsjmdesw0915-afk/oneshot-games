@@ -127,8 +127,8 @@ npx wrangler pages deploy . --project-name oneshot-games
 
 - [ ] 커스텀 도메인을 연결했다. (권장: 도메인 루트에 배포)
 - [ ] 포털(`index.html`), 가이드(`guide.html`), 개인정보처리방침(`privacy.html`), 이용약관(`terms.html`) 이 모두 열리고, 가이드에 충분한 읽을거리가 있는지 확인했다.
-- [ ] `contact@example.com` 플레이스홀더를 **실제 문의 이메일**로 교체했다. (검색: `contact@example.com` → `index.html`, `guide.html`, `privacy.html`, `terms.html`)
-- [ ] `privacy.html`, `terms.html` 끝의 "초안" 안내 문구를 실제 운영 기준에 맞게 다듬었다.
+- [x] 문의 이메일을 **실제 문의 이메일**(`jsjmdesw0915@gmail.com`)로 교체했다. (`index.html`, `guide.html`, `privacy.html`, `terms.html`)
+- [ ] `privacy.html`, `terms.html` 끝의 "초안" 안내 문구 중 사업자 정보 등 남은 부분을 실제 운영 기준에 맞게 다듬었다. (문의 이메일 문구는 반영 완료)
 - [ ] 사이트에 불법·성인·도박 콘텐츠가 없다. (이 패키지에는 없습니다)
 
 **사이트 추가 & 소유권 확인**
@@ -230,7 +230,7 @@ google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0
 
 ### 함께 바꾸면 좋은 곳
 
-- `contact@example.com` → 실제 문의 이메일 (`index.html`, `guide.html`, `privacy.html`, `terms.html`)
+- 문의 이메일: `jsjmdesw0915@gmail.com` — 반영 완료 (`index.html`, `guide.html`, `privacy.html`, `terms.html`)
 - `<!-- OG 주소 ... -->` 주석 속 `og:url` → 실제 배포 주소 (`index.html`, `guide.html`, `striker/index.html`, `dunker/index.html`)
 - `privacy.html` · `terms.html` 끝의 "초안" 안내 문구 → 운영 기준에 맞게 수정
 - (선택) 대표 이미지 `og-image.png`(1200×630)를 만들어 각 페이지 head에 `<meta property="og:image" content="https://도메인/og-image.png">` 추가
