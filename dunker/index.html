@@ -68,6 +68,10 @@ a.arcade-home-link:active { transform: scale(0.98); }
   --chip-streak-bg:#ffe7c7; --chip-streak-fg:#8a3b00;
   --chip-warn-bg:#ffe9b8; --chip-warn-fg:#7a4a00;
   --chip-danger-bg:#ffd9d5; --chip-danger-fg:#a11208;
+  --chip-arena-bg:#ece4d4; --chip-arena-fg:#5a4a28;
+  --chip-prime-bg:#ffe7a0; --chip-prime-fg:#7a4a00;
+  --chip-hell-bg:#ffd9cf; --chip-hell-fg:#a12808;
+  --chip-rival-bg:#e3dcff; --chip-rival-fg:#43269c;
   --offer-hi:#fff1dc;
 }
 @media (prefers-color-scheme: dark){
@@ -87,6 +91,10 @@ a.arcade-home-link:active { transform: scale(0.98); }
     --chip-streak-bg:#4a2c0e; --chip-streak-fg:#ffc78a;
     --chip-warn-bg:#4a3a10; --chip-warn-fg:#ffd77a;
     --chip-danger-bg:#4d1b17; --chip-danger-fg:#ff9d92;
+    --chip-arena-bg:#3a3124; --chip-arena-fg:#e6d6b4;
+    --chip-prime-bg:#4a3a10; --chip-prime-fg:#ffd77a;
+    --chip-hell-bg:#4d1b17; --chip-hell-fg:#ff9d92;
+    --chip-rival-bg:#2c2452; --chip-rival-fg:#c9b8ff;
     --offer-hi:#3a2c1a;
   }
 }
@@ -388,6 +396,28 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
 }
 .player-body.jumpshot{animation:plJumpShot .64s cubic-bezier(.2,.9,.3,1);}
 @keyframes plJumpShot{0%{transform:translate(0,0)}30%{transform:translate(1px,-24px)}56%{transform:translate(0,-27px)}100%{transform:translate(0,0)}}
+/* ---------- v6: arena condition chip · dunk contest ---------- */
+.chip.arena{background:var(--chip-arena-bg);color:var(--chip-arena-fg);}
+.chip.arena.hell{background:var(--chip-hell-bg);color:var(--chip-hell-fg);}
+.chip.arena.prime{background:var(--chip-prime-bg);color:var(--chip-prime-fg);animation:primeGlow 1.4s ease-in-out infinite alternate;}
+.chip.arena.rival{background:var(--chip-rival-bg);color:var(--chip-rival-fg);}
+@keyframes primeGlow{from{box-shadow:0 0 0 0 rgba(255,200,60,0)}to{box-shadow:0 0 8px 1px rgba(255,200,60,.8)}}
+.stage.arena-prime:not(.clutch):not(.onfire){box-shadow:inset 0 0 0 2px rgba(255,205,80,.62),inset 0 0 34px rgba(255,200,60,.18);}
+.stage.arena-hell:not(.clutch):not(.onfire){box-shadow:inset 0 0 0 2px rgba(255,96,48,.55),inset 0 0 34px rgba(255,70,20,.18);}
+.stage.arena-rival:not(.clutch):not(.onfire){box-shadow:inset 0 0 0 2px rgba(130,110,255,.55),inset 0 0 34px rgba(110,90,255,.18);}
+.dunk-judges{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;width:max-content;max-width:95%;}
+.dj-row{display:flex;gap:3px;}
+.dj{display:flex;align-items:center;gap:1px;background:rgba(20,14,8,.86);color:#fff3d0;border-radius:999px;padding:1px 5px 1px 3px;font-size:10px;font-weight:800;line-height:1.35;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+.dj i{font-style:normal;font-size:11px;}
+.dj b{min-width:11px;text-align:center;font-family:"Barlow Condensed",sans-serif;font-size:11px;font-weight:800;}
+.dj.ten{background:#ffd166;color:#3a2200;animation:djPop .34s cubic-bezier(.2,1.5,.4,1);}
+@keyframes djPop{0%{transform:scale(.7) rotate(-6deg)}60%{transform:scale(1.18) rotate(2deg)}100%{transform:scale(1) rotate(0)}}
+.dj-meta{display:flex;align-items:baseline;gap:5px;font-size:10px;font-weight:800;color:#fff7ea;background:rgba(20,14,8,.78);border-radius:999px;padding:1px 9px;line-height:1.4;}
+.dj-meta b{font-family:"Barlow Condensed",sans-serif;font-size:14px;color:#ffe066;letter-spacing:.02em;}
+.dunk-judges.perfect .dj-meta b{animation:perfectPulse .42s ease-in-out infinite alternate;}
+.dunk-judges.perfect .dj{background:#fff1b8;color:#5a3200;}
+@keyframes perfectPulse{from{transform:scale(1)}to{transform:scale(1.14);color:#fff}}
+@media (max-width:389px){ .league-name .brand,.league-name .dot{display:none;} }
 
 </style>
 </head>
@@ -398,6 +428,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     <div class="tb-row1">
       <span class="ovr-box"><span class="ovr-k">OVR</span><b class="ovr-num" id="ovrNum">45</b></span>
       <span class="league-name"><span class="brand">원샷 슬램덩크</span><span class="dot"> · </span><b id="leagueName">동네 길거리 농구</b></span>
+      <span class="chip arena" id="arenaChip" hidden>🏟️ 홈코트</span>
       <span class="chip streak" id="streakChip" hidden>🔥 2연속</span>
       <span class="chip warn" id="warnChip" hidden>주의</span>
     </div>
@@ -689,6 +720,16 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
       <div class="slowmo" id="slowmo" hidden><span>⏱ SLOW-MO</span></div>
       <div class="clutch-tag" id="clutchTag" hidden>🔥 클러치 · 버저비터!</div>
       <div class="read-warn" id="readWarn" hidden>⚠️ 수비 경계!</div>
+      <div class="dunk-judges" id="dunkJudges" hidden>
+        <div class="dj-row">
+          <span class="dj"><i>🧑‍⚖️</i><b>—</b></span>
+          <span class="dj"><i>🧑‍⚖️</i><b>—</b></span>
+          <span class="dj"><i>🧑‍⚖️</i><b>—</b></span>
+          <span class="dj"><i>🧑‍⚖️</i><b>—</b></span>
+          <span class="dj"><i>🧑‍⚖️</i><b>—</b></span>
+        </div>
+        <div class="dj-meta"><span id="dunkStep">덩크 1/3</span><b id="dunkScore">0 / 50</b></div>
+      </div>
       <div class="banner" id="banner"></div>
       <div class="pts-pop" id="ptsPop"></div>
       <div class="clutch-count" id="clutchCount" hidden></div>
@@ -748,7 +789,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
       </div>
       <div class="fact-row">
         <div class="fact"><span>최고 연속 성공</span><b id="factStreak">0연속</b></div>
-        <div class="fact"><span>콘테스트 우승</span><b id="factContest">0회</b></div>
+        <div class="fact"><span>3점·덩크 우승</span><b id="factContest">0 / 0회</b></div>
         <div class="fact"><span>버저비터 성공</span><b id="factBuzzer">0회</b></div>
       </div>
       <div class="card">
@@ -778,10 +819,10 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
 
   <section class="pane pane-trophy" id="paneTrophy" hidden>
     <div class="pane-scroll">
-      <div class="pane-head"><h2>🏆 원샷 슬램덩크 트로피</h2><span id="badgeCount">0 / 45</span></div>
+      <div class="pane-head"><h2>🏆 원샷 슬램덩크 트로피</h2><span id="badgeCount">0 / 55</span></div>
       <div class="card-sub" id="trophySummary"></div>
       <div class="badge-grid" id="badgeGrid"></div>
-      <div class="card-h" style="margin-top:4px;padding:0 2px;"><span>22단계 리그 사다리</span><span>OVR 기준</span></div>
+      <div class="card-h" style="margin-top:4px;padding:0 2px;"><span>28단계 리그 사다리</span><span>OVR 기준</span></div>
       <div class="ladder" id="ladderList"></div>
     </div>
   </section>
@@ -824,6 +865,18 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
       <button type="button" class="offer-btn" id="contestSkipBtn"><b>건너뛰고 경기하기</b><span>이번 주는 평소처럼 경기 출전</span></button>
     </div>
   </div>
+
+  <div class="modal-mask" id="dunkModal" hidden>
+    <div class="sheet">
+      <div>
+        <div class="sheet-title">🤸 올스타 덩크 콘테스트!</div>
+        <div class="sheet-sub" id="dunkSub">3주차 스페셜 라운드 — 3연속 덩크 타이밍 성공!<br>만점 50점(10×5) 우승 시 몸값 보너스 +5% · 체력 +15 · 시즌 +4점</div>
+      </div>
+      <div class="sheet-stats" id="dunkStats"></div>
+      <button type="button" class="offer-btn challenge" id="dunkGoBtn"><b>🏆 덩크 콘테스트 도전 (3연속!)</b><span>골드 존에서 3번 연속 떼면 심사위원 만점 50점 · 하나라도 놓치면 탈락</span></button>
+      <button type="button" class="offer-btn" id="dunkSkipBtn"><b>건너뛰고 경기하기</b><span>이번 주는 평소처럼 경기 출전</span></button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -831,7 +884,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
   "use strict";
 
   /* ================= constants ================= */
-  var STAT_CAP = 120;
+  var STAT_CAP = 140;
   var LEAGUES = [
     { req: 0,  name: "동네 길거리 농구", mult: 0.5 },
     { req: 48, name: "고교 에이스",      mult: 0.8 },
@@ -854,7 +907,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     { req: 112, name: "4쿼터의 지배자",         mult: 2800 },
     { req: 114, name: "백전노장 아이콘",        mult: 4200 },
     { req: 116, name: "월드 레전드 XI",         mult: 6200 },
-    { req: 120, name: "영구결번 GOAT 전당",     mult: 9000 }
+    { req: 120, name: "영구결번 GOAT 전당",     mult: 9000 },
+    { req: 123, name: "올스타 캡틴",            mult: 13000 },
+    { req: 126, name: "슈퍼 파이널 MVP",        mult: 19000 },
+    { req: 129, name: "드림팀 슈퍼스타",        mult: 28000 },
+    { req: 132, name: "월드 GOAT",              mult: 40000 },
+    { req: 136, name: "불멸의 시그니처",        mult: 58000 },
+    { req: 140, name: "농구의 신 (GOD)",        mult: 85000 }
   ];
   var OLYMPIC_LI = 13;
 
@@ -866,9 +925,10 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     titles: "od_titles", shots: "od_shots", cup: "od_cup", cupt: "od_cupt",
     ps: "od_ps", cured: "od_cured", logs: "od_log",
     vmul: "od_vmul", lastshot: "od_lastshot", ssame: "od_ssame", oc: "od_oc", ogold: "od_ogold",
-    bestStreak: "od_best_streak", contestWins: "od_contest_wins", cw: "od_cw"
+    bestStreak: "od_best_streak", contestWins: "od_contest_wins", cw: "od_cw",
+    dunkWins: "od_dunk_wins", dw: "od_dw", hellWins: "od_hell_wins"
   };
-  var SAVE_KEYS = ["week","three","speed","handle","stamina","points","best","sound","injured","injname","streak","league","hard","badges","sgoals","smiss","titles","shots","cup","cupt","ps","cured","logs","vmul","lastshot","ssame","oc","ogold","bestStreak","contestWins","cw"];
+  var SAVE_KEYS = ["week","three","speed","handle","stamina","points","best","sound","injured","injname","streak","league","hard","badges","sgoals","smiss","titles","shots","cup","cupt","ps","cured","logs","vmul","lastshot","ssame","oc","ogold","bestStreak","contestWins","cw","dunkWins","dw","hellWins"];
 
   var SHOTS = {
     three: { key: "three", name: "3점슛",      emoji: "🎯", pts: 3, cost: 12, gold: 0.20, flight: 560, base: 0.94, blockBase: 0.20 },
@@ -936,7 +996,10 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
       ogold: getNum(KEYS.ogold, 0),
       bestStreak: bsRaw === null ? streakNow : Math.max(getNum(KEYS.bestStreak, 0), streakNow),
       contestWins: getNum(KEYS.contestWins, 0),
-      cw: getNum(KEYS.cw, 0)
+      cw: getNum(KEYS.cw, 0),
+      dunkWins: getNum(KEYS.dunkWins, 0),
+      dw: getNum(KEYS.dw, 0),
+      hellWins: getNum(KEYS.hellWins, 0)
     };
   }
   function getNumOr(v, f) { var n = Number(v); return isFinite(n) ? n : f; }
@@ -963,7 +1026,23 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     return Math.max(0.1, Math.round(raw * 10) / 10);
   }
   function contestBonus() { return Math.min(0.5, state.contestWins * 0.05); }
-  function valueNow() { return Math.max(0.1, Math.round(valueFor(calcOvr(), curLeagueIdx()) * state.vmul / 100 * (1 + contestBonus()) * 10) / 10); }
+  function dunkBonus() { return Math.min(0.5, state.dunkWins * 0.05); }
+  /* v6: 아레나 컨디션 — 주차·리그 해시로 이번 주 내내 고정 */
+  var ARENAS = [
+    { id: "home",  icon: "🏟️", name: "홈코트",     reward: 1,    speed: 1,   goldAdd: 0,     blockMul: 1 },
+    { id: "hell",  icon: "🔥", name: "원정 지옥",   reward: 1.2,  speed: 1.1, goldAdd: 0,     blockMul: 1 },
+    { id: "prime", icon: "✨", name: "프라임타임", reward: 1,    speed: 1,   goldAdd: 0.008, blockMul: 1 },
+    { id: "rival", icon: "⚡", name: "라이벌전",   reward: 1.25, speed: 1,   goldAdd: 0,     blockMul: 1.12 }
+  ];
+  function arenaFor(week, li) {
+    var h = Math.abs((week * 131 + (li + 3) * 977 + 29) % 100);
+    if (h < 34) return ARENAS[0];
+    if (h < 56) return ARENAS[1];
+    if (h < 78) return ARENAS[2];
+    return ARENAS[3];
+  }
+  function currentArena() { return arenaFor(state.week, curLeagueIdx()); }
+  function valueNow() { return Math.max(0.1, Math.round(valueFor(calcOvr(), curLeagueIdx()) * state.vmul / 100 * (1 + contestBonus()) * (1 + dunkBonus()) * currentArena().reward * 10) / 10); }
   function salaryFor(ovr, li) { return formatValue(Math.max(0.1, Math.round(valueFor(ovr, li) * 0.08 * 10) / 10)); }
   function formatValue(v) {
     if (v >= 10000) return (v / 10000).toFixed(2) + "조";
@@ -982,10 +1061,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     var g, gw, cy, t;
     if (li <= 3) { t = li / 3; g = 0.11 - 0.02 * t; gw = 0.34 - 0.06 * t; cy = 0.98 - 0.10 * t; }
     else if (li <= 10) { t = (li - 4) / 6; g = 0.08 - 0.02 * t; gw = 0.25 - 0.05 * t; cy = 0.85 - 0.22 * t; }
-    else { t = clamp((li - 11) / 10, 0, 1); g = 0.055 - 0.015 * t; gw = 0.18 - 0.04 * t; cy = 0.60 - 0.16 * t; }
+    else {
+      t = clamp((li - 11) / 10, 0, 1); g = 0.055 - 0.015 * t; gw = 0.18 - 0.04 * t; cy = 0.60 - 0.16 * t;
+      if (li > 21) { var u = clamp((li - 21) / 6, 0, 1); g *= 1 - 0.25 * u; gw *= 1 - 0.16 * u; cy *= 1 - 0.14 * u; }
+    }
     return { goldW: g, goodW: gw, cycle: cy };
   }
-  function blockReach(li) { return 1 + li * 0.02 + Math.max(0, li - 10) * 0.025; }
+  function blockReach(li) { return 1 + li * 0.02 + Math.max(0, li - 10) * 0.025 + Math.max(0, li - 21) * 0.02; }
   function readMulFor(li) { return 1.8 + li * 0.06; }
 
   /* ================= badges ================= */
@@ -1035,7 +1117,16 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     { id: "ironman", icon: "🛡️", name: "무결점 시즌",  test: function () { return state.ps >= 1; } },
     { id: "comeback",icon: "💪", name: "부상 극복",    test: function () { return state.cured >= 1; } },
     { id: "hard",    icon: "✍️", name: "승부사",       test: function () { return state.hard >= 1; } },
-    { id: "contest1", icon: "🏆", name: "3점 콘테스트 왕", test: function () { return state.contestWins >= 1; } }
+    { id: "contest1", icon: "🏆", name: "3점 콘테스트 왕", test: function () { return state.contestWins >= 1; } },
+    { id: "league_captain", icon: "🎖️", name: "올스타 캡틴", test: function (c) { return c.li >= 22; } },
+    { id: "league_superstar", icon: "🌠", name: "드림팀 슈퍼스타", test: function (c) { return c.li >= 24; } },
+    { id: "league_signature", icon: "♾️", name: "불멸의 시그니처", test: function (c) { return c.li >= 26; } },
+    { id: "league_god", icon: "👑", name: "농구의 신", test: function (c) { return c.li >= 27; } },
+    { id: "dunkcontest1", icon: "🤸", name: "덩크왕 1승", test: function () { return state.dunkWins >= 1; } },
+    { id: "dunkcontest3", icon: "🎪", name: "덩크왕 3승", test: function () { return state.dunkWins >= 3; } },
+    { id: "hellwin", icon: "🌋", name: "원정 지옥 돌파", test: function () { return state.hellWins >= 1; } },
+    { id: "stat140", icon: "🔱", name: "스탯 140", test: function (c) { return c.maxStat >= 140; } },
+    { id: "doublecrown", icon: "✨", name: "더블 크라운", test: function () { return state.contestWins >= 1 && state.dunkWins >= 1; } }
   ];
 
   /* ================= sound ================= */
@@ -1127,7 +1218,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
   /* ================= DOM refs ================= */
   var $ = function (id) { return document.getElementById(id); };
   var els = {
-    topbar: $("topbar"), ovrNum: $("ovrNum"), leagueName: $("leagueName"), streakChip: $("streakChip"), warnChip: $("warnChip"),
+    topbar: $("topbar"), ovrNum: $("ovrNum"), leagueName: $("leagueName"), arenaChip: $("arenaChip"), streakChip: $("streakChip"), warnChip: $("warnChip"),
     ageWeek: $("ageWeek"), pointsNum: $("pointsNum"), marketVal: $("marketVal"), staminaFill: $("staminaFill"), staminaVal: $("staminaVal"),
     panePlay: $("panePlay"), paneCareer: $("paneCareer"), paneTrophy: $("paneTrophy"),
     stage: $("stage"), courtSvg: $("courtSvg"), fxCanvas: $("fxCanvas"), flash: $("flash"), slowmo: $("slowmo"), banner: $("banner"), toast: $("toast"), ptsPop: $("ptsPop"), clutchCount: $("clutchCount"),
@@ -1147,6 +1238,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     offerA: $("offerA"), offerATitle: $("offerATitle"), offerADesc: $("offerADesc"),
     offerB: $("offerB"), offerBTitle: $("offerBTitle"), offerBDesc: $("offerBDesc"), offerGo: $("offerGo"),
     contestModal: $("contestModal"), contestSub: $("contestSub"), contestStats: $("contestStats"), contestGoBtn: $("contestGoBtn"), contestSkipBtn: $("contestSkipBtn"),
+    dunkModal: $("dunkModal"), dunkSub: $("dunkSub"), dunkStats: $("dunkStats"), dunkGoBtn: $("dunkGoBtn"), dunkSkipBtn: $("dunkSkipBtn"), dunkJudges: $("dunkJudges"), dunkStep: $("dunkStep"), dunkScore: $("dunkScore"), dunkDjs: document.querySelectorAll("#dunkJudges .dj b"),
     defender: $("defender"), defBody: $("defBody"), player: $("player"), playerShadow: $("playerShadow"), playerBody: $("playerBody"), ball: $("ball"),
     plRig: $("plRig"), plArmR: $("plArmR"), plForeR: $("plForeR"), plArmL: $("plArmL"), plForeL: $("plForeL"), plLegL: $("plLegL"), plLegR: $("plLegR"), ballShadow: $("ballShadow"), defRig: $("defRig"),
     net: $("net"), rimG: $("rimG"), backboard: $("backboard")
@@ -1334,7 +1426,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     BADGES.forEach(function (b) {
       if (state.badges.indexOf(b.id) >= 0) return;
       var ok = false;
-      try { ok = !!b.test({ ovr: ovr, li: li, val: val }); } catch (e) { ok = false; }
+      try { ok = !!b.test({ ovr: ovr, li: li, val: val, maxStat: Math.max(state.three, state.speed, state.handle) }); } catch (e) { ok = false; }
       if (ok) { state.badges.push(b.id); newly.push(b); }
     });
     if (newly.length) {
@@ -1353,6 +1445,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     applyUniformTheme(li);
     els.ovrNum.textContent = String(ovr);
     els.leagueName.textContent = LEAGUES[li].name;
+    var arena = currentArena();
+    els.arenaChip.hidden = false;
+    els.arenaChip.className = "chip arena" + (arena.id === "home" ? "" : " " + arena.id);
+    els.arenaChip.textContent = arena.icon + " " + arena.name;
+    els.arenaChip.setAttribute("data-arena", arena.id);
+    ["arena-home", "arena-hell", "arena-prime", "arena-rival"].forEach(function (c) { els.stage.classList.remove(c); });
+    els.stage.classList.add("arena-" + arena.id);
     if (state.streak >= 2) { els.streakChip.hidden = false; els.streakChip.textContent = (state.streak >= 3 ? "🔥🔥 " : "🔥 ") + state.streak + "연속"; }
     else els.streakChip.hidden = true;
     els.ageWeek.textContent = age() + "세 · " + weekInSeason() + "주차";
@@ -1399,6 +1498,11 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     if (gauge.open) {
       var sh = SHOTS[selectedShot];
       btn.classList.add("armed");
+      if (gauge.contest === "dunk") {
+        lab.innerHTML = "🏆 덩크 " + (dunk.step + 1) + "/3!";
+        sub.textContent = gauge.armed ? "한 번 더 탭하면 발사!" : "골드 존 정확히 — 심사위원 10점!";
+        return;
+      }
       if (gauge.contest) {
         lab.innerHTML = "🏆 콘테스트 슛!";
         sub.textContent = gauge.armed ? "한 번 더 탭하면 발사!" : "좁은 골드 존 정확히 — 단 한 방!";
@@ -1486,7 +1590,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     els.factTitles.textContent = state.titles + "회";
     els.factCup.textContent = state.cupt + "회";
     els.factStreak.textContent = state.bestStreak + "연속";
-    els.factContest.textContent = state.contestWins + "회";
+    els.factContest.textContent = state.contestWins + " / " + state.dunkWins + "회";
     els.factBuzzer.textContent = state.shots.buzzer + "회";
     els.logList.innerHTML = "";
     state.logs.slice(0, 4).forEach(function (msg) {
@@ -1510,7 +1614,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
       d.appendChild(ic); d.appendChild(nm);
       els.badgeGrid.appendChild(d);
     });
-    els.trophySummary.textContent = "리그 우승 " + state.titles + "회 · 파이널 우승 " + state.cupt + "회 · 🥇 올림픽 금메달 " + state.ogold + "회 · 🏆 콘테스트 우승 " + state.contestWins + "회 · 무결점 시즌 " + state.ps + "회 · 부상 극복 " + state.cured + "회";
+    els.trophySummary.textContent = "리그 우승 " + state.titles + "회 · 파이널 우승 " + state.cupt + "회 · 🥇 올림픽 금메달 " + state.ogold + "회 · 🏆 3점 콘테스트 " + state.contestWins + "회 · 🤸 덩크 콘테스트 " + state.dunkWins + "회 · 무결점 시즌 " + state.ps + "회 · 부상 극복 " + state.cured + "회";
     var li = curLeagueIdx(), ovr = calcOvr();
     els.ladderList.innerHTML = "";
     LEAGUES.forEach(function (L, i) {
@@ -1532,6 +1636,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
   /* ================= gauge ================= */
   var selectedShot = "three";
   var gauge = { open: false, armed: false, contest: false, pos: 0, dir: 1, speed: 1, goldL: 0.3, goldW: 0.2, goodL: 0.2, goodW: 0.4, raf: 0, lastT: 0, downAt: 0, lastZone: "", randPos: false };
+  var dunk = { active: false, step: 0 };
   var cdT = null;
 
   function zoneOf(pos) {
@@ -1577,23 +1682,31 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
   function openGauge(contestMode) {
     if (state.busy || state.injured > 0 || gauge.open) return;
     var isContest = !!contestMode;
+    var cMode = isContest ? (contestMode === true ? "three" : contestMode) : "";
     gauge.open = true; gauge.armed = false; gauge.pos = 0; gauge.dir = 1; gauge.lastZone = "";
-    gauge.contest = isContest;
+    gauge.contest = cMode;
     gauge.downAt = performance.now();
     var li = curLeagueIdx();
     var tier = gaugeTier(li);
     var sh = SHOTS[selectedShot];
+    var arena = currentArena();
     var fireW = state.streak >= 6 ? 0.02 : state.streak >= 3 ? 0.01 : 0;
     var randPos = false;
-    if (isContest) {
+    if (cMode === "dunk") {
+      gauge.speed = 1 / clamp(0.84 - li * 0.006, 0.66, 0.84);
+      gauge.goldW = clamp(0.105 - li * 0.0015, 0.072, 0.105);
+      gauge.goodW = gauge.goldW + 0.14;
+      gauge.goldL = 0.50 - gauge.goldW / 2;
+      gauge.randPos = false;
+    } else if (isContest) {
       gauge.speed = 1 / clamp(0.88 - li * 0.006, 0.70, 0.88);
       gauge.goldW = clamp(0.115 - li * 0.0015, 0.08, 0.115);
       gauge.goodW = gauge.goldW + 0.14;
       gauge.goldL = 0.50 - gauge.goldW / 2;
       gauge.randPos = false;
     } else {
-      gauge.speed = 1 / tier.cycle;
-      gauge.goldW = tier.goldW + fireW;
+      gauge.speed = (1 / tier.cycle) * (arena.speed || 1);
+      gauge.goldW = tier.goldW + fireW + (arena.goldAdd || 0);
       gauge.goodW = tier.goodW + fireW;
       randPos = li >= 4 || isClutch();
       gauge.randPos = randPos;
@@ -1616,12 +1729,16 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     els.shotTypes.classList.add("off");
     els.readWarn.hidden = true;
     els.readWarn.classList.remove("show");
-    if (isContest) {
+    if (cMode === "dunk") {
+      els.gaugeTitle.textContent = "🏆 덩크 콘테스트 " + (dunk.step + 1) + "/3 · 골드에서 떼기!";
+      els.gaugeFoot.textContent = "🤸 3연속 골드 성공 시 심사위원 만점 50점! · 놓치면 탈락";
+    } else if (isContest) {
       els.gaugeTitle.textContent = "🏆 3점 콘테스트 · 골드에서 떼기!";
       els.gaugeFoot.textContent = "🏆 단 한 방! 골드 존 정확히 — 놓치면 이번 주는 그냥 넘어가요";
     } else {
       els.gaugeTitle.textContent = sh.emoji + " " + sh.name + " · 골드에서 떼기!" + (state.streak >= 3 ? " 🔥" : "") + (randPos && li >= 4 ? " 🎲" : "");
-      els.gaugeFoot.textContent = (state.streak >= 3 ? "🔥 ON FIRE! 골드+" + Math.round(fireW * 100) + "%p · " : "") + (randPos ? "🎲 위치 랜덤 · " : "") + "골드에서 떼기! (톡 탭이면 한 번 더)";
+      var arenaTag = arena.id === "home" ? "" : arena.icon + " " + arena.name + " · " + (arena.id === "hell" ? "게이지 +10% · 보상 +20%" : arena.id === "prime" ? "골드 +0.8%p" : "블록 ↑ · 보상 +25%") + " · ";
+      els.gaugeFoot.textContent = arenaTag + (state.streak >= 3 ? "🔥 ON FIRE! 골드+" + Math.round(fireW * 100) + "%p · " : "") + (randPos ? "🎲 위치 랜덤 · " : "") + "골드에서 떼기! (톡 탭이면 한 번 더)";
     }
     updateGaugeUI();
     renderShootBtn();
@@ -1657,7 +1774,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     var defAdj = clamp(1.15 - (state.speed + state.handle - 90) * 0.003, 0.45, 1.2);
     var reach = blockReach(li);
     var readMul = read ? readMulFor(li) : 1;
-    var pBlock = clamp(sh.blockBase * blockMul * defAdj * reach * readMul, 0.004, 0.92);
+    var pBlock = clamp(sh.blockBase * blockMul * defAdj * reach * readMul * (currentArena().blockMul || 1), 0.004, 0.94);
     var kind, made = false, blocked = false, graze = false;
     if (Math.random() < pBlock) { blocked = true; kind = "block"; }
     else if (Math.random() < prob) {
@@ -1956,6 +2073,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
 
   function applyImpact(out, sh, ctxInfo) {
     var li = curLeagueIdx();
+    var arena = currentArena();
+    var preVal = valueNow();
     var drop = 0;
     state.stamina = clamp(state.stamina - sh.cost, 0, 100);
     state.shots.shot++;
@@ -2012,13 +2131,23 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     } else {
       state.week++;
     }
-    state.best = Math.max(state.best, valueNow());
+    if (out.made && arena.id === "hell") state.hellWins++;
+    state.best = Math.max(state.best, preVal, valueNow());
 
     var txt = buildResultText(sh, out);
     if (drop) txt.comment += " 📉 몸값 -" + drop + "%";
+    if (out.made && arena.id === "hell") txt.comment += " 🌋 원정 지옥 돌파!";
+    else if (out.made && arena.id === "prime") txt.comment += " ✨ 프라임타임 환호!";
+    else if (out.made && arena.id === "rival") txt.comment += " ⚡ 라이벌 격파!";
     showBanner(txt.banner, txt.bcls);
     setComment(txt.comment, out.made);
     impactVisual(out, sh);
+    if (out.made && arena.id === "prime") {
+      setTimeout(function () {
+        if (activeTab !== "play") return;
+        sfxCheer(true); flashFx(); burstCenter(18);
+      }, 240);
+    }
     if (out.made && state.streak === 2) {
       setTimeout(function () {
         if (state.streak === 2) { showBanner("🔥 HEATING UP!", "fire"); sfxHeat(); }
@@ -2058,10 +2187,12 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     return state.week % 5 === 0 && state.injured <= 0 && state.oc === 0 && state.cup === 0 && state.cw !== state.week;
   }
   function maybeOfferContest() {
-    if (!contestEligible()) return false;
+    var c = contestEligible(), d = !c && dunkEligible();
+    if (!c && !d) return false;
     if (state.busy || gauge.open || activeTab !== "play") return false;
-    if (!els.offerModal.hidden || !els.contestModal.hidden) return false;
-    showContestModal();
+    if (!els.offerModal.hidden || !els.contestModal.hidden || !els.dunkModal.hidden) return false;
+    if (c) { showContestModal(); return true; }
+    showDunkModal();
     return true;
   }
   function showContestModal() {
@@ -2122,13 +2253,118 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     setTimeout(function () { finishAction(true); }, win ? 950 : 650);
   }
 
+  /* ================= v6: 올스타 덩크 콘테스트 ================= */
+  var DUNK_TOTAL = 3, DUNK_REWARD = 4;
+  function dunkEligible() {
+    return weekInSeason() === 3 && state.week % 5 !== 0 && state.injured <= 0 && state.oc === 0 && state.cup === 0 && state.dw !== state.week;
+  }
+  function setDunkJudges(stepNo, filled, perfect) {
+    els.dunkJudges.hidden = false;
+    els.dunkJudges.classList.toggle("perfect", !!perfect);
+    els.dunkStep.textContent = "덩크 " + stepNo + "/" + DUNK_TOTAL;
+    els.dunkScore.textContent = filled ? "50 / 50" : "0 / 50";
+    Array.prototype.forEach.call(els.dunkDjs, function (b) {
+      b.textContent = filled ? "10" : "—";
+      b.parentNode.classList.toggle("ten", !!filled);
+    });
+  }
+  function hideDunkJudges() { els.dunkJudges.hidden = true; els.dunkJudges.classList.remove("perfect"); }
+  function showDunkModal() {
+    els.dunkStats.textContent = "3주차 스페셜 라운드 · 시즌 " + (seasonIndex() + 1) + " " + weekInSeason() + "/8주차 · 덩크 콘테스트 우승 통산 " + state.dunkWins + "회 · 몸값 보너스 +" + Math.round(dunkBonus() * 100) + "%";
+    els.dunkModal.hidden = false;
+  }
+  function acceptDunk() {
+    els.dunkModal.hidden = true;
+    if (!dunkEligible() || state.busy) return;
+    dunk.active = true; dunk.step = 0;
+    setComment("🤸 올스타 덩크 콘테스트! 3연속 골드로 심사위원 만점 50점!", true);
+    setDunkJudges(1, false, false);
+    openGauge("dunk");
+  }
+  function skipDunk() {
+    els.dunkModal.hidden = true;
+    state.dw = state.week;
+    put("dw");
+    setComment("이번 주는 그대로 경기! 🏀 슛으로 시즌 목표를 향해!", false);
+    renderAll();
+  }
+  function fireDunkShot(timing) {
+    var sh = SHOTS.dunk;
+    var win = timing === "perfect";
+    var failedKind = timing === "good" ? "brick" : timing === "ok" ? "brick" : "air";
+    var out = { kind: win ? "dunk" : failedKind, made: win, blocked: false, timing: timing, graze: false, clutch: false, deciding: false, pts: 10, fireBonus: 0, dunkFail: !win, read: false };
+    state.busy = true;
+    renderControls();
+    sfxRelease();
+    sfxBuzzer();
+    replay(els.defBody, "jump", 450);
+    poseMode = "dunk";
+    flyShot(sh, out, function () {
+      setTimeout(function () { applyDunkResult(win, out, sh); }, win ? 40 : 20);
+    });
+  }
+  function applyDunkResult(win, out, sh) {
+    impactVisual(out, sh);
+    if (!win) {
+      dunk.active = false;
+      state.dw = state.week;
+      state.week++;
+      pushLog("🤸 덩크 콘테스트 탈락… 다음 시즌 3주차에 다시 도전!");
+      showBanner("아쉽! 덩크 콘테스트 탈락", "bad");
+      setComment("😅 덩크 콘테스트 탈락… 다음 시즌 3주차에 다시 도전! 이번 주는 넘어갔어요", false);
+      setTimeout(hideDunkJudges, 900);
+      state.best = Math.max(state.best, valueNow());
+      evaluateBadges(true);
+      renderAll();
+      saveState();
+      setTimeout(function () { finishAction(true); }, 900);
+      return;
+    }
+    dunk.step++;
+    setDunkJudges(dunk.step, true, false);
+    if (dunk.step < DUNK_TOTAL) {
+      showBanner("덩크 성공! 10점! 🤸", "fire");
+      setComment("🤸 덩크 " + dunk.step + "/3 성공! 심사위원 10점! 다음 덩크 간다!", true);
+      sfxCheer(false);
+      renderAll();
+      setTimeout(function () {
+        if (!dunk.active) return;
+        setDunkJudges(dunk.step + 1, false, false);
+        state.busy = false;
+        renderControls();
+        openGauge("dunk");
+      }, 950);
+      return;
+    }
+    /* 3연속 만점 → 심사위원 50점 우승 */
+    dunk.active = false;
+    setDunkJudges(DUNK_TOTAL, true, true);
+    state.dw = state.week;
+    state.week++;
+    state.dunkWins++;
+    state.stamina = Math.min(100, state.stamina + 15);
+    state.sgoals += DUNK_REWARD;
+    pushLog("🏆 올스타 덩크 콘테스트 우승! 심사위원 만점 50점 · 몸값 보너스 +5% · 체력 +15");
+    showBanner("🏆 만점 50점! 덩크왕!!", "gold");
+    setComment("🏆 심사위원 만점 50점(10×5)!! 몸값 보너스 +" + Math.round(dunkBonus() * 100) + "% · 체력 +15 · 시즌 +" + DUNK_REWARD + "점", true);
+    sfxCheer(true);
+    vibrate([30, 30, 60, 30, 80]);
+    burstCenter(56);
+    flashFx();
+    state.best = Math.max(state.best, valueNow());
+    evaluateBadges(true);
+    renderAll();
+    saveState();
+    setTimeout(function () { hideDunkJudges(); finishAction(true); }, 1700);
+  }
+
   function releaseShot() {
     if (!gauge.open || state.busy) return;
     var timing = zoneOf(gauge.pos);
     var sh = SHOTS[selectedShot];
-    var wasContest = !!gauge.contest;
+    var wasContest = gauge.contest;
     closeGauge();
-    if (wasContest) { fireContestShot(timing); return; }
+    if (wasContest) { if (wasContest === "dunk") fireDunkShot(timing); else fireContestShot(timing); return; }
     if (state.cup === 0 && state.week > 1 && ((state.week - 1) % 8) === 0) { /* league week already exhausted */ }
     var clutch = isClutch();
     var deciding = isDeciding();
@@ -2160,7 +2396,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     var pre = state.stamina;
     var labels = { three: "3점 슈팅", speed: "돌파/스피드", handle: "드리블/시야" };
     var key = kind;
-    var gain = state[key] >= 110 ? 1 : 2;
+    var gain = state[key] >= 125 ? 1 : 2;
     state[key] = Math.min(STAT_CAP, state[key] + gain);
     state.stamina = clamp(state.stamina - 10, 0, 100);
     state.week++;
@@ -2250,7 +2486,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     els.offerStats.textContent = "시즌 " + (seasonIndex()) + " · " + sg + "점 (목표 " + target + "점) · 통산 우승 " + state.titles + "회 · 파이널 우승 " + state.cupt + "회 · 🥇 " + state.ogold + "회";
     if (met) {
       els.offerTitle.textContent = "🏆 시즌 우승!";
-      els.offerSub.textContent = gotOly ? "🇰🇷 대한민국 국가대표 발탁! 올림픽 예선이 기다린다" : gotCup ? "플레이오프 진출! 4강전이 기다린다" : (next >= LEAGUES.length ? "영구결번 GOAT 전당의 주인공!" : "이적 오퍼가 도착했다!");
+      els.offerSub.textContent = gotOly ? "🇰🇷 대한민국 국가대표 발탁! 올림픽 예선이 기다린다" : gotCup ? "플레이오프 진출! 4강전이 기다린다" : (next >= LEAGUES.length ? "농구의 신(GOD) — 세계 최고의 자리를 지켰다!" : "이적 오퍼가 도착했다!");
     } else {
       els.offerTitle.textContent = "시즌 종료";
       els.offerSub.textContent = "목표 미달 (" + sg + "/" + target + "점). 다음 시즌 다시 도전!";
@@ -2264,8 +2500,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
       els.offerBDesc.textContent = "연봉 " + salaryFor(ovr, next) + " · 몸값 " + formatValue(valueFor(ovr, next)) + " · 권장 OVR " + nx.req + (ovr < nx.req ? " · 도전 보너스!" : "");
     } else {
       els.offerA.hidden = true; els.offerB.hidden = true; els.offerGo.hidden = false;
-      els.offerGo.querySelector("b").textContent = met ? "GOAT의 길 계속" : "다시 도전!";
-      els.offerGo.querySelector("span").textContent = met ? "영구결번 GOAT 전당을 지킨다" : "다음 시즌을 준비한다";
+      els.offerGo.querySelector("b").textContent = met ? "신화의 길 계속" : "다시 도전!";
+      els.offerGo.querySelector("span").textContent = met ? "농구의 신 (GOD) 자리를 지킨다" : "다음 시즌을 준비한다";
     }
     els.offerModal.hidden = false;
     pendingOffer = { li: li, next: (met && next < LEAGUES.length) ? next : -1, ovr: ovr, met: met };
@@ -2363,6 +2599,9 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     selectedShot = "three";
     els.resetBox.hidden = true; els.openResetBtn.hidden = false;
     els.contestModal.hidden = true;
+    els.dunkModal.hidden = true;
+    dunk.active = false; dunk.step = 0;
+    hideDunkJudges();
     closeGauge();
     resetBall();
     resetPlayer();
@@ -2396,6 +2635,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
   });
   els.contestGoBtn.addEventListener("click", acceptContest);
   els.contestSkipBtn.addEventListener("click", skipContest);
+  els.dunkGoBtn.addEventListener("click", acceptDunk);
+  els.dunkSkipBtn.addEventListener("click", skipDunk);
 
   /* ================= v5: character art (tier uniform + IK poses + idle dribble) ================= */
   var THEMES = [
@@ -2420,7 +2661,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     /* 18 4쿼터 지배자 */ { uni:"#a31621", d:"#560a10", a:"#ffd166", num:"#ffd166", short:"#3a0d11", shortD:"#1c0508", shortA:"#ffd166", band:"#ffd166", shoe:"#a31621", shoeD:"#560a10", shoeA:"#ffd166", sleeve:"#3a0d11", sock:"#fff7ea" },
     /* 19 백전노장 */      { uni:"#2e2a24", d:"#141210", a:"#ffb347", num:"#ffb347", short:"#3a352c", shortD:"#1a1712", shortA:"#ffb347", band:"#ffb347", shoe:"#2e2a24", shoeD:"#141210", shoeA:"#ffb347", sleeve:"#3a352c", sock:"#fff7ea" },
     /* 20 월드 레전드 */  { uni:"#2e1a5e", d:"#150a30", a:"#ffe066", num:"#ffe066", short:"#22123f", shortD:"#0e0620", shortA:"#ffe066", band:"#ffe066", shoe:"#ffe066", shoeD:"#a8841c", shoeA:"#2e1a5e", sleeve:"#22123f", sock:"#fff7ea" },
-    /* 21 영구결번 */      { uni:"#121218", d:"#050507", a:"#ffd166", num:"#ffd166", short:"#1c1c26", shortD:"#08080c", shortA:"#ffd166", band:"#ffd166", shoe:"#121218", shoeD:"#050507", shoeA:"#ffd166", sleeve:"#1c1c26", sock:"#fff7ea" }
+    /* 21 영구결번 */      { uni:"#121218", d:"#050507", a:"#ffd166", num:"#ffd166", short:"#1c1c26", shortD:"#08080c", shortA:"#ffd166", band:"#ffd166", shoe:"#121218", shoeD:"#050507", shoeA:"#ffd166", sleeve:"#1c1c26", sock:"#fff7ea" },
+    /* 22 올스타 캡틴 */   { uni:"#e8b10a", d:"#8a6200", a:"#ffffff", num:"#3a2500", short:"#2a1e06", shortD:"#120c02", shortA:"#ffd166", band:"#ffffff", shoe:"#e8b10a", shoeD:"#8a6200", shoeA:"#ffffff", sleeve:"#2a1e06", sock:"#fff7ea" },
+    /* 23 슈퍼 파이널 MVP */{ uni:"#8e0f2a", d:"#3f0612", a:"#ffd166", num:"#ffd166", short:"#2a0710", shortD:"#120305", shortA:"#ffd166", band:"#ffd166", shoe:"#ffd166", shoeD:"#a8700c", shoeA:"#8e0f2a", sleeve:"#2a0710", sock:"#fff7ea" },
+    /* 24 드림팀 슈퍼스타 */{ uni:"#e4eaf6", d:"#98a6c4", a:"#1e46c8", num:"#1e46c8", short:"#1c2f6e", shortD:"#0b1638", shortA:"#ffd166", band:"#1e46c8", shoe:"#ffffff", shoeD:"#1e46c8", shoeA:"#ffd166", sleeve:"#1c2f6e", sock:"#ffffff" },
+    /* 25 월드 GOAT */     { uni:"#0b5d3b", d:"#042e1c", a:"#ffd166", num:"#ffe066", short:"#063020", shortD:"#02150d", shortA:"#ffd166", band:"#ffd166", shoe:"#0b5d3b", shoeD:"#042e1c", shoeA:"#ffd166", sleeve:"#063020", sock:"#fff7ea" },
+    /* 26 불멸의 시그니처 */{ uni:"#1a0b24", d:"#0a0410", a:"#ff4fd8", num:"#ff4fd8", short:"#241030", shortD:"#0c0512", shortA:"#ff4fd8", band:"#ff4fd8", shoe:"#1a0b24", shoeD:"#0a0410", shoeA:"#ff4fd8", sleeve:"#241030", sock:"#fff7ea" },
+    /* 27 농구의 신 (GOD) */{ uni:"#fff3c4", d:"#d8b24a", a:"#ff7a1f", num:"#7a3a00", short:"#ffe9a8", shortD:"#c9a13a", shortA:"#ff7a1f", band:"#ff7a1f", shoe:"#ffd166", shoeD:"#b07a10", shoeA:"#ff7a1f", sleeve:"#7a3a00", sock:"#ffffff" }
   ];
   var themeLi = -1;
   function applyUniformTheme(li) {

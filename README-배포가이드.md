@@ -1,6 +1,6 @@
 # 원샷 아케이드 — 무료 웹배포 · 광고 준비 패키지 배포 가이드
 
-원샷 스트라이커 v9와 원샷 슬램덩크 v5를 **무료 정적 호스팅(GitHub Pages / Cloudflare Pages)** 에 올리고, 나중에 **Google AdSense · 쿠팡파트너스 · 카카오 애드핏** 광고를 붙일 수 있도록 만든 웹 패키지입니다.
+원샷 스트라이커 v10과 원샷 슬램덩크 v6을 **무료 정적 호스팅(GitHub Pages / Cloudflare Pages)** 에 올리고, 나중에 **Google AdSense · 쿠팡파트너스 · 카카오 애드핏** 광고를 붙일 수 있도록 만든 웹 패키지입니다.
 
 > 이 폴더는 미니앱 원본(`games/oneshot-striker/index.html`, `games/oneshot-dunker/index.html`)을 **복사해서** 만든 별도 배포용 사본입니다. 원본 소스와 스토어 라이브 버전은 건드리지 않았습니다.
 
@@ -25,9 +25,9 @@ oneshot-games/
 │   ├── ads-config.js         ← ★ 광고 설정 파일 (승인 후 여기만 켜면 됨)
 │   └── ads.js                ← 광고 슬롯 로더 (ads-config.js 값이 채워졌을 때만 AdSense 삽입)
 ├── striker/
-│   └── index.html            ← 원샷 스트라이커 v9 복사본 + OG 메타 · 홈 링크 · 광고 슬롯 자리
+│   └── index.html            ← 원샷 스트라이커 v10 복사본 + OG 메타 · 홈 링크 · 광고 슬롯 자리
 └── dunker/
-    └── index.html            ← 원샷 슬램덩크 v5 복사본 + OG 메타 · 홈 링크 · 광고 슬롯 자리
+    └── index.html            ← 원샷 슬램덩크 v6 복사본 + OG 메타 · 홈 링크 · 광고 슬롯 자리
 ```
 
 ### 기본 동작 원칙 (광고)
