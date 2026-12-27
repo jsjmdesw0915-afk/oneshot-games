@@ -282,8 +282,9 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
 .power-marker{position:absolute;top:-3px;bottom:-3px;width:5px;margin-left:-2.5px;border-radius:3px;background:#fff;box-shadow:0 0 8px #fff,0 0 2px #000;will-change:left;}
 .gauge-foot{font-size:10.5px;color:rgba(255,247,234,.74);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
-.comment{flex:none;height:21px;line-height:21px;font-size:11.5px;font-weight:700;color:var(--quiet);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;}
-.comment.hot{color:var(--text);}
+.comment{flex:none;height:21px;display:flex;align-items:center;gap:5px;min-width:0;padding:0 2px;}
+.comment-text{flex:1;min-width:0;font-size:11.5px;font-weight:700;color:var(--quiet);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.comment-text.hot{color:var(--text);}
 
 .shot-panel{flex:none;}
 .shoot-btn{
@@ -419,6 +420,52 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
 @keyframes perfectPulse{from{transform:scale(1)}to{transform:scale(1.14);color:#fff}}
 @media (max-width:389px){ .league-name .brand,.league-name .dot{display:none;} }
 
+/* ---------- v7: arena spotlight shimmer · net snap · glass flash · shot breakdown · challenge strip ---------- */
+.arena-beam{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .35s ease-out;overflow:hidden;}
+.arena-beam::before,.arena-beam::after{content:"";position:absolute;top:-30%;width:46%;height:150%;opacity:0;filter:blur(5px);transform-origin:50% 0;transition:opacity .35s ease-out;}
+.stage.arena-prime .arena-beam,.stage.arena-rival .arena-beam,.stage.clutch .arena-beam{opacity:1;}
+.stage.arena-prime .arena-beam{animation:spotShimmer 2.4s ease-in-out infinite alternate;}
+.stage.arena-prime .arena-beam::before{opacity:.9;left:2%;background:linear-gradient(180deg,rgba(255,224,120,0),rgba(255,224,120,.34) 35%,rgba(255,224,120,0) 88%);animation:beamSweepL 2.8s ease-in-out infinite alternate;}
+.stage.arena-prime .arena-beam::after{opacity:.85;right:2%;background:linear-gradient(180deg,rgba(255,240,180,0),rgba(255,240,180,.30) 35%,rgba(255,240,180,0) 88%);animation:beamSweepR 3.4s ease-in-out infinite alternate;}
+.stage.arena-rival .arena-beam::before{opacity:.9;left:2%;background:linear-gradient(180deg,rgba(170,150,255,0),rgba(170,150,255,.30) 35%,rgba(170,150,255,0) 88%);animation:beamSweepL 3.6s ease-in-out infinite alternate;}
+.stage.arena-rival .arena-beam::after{opacity:.85;right:2%;background:linear-gradient(180deg,rgba(120,200,255,0),rgba(120,200,255,.26) 35%,rgba(120,200,255,0) 88%);animation:beamSweepR 2.6s ease-in-out infinite alternate;}
+.stage.clutch .arena-beam::before{opacity:.95;left:2%;background:linear-gradient(180deg,rgba(255,140,80,0),rgba(255,140,80,.34) 35%,rgba(255,140,80,0) 88%);animation:beamSweepL 1.8s ease-in-out infinite alternate;}
+.stage.clutch .arena-beam::after{opacity:.9;right:2%;background:linear-gradient(180deg,rgba(255,90,40,0),rgba(255,90,40,.30) 35%,rgba(255,90,40,0) 88%);animation:beamSweepR 2.2s ease-in-out infinite alternate;}
+@keyframes beamSweepL{from{transform:rotate(18deg) translateX(-6%);opacity:.55}to{transform:rotate(10deg) translateX(6%);opacity:1}}
+@keyframes beamSweepR{from{transform:rotate(-18deg) translateX(6%);opacity:.55}to{transform:rotate(-10deg) translateX(-6%);opacity:1}}
+@keyframes spotShimmer{from{filter:brightness(.82)}to{filter:brightness(1.28)}}
+.net.snap-lg{animation:netSnapLg .6s cubic-bezier(.2,.9,.3,1);}
+@keyframes netSnapLg{0%{transform:scaleY(1) skewX(0)}12%{transform:scaleY(.58) skewX(0)}30%{transform:scaleY(1.55) skewX(9deg)}50%{transform:scaleY(.84) skewX(-7deg)}68%{transform:scaleY(1.22) skewX(4deg)}84%{transform:scaleY(.94) skewX(-2deg)}100%{transform:scaleY(1) skewX(0)}}
+.net.snap{animation:netSnap .46s cubic-bezier(.2,.9,.3,1);}
+@keyframes netSnap{0%{transform:scaleY(1) skewX(0)}16%{transform:scaleY(.7) skewX(0)}42%{transform:scaleY(1.3) skewX(5deg)}68%{transform:scaleY(.9) skewX(-3deg)}100%{transform:scaleY(1) skewX(0)}}
+#bbFlash.on{animation:bbFlash .42s ease-out;}
+@keyframes bbFlash{0%{opacity:0}16%{opacity:.92}55%{opacity:.32}100%{opacity:0}}
+.chal-strip{flex:none;display:flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:10px;background:var(--panel);color:var(--text);font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;}
+.chal-k{flex:none;color:var(--quiet);font-weight:800;font-size:10px;}
+.chal-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;}
+.chal-pips{flex:none;display:flex;gap:3px;align-items:center;}
+.chal-pip{display:block;width:7px;height:7px;border-radius:99px;background:var(--panel-2);box-shadow:inset 0 0 0 1px rgba(0,0,0,.16);}
+.chal-pip.on{background:var(--orange);box-shadow:0 0 0 1.5px rgba(255,122,31,.30);}
+@media (prefers-color-scheme: dark){ .chal-pip{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);} }
+.chal-strip.done{background:var(--offer-hi);animation:chalDone .55s cubic-bezier(.2,1.4,.4,1);}
+.chal-strip.done .chal-pip.on{background:var(--green);}
+@keyframes chalDone{0%{transform:scale(.97)}55%{transform:scale(1.025)}100%{transform:scale(1)}}
+.shot-break{flex:none;display:inline-flex;align-items:center;gap:3px;height:19px;line-height:19px;padding:0 7px;border-radius:999px;background:rgba(24,17,8,.86);color:#f3e7cf;font-size:9.5px;font-weight:800;white-space:nowrap;letter-spacing:-.1px;}
+.shot-break .sb-dot{opacity:.55;}
+.shot-break .sb-dim{color:#cbbfa8;}
+.shot-break .sb-perfect{color:#ffe066;}
+.shot-break .sb-good{color:#fff7ea;}
+.shot-break .sb-ok{color:#ffb37a;}
+.shot-break .sb-miss{color:#ff9d92;}
+.shot-break .sb-hot{color:#ffb04d;}
+.shot-break .sb-fire{color:#ff9442;}
+.shot-break.hot{box-shadow:0 0 0 1.5px rgba(255,150,40,.8),0 0 10px rgba(255,130,30,.45);}
+@media (max-height:620px){
+  .comment{height:18px;}
+  .shot-break{height:17px;line-height:17px;font-size:9px;}
+  .chal-strip{height:20px;}
+}
+
 </style>
 </head>
 <body>
@@ -511,6 +558,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
           <rect x="161" y="23" width="38" height="20" rx="1.5" fill="none" stroke="#e2570f" stroke-width="2.4"/>
           <rect x="135" y="40.6" width="90" height="3.8" rx="1.9" fill="#2c2418" opacity=".92"/>
           <rect x="132" y="10" width="96" height="34" rx="4.5" fill="none" stroke="#2c2418" stroke-width="2.6"/>
+          <rect id="bbFlash" x="132" y="10" width="96" height="34" rx="4.5" fill="#ffffff" opacity="0" pointer-events="none"/>
         </g>
         <g id="net" class="net">
           <path d="M 156 48 L 166 88 M 163 50 L 170.5 89 M 171 52 L 175.5 90 M 180 53 L 180 90 M 189 52 L 184.5 90 M 197 50 L 189.5 89 M 204 48 L 194 88" fill="none" stroke="rgba(255,255,255,.94)" stroke-width="1.5" stroke-linecap="round"/>
@@ -715,6 +763,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
           <path d="M -5.6 -5.4 Q -3.6 -6.8 -1.6 -7.2" fill="none" stroke="#ffd9b0" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>
         </g>
       </svg>
+      <div class="arena-beam" id="arenaBeam" aria-hidden="true"></div>
       <canvas class="fx-canvas" id="fxCanvas"></canvas>
       <div class="flash" id="flash"></div>
       <div class="slowmo" id="slowmo" hidden><span>⏱ SLOW-MO</span></div>
@@ -755,7 +804,22 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
       </div>
     </div>
 
-    <div class="comment" id="comment">🎯 샷 고르고 🏀 슛! — 골드에서 떼면 최고의 한 방!</div>
+    <div class="chal-strip" id="chalStrip">
+      <span class="chal-k">🎯 시즌 챌린지</span>
+      <span class="chal-t" id="chalText">🤸 2연속 덩크 성공 → 몸값 +2%</span>
+      <span class="chal-pips" id="chalPips"></span>
+    </div>
+
+    <div class="comment" id="commentRow">
+      <span class="comment-text" id="comment">🎯 샷 고르고 🏀 골드에서 떼면 최고의 한 방!</span>
+      <span class="shot-break" id="shotBreak">
+        <span class="sb-item sb-dim" id="sbTiming">타이밍 —</span>
+        <span class="sb-dot">·</span>
+        <span class="sb-item sb-dim" id="sbClutch">클러치 —</span>
+        <span class="sb-dot">·</span>
+        <span class="sb-item sb-dim" id="sbFire">연승 ×1</span>
+      </span>
+    </div>
 
     <div class="shot-panel">
       <button type="button" class="shoot-btn" id="shootBtn">
@@ -819,7 +883,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
 
   <section class="pane pane-trophy" id="paneTrophy" hidden>
     <div class="pane-scroll">
-      <div class="pane-head"><h2>🏆 원샷 슬램덩크 트로피</h2><span id="badgeCount">0 / 55</span></div>
+      <div class="pane-head"><h2>🏆 원샷 슬램덩크 트로피</h2><span id="badgeCount">0 / 58</span></div>
       <div class="card-sub" id="trophySummary"></div>
       <div class="badge-grid" id="badgeGrid"></div>
       <div class="card-h" style="margin-top:4px;padding:0 2px;"><span>28단계 리그 사다리</span><span>OVR 기준</span></div>
@@ -926,9 +990,10 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     ps: "od_ps", cured: "od_cured", logs: "od_log",
     vmul: "od_vmul", lastshot: "od_lastshot", ssame: "od_ssame", oc: "od_oc", ogold: "od_ogold",
     bestStreak: "od_best_streak", contestWins: "od_contest_wins", cw: "od_cw",
-    dunkWins: "od_dunk_wins", dw: "od_dw", hellWins: "od_hell_wins"
+    dunkWins: "od_dunk_wins", dw: "od_dw", hellWins: "od_hell_wins",
+    chSe: "od_ch_se", chProg: "od_ch_prog", chDone: "od_ch_done", chWins: "od_ch_wins"
   };
-  var SAVE_KEYS = ["week","three","speed","handle","stamina","points","best","sound","injured","injname","streak","league","hard","badges","sgoals","smiss","titles","shots","cup","cupt","ps","cured","logs","vmul","lastshot","ssame","oc","ogold","bestStreak","contestWins","cw","dunkWins","dw","hellWins"];
+  var SAVE_KEYS = ["week","three","speed","handle","stamina","points","best","sound","injured","injname","streak","league","hard","badges","sgoals","smiss","titles","shots","cup","cupt","ps","cured","logs","vmul","lastshot","ssame","oc","ogold","bestStreak","contestWins","cw","dunkWins","dw","hellWins","chSe","chProg","chDone","chWins"];
 
   var SHOTS = {
     three: { key: "three", name: "3점슛",      emoji: "🎯", pts: 3, cost: 12, gold: 0.20, flight: 560, base: 0.94, blockBase: 0.20 },
@@ -965,8 +1030,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     };
     var streakNow = getNum(KEYS.streak, 0);
     var bsRaw = localStorage.getItem(KEYS.bestStreak);
+    var weekNow = getNum(KEYS.week, 1);
+    var seNow = Math.floor((weekNow - 1) / 8);
+    var chSeSaved = getNum(KEYS.chSe, seNow);
+    var chProgSaved = getNum(KEYS.chProg, 0);
+    if (chSeSaved !== seNow) { chSeSaved = seNow; chProgSaved = 0; }
     return {
-      week: getNum(KEYS.week, 1),
+      week: weekNow,
       three: getNum(KEYS.three, 46),
       speed: getNum(KEYS.speed, 45),
       handle: getNum(KEYS.handle, 44),
@@ -999,7 +1069,11 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
       cw: getNum(KEYS.cw, 0),
       dunkWins: getNum(KEYS.dunkWins, 0),
       dw: getNum(KEYS.dw, 0),
-      hellWins: getNum(KEYS.hellWins, 0)
+      hellWins: getNum(KEYS.hellWins, 0),
+      chSe: chSeSaved,
+      chProg: chProgSaved,
+      chDone: getNum(KEYS.chDone, -1),
+      chWins: getNum(KEYS.chWins, 0)
     };
   }
   function getNumOr(v, f) { var n = Number(v); return isFinite(n) ? n : f; }
@@ -1027,6 +1101,20 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
   }
   function contestBonus() { return Math.min(0.5, state.contestWins * 0.05); }
   function dunkBonus() { return Math.min(0.5, state.dunkWins * 0.05); }
+  /* v7: 시즌 챌린지(시즌마다 로테이션) · 핫핸드 연승 배수 */
+  function challengeBonus() { return Math.min(0.2, state.chWins * 0.02); }
+  var CHALLENGES = [
+    { id: "dunk2",   icon: "🤸", label: "2연속 덩크 성공",       goal: 2, reward: 2 },
+    { id: "swish2",  icon: "💦", label: "2연속 스위시",          goal: 2, reward: 2 },
+    { id: "three3",  icon: "🎯", label: "3점슛 3회 성공",        goal: 3, reward: 2 },
+    { id: "kobe2",   icon: "🌀", label: "페이드어웨이 2회 성공", goal: 2, reward: 2 },
+    { id: "streak3", icon: "🔥", label: "3연속 득점",            goal: 3, reward: 2 },
+    { id: "clutch1", icon: "⏰", label: "클러치 한 방 성공",      goal: 1, reward: 2 }
+  ];
+  function curChallenge() { return CHALLENGES[seasonIndex() % CHALLENGES.length]; }
+  function challengeDoneNow() { return state.chDone === seasonIndex(); }
+  function syncChallengeSeason() { var se = seasonIndex(); if (state.chSe !== se) { state.chSe = se; state.chProg = 0; } }
+  function hotMulFor(st) { return st >= 5 ? 1.5 : st >= 3 ? 1.3 : st >= 2 ? 1.2 : 1; }
   /* v6: 아레나 컨디션 — 주차·리그 해시로 이번 주 내내 고정 */
   var ARENAS = [
     { id: "home",  icon: "🏟️", name: "홈코트",     reward: 1,    speed: 1,   goldAdd: 0,     blockMul: 1 },
@@ -1042,7 +1130,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     return ARENAS[3];
   }
   function currentArena() { return arenaFor(state.week, curLeagueIdx()); }
-  function valueNow() { return Math.max(0.1, Math.round(valueFor(calcOvr(), curLeagueIdx()) * state.vmul / 100 * (1 + contestBonus()) * (1 + dunkBonus()) * currentArena().reward * 10) / 10); }
+  function valueNow() { return Math.max(0.1, Math.round(valueFor(calcOvr(), curLeagueIdx()) * state.vmul / 100 * (1 + contestBonus()) * (1 + dunkBonus()) * (1 + challengeBonus()) * currentArena().reward * 10) / 10); }
   function salaryFor(ovr, li) { return formatValue(Math.max(0.1, Math.round(valueFor(ovr, li) * 0.08 * 10) / 10)); }
   function formatValue(v) {
     if (v >= 10000) return (v / 10000).toFixed(2) + "조";
@@ -1126,7 +1214,10 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     { id: "dunkcontest3", icon: "🎪", name: "덩크왕 3승", test: function () { return state.dunkWins >= 3; } },
     { id: "hellwin", icon: "🌋", name: "원정 지옥 돌파", test: function () { return state.hellWins >= 1; } },
     { id: "stat140", icon: "🔱", name: "스탯 140", test: function (c) { return c.maxStat >= 140; } },
-    { id: "doublecrown", icon: "✨", name: "더블 크라운", test: function () { return state.contestWins >= 1 && state.dunkWins >= 1; } }
+    { id: "doublecrown", icon: "✨", name: "더블 크라운", test: function () { return state.contestWins >= 1 && state.dunkWins >= 1; } },
+    { id: "challenge1", icon: "🎯", name: "챌린지 클리어", test: function () { return state.chWins >= 1; } },
+    { id: "challenge5", icon: "📅", name: "챌린지 5회", test: function () { return state.chWins >= 5; } },
+    { id: "challenge10", icon: "🏆", name: "챌린지 마스터", test: function () { return state.chWins >= 10; } }
   ];
 
   /* ================= sound ================= */
@@ -1206,6 +1297,34 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
   }
   function sfxBlock() { var ac = getAC(); if (!ac) return; tone(ac, 140, 0.16, "square", 0.13, 60); noise(ac, 0.09, 0.18, "lowpass", 600); }
   function sfxBuzzer() { var ac = getAC(); if (!ac) return; tone(ac, 220, 0.70, "sawtooth", 0.12); tone(ac, 221.5, 0.70, "square", 0.07); tone(ac, 440, 0.5, "square", 0.04, null, 0.02); noise(ac, 0.12, 0.10, "bandpass", 800, 500, 1); }
+  /* v7: WebAudio juice — net snap · rim clang · buzzer horn (all guarded through getAC) */
+  function sfxNetSnap() {
+    var ac = getAC(); if (!ac) return;
+    noise(ac, 0.07, 0.26, "highpass", 4800, null, 0.9);
+    noise(ac, 0.12, 0.14, "bandpass", 2400, 900, 1.4, 0.02);
+    tone(ac, 1760, 0.05, "triangle", 0.05, 880, 0.01);
+  }
+  function sfxRimClang() {
+    var ac = getAC(); if (!ac) return;
+    [540, 1120, 1680, 2940].forEach(function (f, i) { tone(ac, f * (0.97 + Math.random() * 0.06), i < 2 ? 0.42 : 0.22, i % 2 ? "triangle" : "square", i === 0 ? 0.10 : 0.055, f * 0.82, i * 0.006); });
+    noise(ac, 0.06, 0.14, "highpass", 2600);
+  }
+  function sfxBuzzerHorn() {
+    var ac = getAC(); if (!ac) return;
+    try {
+      var t = ac.currentTime;
+      var o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+      o.type = "sawtooth"; o2.type = "square";
+      o.frequency.setValueAtTime(196, t); o2.frequency.setValueAtTime(197.5, t);
+      f.type = "lowpass"; f.frequency.setValueAtTime(1400, t); f.frequency.exponentialRampToValueAtTime(600, t + 0.85);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.14, t + 0.03);
+      g.gain.setValueAtTime(0.14, t + 0.62);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.92);
+      o.connect(f); o2.connect(f); f.connect(g); g.connect(ac.destination);
+      o.start(t); o2.start(t); o.stop(t + 0.95); o2.stop(t + 0.95);
+    } catch (e) {}
+  }
   function sfxCheer(big) { var ac = getAC(); if (!ac) return; noise(ac, big ? 1.10 : 0.66, big ? 0.17 : 0.10, "bandpass", 950, 600, 0.6); noise(ac, big ? 0.90 : 0.50, big ? 0.08 : 0.05, "bandpass", 1800, 1300, 0.9, 0.06); noise(ac, big ? 0.70 : 0.40, big ? 0.06 : 0.035, "bandpass", 2600, 2100, 1.2, 0.12); }
   function sfxHeat() { var ac = getAC(); if (!ac) return; noise(ac, 0.30, 0.12, "bandpass", 500, 1400, 0.9); tone(ac, 440, 0.14, "triangle", 0.09, 660); }
   function sfxFireUp() { var ac = getAC(); if (!ac) return; noise(ac, 0.42, 0.18, "bandpass", 380, 2100, 0.8); tone(ac, 523.25, 0.14, "triangle", 0.09, 784); tone(ac, 784, 0.28, "triangle", 0.09, 1046, 0.1); tone(ac, 1046.5, 0.30, "square", 0.04, null, 0.16); }
@@ -1241,13 +1360,16 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     dunkModal: $("dunkModal"), dunkSub: $("dunkSub"), dunkStats: $("dunkStats"), dunkGoBtn: $("dunkGoBtn"), dunkSkipBtn: $("dunkSkipBtn"), dunkJudges: $("dunkJudges"), dunkStep: $("dunkStep"), dunkScore: $("dunkScore"), dunkDjs: document.querySelectorAll("#dunkJudges .dj b"),
     defender: $("defender"), defBody: $("defBody"), player: $("player"), playerShadow: $("playerShadow"), playerBody: $("playerBody"), ball: $("ball"),
     plRig: $("plRig"), plArmR: $("plArmR"), plForeR: $("plForeR"), plArmL: $("plArmL"), plForeL: $("plForeL"), plLegL: $("plLegL"), plLegR: $("plLegR"), ballShadow: $("ballShadow"), defRig: $("defRig"),
-    net: $("net"), rimG: $("rimG"), backboard: $("backboard")
+    net: $("net"), rimG: $("rimG"), backboard: $("backboard"), bbFlash: $("bbFlash"),
+    shotBreak: $("shotBreak"), sbTiming: $("sbTiming"), sbClutch: $("sbClutch"), sbFire: $("sbFire"), sbDots: document.querySelectorAll("#shotBreak .sb-dot"),
+    chalStrip: $("chalStrip"), chalText: $("chalText"), chalPips: $("chalPips"), arenaBeam: $("arenaBeam")
   };
 
   /* ================= fx canvas ================= */
   var ctx = els.fxCanvas.getContext("2d");
   var map = { s: 1, ox: 0, oy: 0 };
   var parts = [], fxRaf = 0, fxLast = 0;
+  var ballTrail = [], trailColor = "#ffd166";
   var hitstopUntil = 0, emberAcc = 0;
   var EMBER_COLORS = ["#ff7a1f", "#ffd166", "#ffefc2", "#ff5a1f"];
 
@@ -1278,6 +1400,14 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     }
     if (!fxRaf) { fxLast = performance.now(); fxRaf = requestAnimationFrame(fxTick); }
   }
+  function pushTrail(x, y) {
+    var pt = svgToPx(x, y), now = performance.now();
+    var last = ballTrail[ballTrail.length - 1];
+    if (last && now - last.t < 13) return;
+    ballTrail.push({ x: pt[0], y: pt[1], t: now, c: trailColor });
+    if (ballTrail.length > 48) ballTrail.shift();
+    if (!fxRaf) { fxLast = performance.now(); fxRaf = requestAnimationFrame(fxTick); }
+  }
   function ringBurst(x, y, color, maxR, life, w) {
     parts.push({ x: x, y: y, vx: 0, vy: 0, g: 0, drag: 0, rot: 0, vr: 0, life: life, fade: life, size: 4, grow: maxR, color: color, shape: "ring", w: w || 4 });
     if (!fxRaf) { fxLast = performance.now(); fxRaf = requestAnimationFrame(fxTick); }
@@ -1288,6 +1418,22 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     var dt = Math.min(0.05, ((t - fxLast) / 1000) || 0.016); fxLast = t;
     var w = els.stage.clientWidth, h = els.stage.clientHeight;
     ctx.clearRect(0, 0, w, h);
+    /* v7: ball arc trail ribbon */
+    var nowMs = performance.now(), trailAlive = false;
+    while (ballTrail.length && nowMs - ballTrail[0].t > 360) ballTrail.shift();
+    if (ballTrail.length > 1) {
+      trailAlive = true;
+      ctx.lineCap = "round";
+      for (var ti = 1; ti < ballTrail.length; ti++) {
+        var q0 = ballTrail[ti - 1], q1 = ballTrail[ti];
+        var tage = clamp((nowMs - q1.t) / 360, 0, 1);
+        ctx.globalAlpha = (1 - tage) * 0.78;
+        ctx.strokeStyle = q1.c;
+        ctx.lineWidth = 1.1 + (1 - tage) * 4.4;
+        ctx.beginPath(); ctx.moveTo(q0.x, q0.y); ctx.lineTo(q1.x, q1.y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
     if (state.streak >= 3 && activeTab === "play") {
       emberAcc += dt;
       if (emberAcc > 0.055 && parts.length < 235) {
@@ -1330,7 +1476,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
       }
     }
     ctx.globalAlpha = 1;
-    if (alive || (state.streak >= 3 && activeTab === "play")) fxRaf = requestAnimationFrame(fxTick);
+    if (alive || trailAlive || (state.streak >= 3 && activeTab === "play")) fxRaf = requestAnimationFrame(fxTick);
     else { parts = []; ctx.clearRect(0, 0, w, h); }
   }
 
@@ -1359,8 +1505,9 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     el.classList.remove(cls);
     try { el.getBoundingClientRect(); } catch (e) {}
     el.classList.add(cls);
-    clearTimeout(el._rt);
-    el._rt = setTimeout(function () { el.classList.remove(cls); }, ms);
+    if (!el._rts) el._rts = {};
+    clearTimeout(el._rts[cls]);
+    el._rts[cls] = setTimeout(function () { el.classList.remove(cls); }, ms);
   }
   function flashFx() { replay(els.flash, "go", 470); }
   var slowmoUntil = 0;
@@ -1437,6 +1584,76 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
       }
     }
     return newly;
+  }
+
+  /* ================= v7: shot breakdown · hot-hand · season challenge ================= */
+  var lastBreak = null, chDoneFlash = null;
+  function timingLabel(t) { return t === "perfect" ? "PERFECT" : t === "good" ? "GOOD" : t === "ok" ? "아슬" : t === "bad" ? "놓침" : "—"; }
+  function showBreakFull(timing, clutch, mul, made) {
+    if (!els.shotBreak) return;
+    els.shotBreak.hidden = false;
+    Array.prototype.forEach.call(els.sbDots, function (d) { d.hidden = false; });
+    els.sbTiming.hidden = false; els.sbClutch.hidden = false; els.sbFire.hidden = false;
+    els.sbTiming.textContent = "타이밍 " + timingLabel(timing);
+    els.sbTiming.className = "sb-item " + (timing === "perfect" ? "sb-perfect" : timing === "good" ? "sb-good" : timing === "ok" ? "sb-ok" : timing === "bad" ? "sb-miss" : "sb-dim");
+    els.sbClutch.textContent = clutch ? "클러치 +1" : "클러치 —";
+    els.sbClutch.className = "sb-item " + (clutch ? (made === false ? "sb-miss" : "sb-perfect") : "sb-dim");
+    var m = mul || 1;
+    els.sbFire.textContent = "연승 ×" + (m === 1 ? "1" : String(m));
+    els.sbFire.className = "sb-item " + (m >= 1.3 ? "sb-fire" : m >= 1.2 ? "sb-hot" : "sb-dim");
+    els.shotBreak.classList.toggle("hot", m > 1 && made !== false);
+  }
+  function renderBreakdown() {
+    if (!els.shotBreak) return;
+    if (gauge.open) { showBreakFull(zoneOf(gauge.pos), isClutch(), hotMulFor(state.streak), null); return; }
+    if (state.busy && lastBreak) { showBreakFull(lastBreak.timing, lastBreak.clutch, lastBreak.mul, lastBreak.made); return; }
+    var m = hotMulFor(state.streak);
+    if (m > 1) {
+      els.shotBreak.hidden = false;
+      Array.prototype.forEach.call(els.sbDots, function (d) { d.hidden = true; });
+      els.sbTiming.hidden = true; els.sbClutch.hidden = true; els.sbFire.hidden = false;
+      els.sbFire.textContent = "🔥 연승 ×" + m;
+      els.sbFire.className = "sb-item " + (m >= 1.3 ? "sb-fire" : "sb-hot");
+      els.shotBreak.classList.add("hot");
+    } else {
+      els.shotBreak.hidden = true;
+      els.shotBreak.classList.remove("hot");
+    }
+  }
+  function updateChallenge(sh, out, ctxInfo) {
+    if (!sh || !out) return;
+    if (ctxInfo && (ctxInfo.isCup || ctxInfo.isOly)) return;
+    syncChallengeSeason();
+    var ch = curChallenge(), se = seasonIndex();
+    if (state.chDone === se) return;
+    var prev = state.chProg || 0, p = prev;
+    if (ch.id === "dunk2") p = (out.made && out.kind === "dunk") ? Math.min(ch.goal, prev + 1) : 0;
+    else if (ch.id === "swish2") p = (out.made && out.kind === "swish") ? Math.min(ch.goal, prev + 1) : 0;
+    else if (ch.id === "three3") p = (out.made && sh.key === "three") ? Math.min(ch.goal, prev + 1) : prev;
+    else if (ch.id === "kobe2") p = (out.made && out.kind === "kobe") ? Math.min(ch.goal, prev + 1) : prev;
+    else if (ch.id === "streak3") p = Math.max(prev, Math.min(ch.goal, state.streak));
+    else if (ch.id === "clutch1") p = (out.made && out.clutch) ? ch.goal : prev;
+    p = clamp(p, 0, ch.goal);
+    if (p !== prev) { state.chProg = p; put("chProg"); }
+    if (p >= ch.goal) {
+      state.chDone = se;
+      state.chWins = (state.chWins || 0) + 1;
+      put("chDone"); put("chWins");
+      pushLog("🎯 시즌 챌린지 달성: " + ch.label + " · 몸값 보너스 +" + ch.reward + "%");
+      chDoneFlash = { label: ch.label, reward: ch.reward, total: Math.round(challengeBonus() * 100) };
+    }
+  }
+  function renderChallenge() {
+    if (!els.chalStrip) return;
+    var ch = curChallenge(), se = seasonIndex();
+    var done = state.chDone === se;
+    var prog = state.chSe === se ? clamp(state.chProg || 0, 0, ch.goal) : 0;
+    if (done) prog = ch.goal;
+    els.chalStrip.classList.toggle("done", done);
+    els.chalText.textContent = ch.icon + " " + ch.label + (done ? " 달성! 몸값 +" + Math.round(challengeBonus() * 100) + "%" : " → 몸값 +" + ch.reward + "%");
+    var html = "";
+    for (var i = 0; i < ch.goal; i++) html += '<i class="chal-pip' + (i < prog ? " on" : "") + '"></i>';
+    els.chalPips.innerHTML = html;
   }
 
   /* ================= render ================= */
@@ -1562,6 +1779,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
       else { t.textContent = "드리블/시야+"; s.textContent = "체력 -10 · 1주"; }
     });
     renderShootBtn();
+    renderBreakdown();
   }
 
   function renderCareer() {
@@ -1631,7 +1849,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     });
   }
 
-  function renderAll() { renderTop(); renderControls(); renderCareer(); renderTrophy(); }
+  function renderAll() { syncChallengeSeason(); renderTop(); renderControls(); renderCareer(); renderTrophy(); renderChallenge(); }
 
   /* ================= gauge ================= */
   var selectedShot = "three";
@@ -1652,6 +1870,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
       if (z === "perfect") { els.goldZone.classList.add("in"); sfxGoldTick(); vibrate(8); }
       else els.goldZone.classList.remove("in");
       gauge.lastZone = z;
+      if (gauge.open) showBreakFull(z, isClutch(), hotMulFor(state.streak), null);
     }
     els.gaugeTiming.textContent = z === "perfect" ? "PERFECT!" : z === "good" ? "GOOD" : z === "ok" ? "아슬" : "";
     els.gaugeTiming.style.color = z === "perfect" ? "#ffd84d" : z === "good" ? "#fff7ea" : "rgba(255,247,234,.55)";
@@ -1797,10 +2016,12 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
       else kind = Math.random() < 0.10 ? "air" : "brick";
     }
     var preStreak = state.streak;
-    var fireBonus = (made && preStreak >= 3) ? 1 : 0;
-    var pts = made ? sh.pts + (clutch ? 1 : 0) + fireBonus : 0;
+    var mul = hotMulFor(preStreak);
+    var basePts = sh.pts + (clutch ? 1 : 0);
+    var pts = made ? Math.max(basePts, Math.round(basePts * mul)) : 0;
+    var fireBonus = (made && mul > 1) ? 1 : 0;
     var dunkFail = (kind === "brick" && sh.key === "dunk");
-    return { kind: kind, made: made, blocked: blocked, timing: timing, graze: graze, clutch: !!clutch, pts: pts, fireBonus: fireBonus, dunkFail: dunkFail, read: !!read };
+    return { kind: kind, made: made, blocked: blocked, timing: timing, graze: graze, clutch: !!clutch, pts: pts, fireBonus: fireBonus, mul: mul, basePts: basePts, dunkFail: dunkFail, read: !!read };
   }
 
   function buildResultText(sh, out) {
@@ -1818,7 +2039,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     else { r.banner = "BLOCK!! 🚫"; r.bcls = "bad"; r.comment = out.read ? "수비수가 패턴을 읽고 뛰어올랐다! 🚫 다른 샷을 섞어보자" : "수비수에게 막혔다! 🌀 페이드어웨이로 피해보자"; }
     if (out.graze && out.made) { r.banner = "손끝 스침 클린 샷! 🪶"; r.comment = "🪶 수비수 손끝을 스치고 깔끔하게 성공! +" + out.pts + "점"; }
     if (out.clutch && out.made) { r.banner = out.deciding ? "버저비터!! 🔥" : "클러치 한 방! 🔥"; r.bcls = out.deciding ? "fire buzzer" : "fire"; r.comment = "🔥 " + r.comment + " (클러치 +1)"; }
-    if (out.fireBonus) { r.comment += " 🔥연속 +1"; }
+    if (out.fireBonus) { r.comment += " 🔥연승 ×" + out.mul; }
     return r;
   }
 
@@ -1882,6 +2103,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     var rotEnd = kind === "air" ? 900 : sh.key === "dunk" ? 720 : 560;
     var start = performance.now(), trailT = 0;
     var tr = trailFor(sh, out);
+    ballTrail = []; trailColor = tr.colors[0] || "#ffd166";
 
     function step() {
       var now = performance.now();
@@ -1910,6 +2132,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
         y = (1 - k) * (1 - k) * p0.y + 2 * (1 - k) * k * p1.y + k * k * p2.y;
       }
       setBall(x, y, rotEnd * k);
+      pushTrail(x, y);
       if (now - trailT > tr.rate) {
         trailT = now;
         var pt = svgToPx(x, y);
@@ -1925,6 +2148,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
         var x = (1 - k) * (1 - k) * a.x + 2 * (1 - k) * k * b.x + k * k * c.x;
         var y = (1 - k) * (1 - k) * a.y + 2 * (1 - k) * k * b.y + k * k * c.y;
         setBall(x, y, rotEnd + 300 * k);
+        pushTrail(x, y);
         if (k < 1) requestAnimationFrame(f); else done();
       }
       requestAnimationFrame(f);
@@ -1939,7 +2163,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
         ringBurst(hp[0], hp[1], "#ffffff", 40, 0.32, 3);
         ringBurst(hp[0], hp[1], "#ff9a3c", 86, 0.50, 3);
         burst(hp[0], hp[1], 32, ["#ffd166", "#ff9a3c", "#ff6a00", "#fff1c2", "#ffffff"], 300, 480, 0.8, 7, "dot");
-        sfxSwishSharp(); vibrate(18);
+        sfxSwishSharp(); sfxNetSnap(); replay(els.bbFlash, "on", 430); vibrate(18);
         showPtsPop("+" + out.pts + "!", "gold"); out._popped = true;
         holdThen(70, post);
         return;
@@ -1949,7 +2173,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
         ringBurst(hp[0], hp[1], "#ffe066", 56, 0.44, 4);
         burst(hp[0], hp[1], 28, ["#ffe066", "#ffd700", "#fff3b0", "#ffb300"], 280, 300, 0.9, 8, "star");
         grazeDefender(true);
-        sfxSwishSharp(); vibrate(18);
+        sfxSwishSharp(); sfxNetSnap(); replay(els.bbFlash, "on", 430); vibrate(18);
         showPtsPop("+" + out.pts + "!", "gold"); out._popped = true;
         holdThen(70, post);
         return;
@@ -1961,7 +2185,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
         ringBurst(hp[0], hp[1], "#ff9a3c", 128, 0.58, 4);
         ringBurst(hp[0], hp[1], "#ffd166", 70, 0.40, 3);
         burst(hp[0], hp[1], 42, ["#ffb347", "#ff7a1f", "#ffd166", "#ffffff", "#ff5a1f"], 340, 620, 1.0, 9, "dot");
-        sfxDunk(); sfxCheer(true); flashFx(); vibrate([18, 20, 35]);
+        sfxDunk(); sfxRimClang(); sfxNetSnap(); sfxCheer(true); flashFx(); vibrate([18, 20, 35]); replay(els.bbFlash, "on", 430);
         showPtsPop("+" + out.pts + "!", "fire"); out._popped = true;
         setTimeout(landPlayer, 180);
         holdThen(100, post);
@@ -1975,7 +2199,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
       }
       if (kind === "lucky") {
         replay(els.rimG, "vib", 380); shakeStage("sm", 300);
-        sfxRim(); vibrate(12);
+        sfxRim(); sfxRimClang(); replay(els.bbFlash, "on", 430); vibrate(12);
         burst(hp[0], hp[1], 12, ["#ffd166", "#ffffff", "#c9b79c"], 160, 380, 0.6, 5, "dot");
         holdThen(45, post);
         return;
@@ -1985,7 +2209,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
         replay(els.rimG, df ? "spring-lg" : "vib", df ? 760 : 380);
         replay(els.backboard, "vib", df ? 540 : 360);
         shakeStage(df ? "xl" : "sm", df ? 560 : 300);
-        sfxRim();
+        sfxRim(); sfxRimClang(); replay(els.bbFlash, "on", 430);
         if (df) { sfxDunkThud(); vibrate([18, 20, 35]); showPtsPop("쾅! 튕김!", "bad"); out._popped = true; }
         else vibrate(12);
         burst(hp[0], hp[1], df ? 26 : 12, ["#c9b79c", "#8f7c62", "#ffffff"], df ? 260 : 160, 420, 0.6, 5, "dot");
@@ -2019,25 +2243,25 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     }
     if (out.made && out.deciding) buzzerJuice();
     if (out.kind === "swish") {
-      replay(els.net, "swish-hard", 640);
+      replay(els.net, "snap-lg", 620);
       sfxSwish(true); sfxCheer(true);
       flashFx();
       burst(bpos[0], bpos[1], 30, CONF_COLORS, 260, 520, 0.95, 7, "rect");
     } else if (out.kind === "kobe") {
-      replay(els.net, "swish-hard", 640);
+      replay(els.net, "snap-lg", 620);
       sfxSwish(true); sfxCheer(true); flashFx();
       burst(bpos[0], bpos[1], 28, ["#ffe066", "#ffd700", "#fff3b0", "#ffffff"], 250, 380, 0.95, 8, "star");
       grazeDefender(true);
     } else if (out.kind === "bucket") {
-      replay(els.net, "swish", 560);
+      replay(els.net, "snap", 480);
       sfxSwish(false); sfxCheer(false); flashFx();
       burst(bpos[0], bpos[1], 22, CONF_COLORS, 240, 520, 0.9, 7, "rect");
       if (out.graze) grazeDefender(false);
     } else if (out.kind === "dunk") {
-      replay(els.net, "swish-hard", 640);
+      replay(els.net, "snap-lg", 620);
       burst(bpos[0], bpos[1], 26, ["#ffb347", "#ff7a1f", "#ffd166", "#ffffff"], 260, 560, 0.9, 7, "rect");
     } else if (out.kind === "lucky") {
-      replay(els.net, "swish", 520);
+      replay(els.net, "snap", 480);
       setTimeout(function () { sfxSwish(false); }, 130);
       flashFx();
       burst(bpos[0], bpos[1], 22, CONF_COLORS, 220, 520, 0.9, 6, "rect");
@@ -2099,6 +2323,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
       if (out.kind === "brick") state.shots.brick++;
       if (li >= 4) { drop = li >= 11 ? 3 : 2; state.vmul = Math.max(70, state.vmul - drop); }
     }
+    updateChallenge(sh, out, ctxInfo);
     if (ctxInfo.isOly) {
       if (out.made) {
         if (state.oc === 1) {
@@ -2157,8 +2382,14 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
         if (state.streak >= 3) { showBanner("🔥🔥 ON FIRE!!", "fire"); sfxFireUp(); }
       }, 520);
     }
+    lastBreak = { timing: out.timing, clutch: out.clutch, mul: out.mul || 1, made: out.made };
+    syncChallengeSeason();
     evaluateBadges(true);
     renderAll();
+    if (chDoneFlash) {
+      var cf = chDoneFlash; chDoneFlash = null;
+      setTimeout(function () { showToast("🎯 시즌 챌린지 달성! 몸값 보너스 +" + cf.reward + "% (통산 +" + cf.total + "%)"); try { sfxTrain(); } catch (e) {} }, 2300);
+    }
 
     var inj = rollInjury(ctxInfo.pre);
     clearTimeout(INJ_T);
@@ -2216,11 +2447,12 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     var sh = SHOTS.three;
     var win = timing === "perfect";
     var failedKind = timing === "good" ? "brick" : timing === "ok" ? "brick" : "air";
-    var out = { kind: win ? "swish" : failedKind, made: win, blocked: false, timing: timing, graze: false, clutch: false, deciding: false, pts: 3, fireBonus: 0, dunkFail: false, read: false };
+    var out = { kind: win ? "swish" : failedKind, made: win, blocked: false, timing: timing, graze: false, clutch: false, deciding: false, pts: 3, fireBonus: 0, mul: 1, dunkFail: false, read: false };
+    lastBreak = { timing: timing, clutch: false, mul: 1, made: win };
     state.busy = true;
     renderControls();
     sfxRelease();
-    sfxBuzzer();
+    sfxBuzzer(); sfxBuzzerHorn();
     replay(els.defBody, "jump", 450);
     poseMode = "shot";
     flyShot(sh, out, function () {
@@ -2292,11 +2524,12 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     var sh = SHOTS.dunk;
     var win = timing === "perfect";
     var failedKind = timing === "good" ? "brick" : timing === "ok" ? "brick" : "air";
-    var out = { kind: win ? "dunk" : failedKind, made: win, blocked: false, timing: timing, graze: false, clutch: false, deciding: false, pts: 10, fireBonus: 0, dunkFail: !win, read: false };
+    var out = { kind: win ? "dunk" : failedKind, made: win, blocked: false, timing: timing, graze: false, clutch: false, deciding: false, pts: 10, fireBonus: 0, mul: 1, dunkFail: !win, read: false };
+    lastBreak = { timing: timing, clutch: false, mul: 1, made: win };
     state.busy = true;
     renderControls();
     sfxRelease();
-    sfxBuzzer();
+    sfxBuzzer(); sfxBuzzerHorn();
     replay(els.defBody, "jump", 450);
     poseMode = "dunk";
     flyShot(sh, out, function () {
@@ -2373,13 +2606,14 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     state.lastshot = sh.key;
     var out = computeOutcome(sh, timing, clutch, read);
     out.deciding = deciding;
+    lastBreak = { timing: out.timing, clutch: out.clutch, mul: out.mul || 1, made: out.made };
     var ctxInfo = { pre: state.stamina, isCup: state.cup > 0, isOly: state.oc > 0 };
     state.busy = true;
     renderControls();
     if (read) showBanner("수비수가 패턴을 읽었다! 🚫", "bad long");
 
     sfxRelease();
-    if (clutch) { sfxBuzzer(); }
+    if (clutch) { sfxBuzzer(); sfxBuzzerHorn(); }
     replay(els.defBody, "jump", 450);
     if (sh.key === "fade") { replay(els.playerBody, "fadejump", 580); poseMode = "shot"; }
     else if (sh.key === "dunk") {
@@ -2393,6 +2627,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
   }
 
   function doTrain(kind) {
+    lastBreak = null;
     var pre = state.stamina;
     var labels = { three: "3점 슈팅", speed: "돌파/스피드", handle: "드리블/시야" };
     var key = kind;
@@ -2414,6 +2649,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
   }
 
   function doRest() {
+    lastBreak = null;
     if (state.stamina >= 100) {
       setComment("체력이 이미 100%! 훈련이나 경기로 실력을 키우자.", false);
       sfxError();
@@ -2430,6 +2666,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
   }
 
   function doRehab() {
+    lastBreak = null;
     if (state.injured <= 0 || state.busy) return;
     state.injured -= 1;
     state.stamina = Math.min(100, state.stamina + 25);
@@ -2603,6 +2840,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;}
     dunk.active = false; dunk.step = 0;
     hideDunkJudges();
     closeGauge();
+    lastBreak = null; ballTrail = [];
     resetBall();
     resetPlayer();
     setComment("🔄 새 커리어 시작! 17세, 동네 길거리 농구부터 다시!", false);

@@ -1475,6 +1475,90 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
   .field-stage.wx-wind .wx-chip, #playerWrap.tier-4 #stkAura, #playerWrap.tier-5 #stkAura { animation: none; }
 }
 
+/* ============================================================
+   v11: 자유투 수비벽 · 키퍼 텔레그래프 글린트 · 슛 품질 미터 ·
+        스폰서 계약 미션 스트립 · 날씨 앰비언트 파티클
+   ============================================================ */
+/* v11: 수비벽 (하드 리그 자유투) — SVG 픽셀 수비수 4인 */
+#defWall { opacity: 0; transition: opacity 0.18s ease; pointer-events: none; }
+#defWall.show { opacity: 1; }
+#defWall .wall-d { animation: wallIdle 1.7s ease-in-out infinite; }
+#defWall .wall-d.d2 { animation-delay: 0.18s; }
+#defWall .wall-d.d3 { animation-delay: 0.36s; }
+#defWall .wall-d.d4 { animation-delay: 0.54s; }
+#defWall.hit .wall-d { animation: wallHit 0.34s ease-out; }
+@keyframes wallIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes wallHit { 0% { transform: translateY(0); } 20% { transform: translateY(2.6px) scaleY(0.94); } 55% { transform: translateY(-1px); } 100% { transform: translateY(0); } }
+#defWall .wd-kit { fill: #2b3f5c; stroke: #0c1512; stroke-width: 0.55; }
+#defWall .wd-sh { fill: rgba(255, 255, 255, 0.16); }
+#defWall .wd-shorts { fill: #0f1724; stroke: #0c1512; stroke-width: 0.55; }
+#defWall .wd-skin { fill: #f2bd8f; stroke: #0c1512; stroke-width: 0.55; }
+#defWall .wd-hair { fill: #16121f; stroke: #0c1512; stroke-width: 0.55; }
+#defWall .wd-sock { fill: #2b3f5c; stroke: #0c1512; stroke-width: 0.55; }
+#defWall .wd-arm { fill: #22324a; stroke: #0c1512; stroke-width: 0.55; }
+#defWall .wd-num { fill: #ffd166; }
+#defWall .wd-shadow { fill: rgba(0, 0, 0, 0.32); }
+
+/* v11: 키퍼 텔레그래프 글린트 (커밋 직전 다이빙 예측을 살짝 반짝) */
+#gkGlint { opacity: 0; pointer-events: none; }
+#gkGlint.flash { animation: gkGlintPop 0.46s ease-out; }
+#gkGlint .glint-outer { fill: #ffd166; }
+#gkGlint .glint-inner { fill: #ffffff; }
+#gkGlint.read .glint-outer { fill: #ff6b6b; }
+#gkGlint.read .glint-inner { fill: #ffe1df; }
+@keyframes gkGlintPop {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  55% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* v11: 골 결과 배너 안 슛 품질 미터 (파워 · 구석 정확도 · 콤보 보너스) */
+.stat-toast.has-quality {
+  border-radius: 12px; padding: 5px 10px 6px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  max-width: 94%;
+}
+.shot-quality { display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+.shot-quality[hidden] { display: none !important; }
+.sq-chip {
+  display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px 2px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.25;
+  color: #fff6c2; background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 209, 102, 0.45);
+  font-family: "Barlow Condensed", Pretendard, sans-serif;
+}
+.sq-chip.hot { color: #1f1700; background: linear-gradient(180deg, #fff3b0, #ffd166); border-color: #fff6d6; }
+
+/* v11: 주간 스폰서·계약 미션 스트립 (진행 핍) */
+.sponsor-strip {
+  flex-shrink: 0; display: flex; align-items: center; gap: 6px;
+  height: 24px; padding: 0 8px; border-radius: 9px;
+  border: 1.5px solid rgba(255, 209, 102, 0.42);
+  background: rgba(9, 32, 18, 0.74); color: #fff3c4;
+  font-size: 10.5px; font-weight: 800; letter-spacing: -0.2px; white-space: nowrap;
+  box-shadow: 0 2px 0 rgba(6, 24, 13, 0.45);
+}
+.pane-play.gauge-open .sponsor-strip { display: none; }
+.sponsor-strip .sp-ic { font-size: 12px; line-height: 1; flex-shrink: 0; }
+.sponsor-strip .sp-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sponsor-strip .sp-pips { display: inline-flex; gap: 3px; flex-shrink: 0; }
+.sponsor-strip .sp-pips i {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.38);
+}
+.sponsor-strip .sp-pips i.on {
+  background: #ffd166; border-color: #fff6c2; box-shadow: 0 0 6px rgba(255, 209, 102, 0.85);
+}
+.sponsor-strip.done-flash { animation: spDone 0.62s ease-out; }
+@keyframes spDone {
+  0% { box-shadow: 0 2px 0 rgba(6, 24, 13, 0.45), 0 0 0 rgba(255, 209, 102, 0); }
+  35% { box-shadow: 0 2px 0 rgba(6, 24, 13, 0.45), 0 0 18px rgba(255, 209, 102, 1); border-color: #fff6c2; background: rgba(96, 72, 10, 0.85); }
+  100% { box-shadow: 0 2px 0 rgba(6, 24, 13, 0.45), 0 0 0 rgba(255, 209, 102, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #defWall .wall-d, #defWall.hit .wall-d, #gkGlint.flash, .sponsor-strip.done-flash { animation: none; }
+}
+
 </style>
 </head>
 <body>
@@ -1516,7 +1600,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
         <span class="wx-chip show wx-sun" id="weatherChip" aria-live="polite" aria-label="맑음 — 기본 컨디션"><span class="wx-ic" id="weatherIcon">☀️</span><b id="weatherName">맑음</b><i id="weatherFx"></i></span>
         <div class="goal-wrap">
           <div class="goal-banner" id="goalBanner">GOAL!!</div>
-          <div class="stat-toast" id="statToast">슈팅 +3</div>
+          <div class="stat-toast" id="statToast"><span id="statToastMain">슈팅 +3</span><span class="shot-quality" id="shotQuality" hidden></span></div>
           <div class="ceremony" id="ceremony" aria-live="polite"></div>
           <svg class="goal-svg" id="goalSvg" viewBox="94 0 172 128" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <defs>
@@ -1671,6 +1755,65 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
           </g>
         </g>
         <text id="keeperTell" x="180" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#ffd166" opacity="0">왼쪽 예측!</text>
+        <!-- v11: 자유투 수비벽 (하드 리그) + 키퍼 텔레그래프 글린트 -->
+        <g id="defWall" pointer-events="none" aria-hidden="true">
+          <g transform="translate(162,48) scale(0.9)"><g class="wall-d d1">
+            <ellipse class="wd-shadow" cx="0" cy="24.6" rx="6.4" ry="1.8"/>
+            <rect class="wd-sock" x="-4.2" y="19.2" width="3.2" height="5" rx="0.7"/>
+            <rect class="wd-sock" x="1" y="19.2" width="3.2" height="5" rx="0.7"/>
+            <rect class="wd-shorts" x="-4.8" y="15.2" width="9.6" height="4.2" rx="0.8"/>
+            <rect class="wd-arm" x="-6.8" y="7.0" width="2.2" height="6.6" rx="0.8"/>
+            <rect class="wd-arm" x="4.6" y="7.0" width="2.2" height="6.6" rx="0.8"/>
+            <rect class="wd-kit" x="-5.2" y="6.0" width="10.4" height="10.0" rx="1.4"/>
+            <rect class="wd-sh" x="-3.8" y="6.6" width="2.0" height="8.6" rx="0.6"/>
+            <rect class="wd-num" x="-1.3" y="8.4" width="2.6" height="5.0" rx="0.6"/>
+            <rect class="wd-skin" x="-3.0" y="2.4" width="6.0" height="3.8" rx="1.0"/>
+            <rect class="wd-hair" x="-3.3" y="0.4" width="6.6" height="2.4" rx="0.9"/>
+          </g></g>
+          <g transform="translate(174,48) scale(0.9)"><g class="wall-d d2">
+            <ellipse class="wd-shadow" cx="0" cy="24.6" rx="6.4" ry="1.8"/>
+            <rect class="wd-sock" x="-4.2" y="19.2" width="3.2" height="5" rx="0.7"/>
+            <rect class="wd-sock" x="1" y="19.2" width="3.2" height="5" rx="0.7"/>
+            <rect class="wd-shorts" x="-4.8" y="15.2" width="9.6" height="4.2" rx="0.8"/>
+            <rect class="wd-arm" x="-6.8" y="7.0" width="2.2" height="6.6" rx="0.8"/>
+            <rect class="wd-arm" x="4.6" y="7.0" width="2.2" height="6.6" rx="0.8"/>
+            <rect class="wd-kit" x="-5.2" y="6.0" width="10.4" height="10.0" rx="1.4"/>
+            <rect class="wd-sh" x="-3.8" y="6.6" width="2.0" height="8.6" rx="0.6"/>
+            <rect class="wd-num" x="-1.3" y="8.4" width="2.6" height="5.0" rx="0.6"/>
+            <rect class="wd-skin" x="-3.0" y="2.4" width="6.0" height="3.8" rx="1.0"/>
+            <rect class="wd-hair" x="-3.3" y="0.4" width="6.6" height="2.4" rx="0.9"/>
+          </g></g>
+          <g transform="translate(186,48) scale(0.9)"><g class="wall-d d3">
+            <ellipse class="wd-shadow" cx="0" cy="24.6" rx="6.4" ry="1.8"/>
+            <rect class="wd-sock" x="-4.2" y="19.2" width="3.2" height="5" rx="0.7"/>
+            <rect class="wd-sock" x="1" y="19.2" width="3.2" height="5" rx="0.7"/>
+            <rect class="wd-shorts" x="-4.8" y="15.2" width="9.6" height="4.2" rx="0.8"/>
+            <rect class="wd-arm" x="-6.8" y="7.0" width="2.2" height="6.6" rx="0.8"/>
+            <rect class="wd-arm" x="4.6" y="7.0" width="2.2" height="6.6" rx="0.8"/>
+            <rect class="wd-kit" x="-5.2" y="6.0" width="10.4" height="10.0" rx="1.4"/>
+            <rect class="wd-sh" x="-3.8" y="6.6" width="2.0" height="8.6" rx="0.6"/>
+            <rect class="wd-num" x="-1.3" y="8.4" width="2.6" height="5.0" rx="0.6"/>
+            <rect class="wd-skin" x="-3.0" y="2.4" width="6.0" height="3.8" rx="1.0"/>
+            <rect class="wd-hair" x="-3.3" y="0.4" width="6.6" height="2.4" rx="0.9"/>
+          </g></g>
+          <g transform="translate(198,48) scale(0.9)"><g class="wall-d d4">
+            <ellipse class="wd-shadow" cx="0" cy="24.6" rx="6.4" ry="1.8"/>
+            <rect class="wd-sock" x="-4.2" y="19.2" width="3.2" height="5" rx="0.7"/>
+            <rect class="wd-sock" x="1" y="19.2" width="3.2" height="5" rx="0.7"/>
+            <rect class="wd-shorts" x="-4.8" y="15.2" width="9.6" height="4.2" rx="0.8"/>
+            <rect class="wd-arm" x="-6.8" y="7.0" width="2.2" height="6.6" rx="0.8"/>
+            <rect class="wd-arm" x="4.6" y="7.0" width="2.2" height="6.6" rx="0.8"/>
+            <rect class="wd-kit" x="-5.2" y="6.0" width="10.4" height="10.0" rx="1.4"/>
+            <rect class="wd-sh" x="-3.8" y="6.6" width="2.0" height="8.6" rx="0.6"/>
+            <rect class="wd-num" x="-1.3" y="8.4" width="2.6" height="5.0" rx="0.6"/>
+            <rect class="wd-skin" x="-3.0" y="2.4" width="6.0" height="3.8" rx="1.0"/>
+            <rect class="wd-hair" x="-3.3" y="0.4" width="6.6" height="2.4" rx="0.9"/>
+          </g></g>
+        </g>
+        <g id="gkGlint" opacity="0" pointer-events="none" aria-hidden="true">
+          <path class="glint-outer" d="M 0 -9.5 L 2.3 -2.3 L 9.5 0 L 2.3 2.3 L 0 9.5 L -2.3 2.3 L -9.5 0 L -2.3 -2.3 Z"/>
+          <path class="glint-inner" d="M 0 -4.8 L 1.2 -1.2 L 4.8 0 L 1.2 1.2 L 0 4.8 L -1.2 1.2 L -4.8 0 L -1.2 -1.2 Z"/>
+        </g>
         <!-- Trajectory preview -->
         <path id="trajPath" d="" fill="none" stroke="#fff6c2" stroke-width="2.4" stroke-dasharray="2 6" stroke-linecap="round" opacity="0"/>
         <!-- Target reticle (drawn above the keeper) -->
@@ -1765,6 +1908,13 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
         </div>
         <div class="commentary" id="commentary">17세 유스의 첫 주! 슛! 버튼을 누르면 게이지가 나타나요.</div>
         <span class="clutch-chip field-clutch" id="clutchChip">🔥 클러치 샷</span>
+      </div>
+
+      <!-- v11: 주간 스폰서·계약 미션 스트립 -->
+      <div class="sponsor-strip" id="sponsorStrip" aria-label="스폰서 미션">
+        <span class="sp-ic" id="sponsorIcon">🔥</span>
+        <span class="sp-text" id="sponsorText">3연속 골 달성 → 몸값 +2%</span>
+        <span class="sp-pips" id="sponsorPips" aria-hidden="true"><i></i><i></i><i></i></span>
       </div>
 
       <div class="injury-banner" id="injuryBanner" hidden>🏥 <b id="injuryBannerName">햄스트링</b> · <span id="injuryBannerWeeks">3주</span> 결장 — 아래 <b>재활 치료</b>로 회복!</div>
@@ -2073,10 +2223,12 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     pkWins: "os_pk_wins",
     pkWeek: "os_pk_week",
     wxGoals: "os_wx_goals",
-    duo: "os_duo"
+    duo: "os_duo",
+    /* v11 (new key; missing values default safely — 기존 os_* 키는 그대로 유지) */
+    sponsor: "os_sponsor"
   };
 
-  var SAVE_KEYS = ["week", "shoot", "pace", "vision", "stamina", "goals", "best", "sound", "injured", "streak", "logs", "clubIdx", "hard", "badges", "sgoals", "smiss", "titles", "shots", "cup", "injuryWeeks", "injuryName", "bestStreak", "derbyWins", "pkWins", "pkWeek", "wxGoals", "duo"];
+  var SAVE_KEYS = ["week", "shoot", "pace", "vision", "stamina", "goals", "best", "sound", "injured", "streak", "logs", "clubIdx", "hard", "badges", "sgoals", "smiss", "titles", "shots", "cup", "injuryWeeks", "injuryName", "bestStreak", "derbyWins", "pkWins", "pkWeek", "wxGoals", "duo", "sponsor"];
 
   var SPECIALS = {
     banana: { name: "감아차기", banner: "감아차기 원더골!! 🍌", comm: "🍌 감아차기 환상 곡선! 골망 구석에 꽂혔다!", trail: "rgba(76, 201, 240, ALPHA)", ctrlX: 46, ctrlY: 28, flight: 340, rot: 900 },
@@ -2169,6 +2321,16 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     var duo0 = getJson(KEYS.duo, null);
     if (!duo0 || typeof duo0 !== "object") duo0 = {};
     duo0 = { derby: numOr(duo0.derby, -1), pk: numOr(duo0.pk, -1) };
+    /* v11: 스폰서 계약 미션 (완료 횟수·진행도·시즌) — 없으면 안전한 기본값 */
+    var sponsor0 = getJson(KEYS.sponsor, null);
+    if (!sponsor0 || typeof sponsor0 !== "object") sponsor0 = {};
+    sponsor0 = {
+      done: Math.max(0, numOr(sponsor0.done, 0)),
+      prog: Math.max(0, numOr(sponsor0.prog, 0)),
+      season: numOr(sponsor0.season, -1),
+      active: (sponsor0.active === undefined || sponsor0.active === null) ? -1 : numOr(sponsor0.active, -1),
+      base: Math.max(0, numOr(sponsor0.base, 0))
+    };
     return {
       week: getNum(KEYS.week, 1),
       shoot: getNum(KEYS.shoot, 46),
@@ -2196,6 +2358,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       pkWeek: pkWeek0,
       wxGoals: wxGoals0,
       duo: duo0,
+      sponsor: sponsor0,
       logs: logs.slice(0, 4)
     };
   }
@@ -2209,6 +2372,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     else if (key === "cup") localStorage.setItem(KEYS.cup, JSON.stringify(state.cup));
     else if (key === "wxGoals") localStorage.setItem(KEYS.wxGoals, JSON.stringify(state.wxGoals));
     else if (key === "duo") localStorage.setItem(KEYS.duo, JSON.stringify(state.duo));
+    else if (key === "sponsor") localStorage.setItem(KEYS.sponsor, JSON.stringify(state.sponsor));
     else if (key === "clubIdx") localStorage.setItem(KEYS.club, String(state.clubIdx));
     else if (key === "sound") localStorage.setItem(KEYS.sound, state.sound ? "1" : "0");
     else localStorage.setItem(KEYS[key], String(state[key]));
@@ -2263,6 +2427,10 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     /* v10: 승부차기 서든데스 완료 1회당 몸값 +5% 영구 (최대 +50%) */
     if (state.pkWins > 0) {
       v = Math.max(0.1, Math.round(v * (1 + Math.min(0.50, state.pkWins * 0.05)) * 10) / 10);
+    }
+    /* v11: 스폰서 계약 미션 완료 1회당 몸값 +2% 영구 (최대 +20%) */
+    if (state.sponsor && state.sponsor.done > 0) {
+      v = Math.max(0.1, Math.round(v * (1 + Math.min(0.20, state.sponsor.done * 0.02)) * 10) / 10);
     }
     return v;
   }
@@ -2331,6 +2499,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       els.fieldStage.classList.remove("wx-sun", "wx-rain", "wx-night", "wx-wind");
       els.fieldStage.classList.add("wx-" + w.id);
     }
+    syncWeatherFx();
   }
   /* 날씨 골 보상: 비 +15% · 강풍 +20% 확률로 보너스 골 +1 */
   function weatherGoalBonus(isLeague) {
@@ -2395,6 +2564,93 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.commentary.textContent = "승부차기를 그만뒀어요. 다음 승부차기 주간에 다시 도전!";
     saveState();
     render(false);
+  }
+
+  /* ---------- v11: 스폰서 계약 미션 (주간 로테이션 · 완료 시 몸값 +2% 영구) ---------- */
+  var SPONSORS = [
+    { id: "streak3", ic: "🔥", kind: "streak", target: 3, text: "3연속 골 달성 → 몸값 +2%" },
+    { id: "season5", ic: "🎯", kind: "season", target: 5, text: "시즌 5골 달성 → 몸값 +2%" },
+    { id: "gold2",   ic: "✨", kind: "gold",   target: 2, text: "골드 슛 2회 성공 → 몸값 +2%" },
+    { id: "corner3", ic: "🥅", kind: "corner", target: 3, text: "구석 골 3회 성공 → 몸값 +2%" }
+  ];
+  function sponsorCid() {
+    var n = SPONSORS.length;
+    return ((state.sponsor.done + seasonOf(state.week)) % n + n) % n;
+  }
+  /* 계약이 바뀌면(완료/시즌 로테이션) 진행도와 기준값을 그 자리에서 다시 잡는다 */
+  function ensureSponsor() {
+    var cid = sponsorCid();
+    var season = seasonOf(state.week);
+    var sp = state.sponsor;
+    if (sp.active === -1) {
+      sp.active = cid;
+      if (sp.season !== season) {
+        sp.season = season;
+        sp.prog = 0;
+        var c0 = SPONSORS[cid];
+        sp.base = c0.kind === "season" ? state.sgoals : c0.kind === "streak" ? state.streak : 0;
+      } else if (!sp.prog) {
+        var c1 = SPONSORS[cid];
+        if (c1.kind === "season") sp.base = state.sgoals;
+        else if (c1.kind === "streak") sp.base = state.streak;
+      }
+      return SPONSORS[cid];
+    }
+    if (sp.active !== cid || sp.season !== season) {
+      sp.active = cid;
+      sp.season = season;
+      sp.prog = 0;
+      var c2 = SPONSORS[cid];
+      sp.base = c2.kind === "season" ? state.sgoals : c2.kind === "streak" ? state.streak : 0;
+    }
+    return SPONSORS[cid];
+  }
+  function sponsorProgress(c) {
+    if (c.kind === "streak") return Math.max(0, Math.min(c.target, state.streak - (state.sponsor.base || 0)));
+    if (c.kind === "season") return Math.max(0, Math.min(c.target, state.sgoals - (state.sponsor.base || 0)));
+    return Math.max(0, Math.min(c.target, state.sponsor.prog || 0));
+  }
+  var sponsorJustDone = false;
+  function sponsorFlash() {
+    if (!els.sponsorStrip) return;
+    els.sponsorStrip.classList.remove("done-flash");
+    void els.sponsorStrip.offsetWidth;
+    els.sponsorStrip.classList.add("done-flash");
+    setTimeout(function () { if (els.sponsorStrip) els.sponsorStrip.classList.remove("done-flash"); }, 720);
+  }
+  function renderSponsor() {
+    if (!els.sponsorStrip) return;
+    var c = ensureSponsor();
+    var prog = sponsorProgress(c);
+    els.sponsorIcon.textContent = c.ic;
+    els.sponsorText.textContent = c.text;
+    var html = "";
+    for (var i = 0; i < c.target; i++) html += "<i class=\"" + (i < prog ? "on" : "") + "\"></i>";
+    els.sponsorPips.innerHTML = html;
+    els.sponsorStrip.setAttribute("aria-label", "스폰서 미션: " + c.text + " · 진행 " + prog + "/" + c.target + " · 완료 " + state.sponsor.done + "회");
+  }
+  function updateSponsor(isGoal, info) {
+    if (!isGoal) return false;
+    var c = ensureSponsor();
+    if (c.kind === "gold" && info && info.perfect) state.sponsor.prog += 1;
+    if (c.kind === "corner" && info && (info.zone === "left" || info.zone === "right" || info.special)) state.sponsor.prog += 1;
+    var prog = sponsorProgress(c);
+    if (prog < c.target) return false;
+    state.sponsor.done += 1;
+    state.sponsor.prog = 0;
+    state.sponsor.season = seasonOf(state.week);
+    var ncid = sponsorCid();
+    state.sponsor.active = ncid;
+    var nc = SPONSORS[ncid];
+    state.sponsor.base = nc.kind === "season" ? state.sgoals : nc.kind === "streak" ? state.streak : 0;
+    var pct = Math.min(20, state.sponsor.done * 2);
+    var shortTxt = c.text.replace(" → 몸값 +2%", "");
+    pushLog("📋 스폰서 계약 완료! " + shortTxt + " → 몸값 영구 +2% (누적 +" + pct + "%)");
+    setTimeout(function () { showToast("📋 스폰서 완료! " + shortTxt + " · 몸값 +2%"); }, 2550);
+    beep(1046, 0.14, "triangle");
+    setTimeout(function () { beep(1318, 0.18, "triangle"); }, 120);
+    sponsorJustDone = true;
+    return true;
   }
 
   var ceremonyTimer = null;
@@ -2525,7 +2781,10 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (audioCtx.state === "suspended") {
+        var pr = audioCtx.resume();
+        if (pr && pr.catch) pr.catch(function () {});
+      }
       return audioCtx;
     } catch (e) { return null; }
   }
@@ -2676,16 +2935,18 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     if (!ac) return;
     try {
       var t = ac.currentTime;
-      [740, 1108, 1660].forEach(function (freq, i) {
+      /* v11: 크로스바/포스트 메탈릭 클랭 — 비화성 부분음 추가 */
+      var partials = [[740, "square", 0.15, 0.55], [1108, "triangle", 0.09, 0.35], [1660, "triangle", 0.075, 0.3], [2040, "sine", 0.06, 0.26], [2830, "sine", 0.045, 0.2], [3670, "sine", 0.035, 0.16]];
+      partials.forEach(function (p) {
         var o = ac.createOscillator();
         var g = ac.createGain();
-        o.type = i === 0 ? "square" : "triangle";
-        o.frequency.setValueAtTime(freq, t);
-        o.frequency.exponentialRampToValueAtTime(freq * 0.94, t + 0.5);
-        g.gain.setValueAtTime(i === 0 ? 0.15 : 0.09, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + (i === 0 ? 0.55 : 0.35));
+        o.type = p[1];
+        o.frequency.setValueAtTime(p[0], t);
+        o.frequency.exponentialRampToValueAtTime(p[0] * 0.94, t + 0.5);
+        g.gain.setValueAtTime(p[2], t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + p[3]);
         o.connect(g); g.connect(ac.destination);
-        o.start(t); o.stop(t + 0.6);
+        o.start(t); o.stop(t + p[3] + 0.03);
       });
       var len = Math.floor(ac.sampleRate * 0.04);
       var buf = ac.createBuffer(1, len, ac.sampleRate);
@@ -2727,6 +2988,74 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       g.gain.setValueAtTime(big ? 0.12 : 0.08, t);
       src.connect(f); f.connect(g); g.connect(ac.destination);
       src.start(t);
+    } catch (e) {}
+  }
+
+  /* v11: 골망 흔들림 — 필터 스윕 + 플러터 노이즈 (guarded WebAudio) */
+  function sfxNetRipple() {
+    var ac = getAC();
+    if (!ac) return;
+    try {
+      var t = ac.currentTime;
+      var dur = 0.42;
+      var len = Math.floor(ac.sampleRate * dur);
+      var buf = ac.createBuffer(1, len, ac.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        var u = i / len;
+        var env = Math.pow(1 - u, 1.7) * (0.55 + 0.45 * Math.sin(u * Math.PI * 9));
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+      var src = ac.createBufferSource();
+      src.buffer = buf;
+      var f = ac.createBiquadFilter();
+      f.type = "bandpass";
+      f.Q.value = 1.3;
+      f.frequency.setValueAtTime(1050, t);
+      f.frequency.exponentialRampToValueAtTime(360, t + dur);
+      var g = ac.createGain();
+      g.gain.setValueAtTime(0.085, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(f); f.connect(g); g.connect(ac.destination);
+      src.start(t);
+    } catch (e) {}
+  }
+
+  /* v11: 관중 함성 스웰 — 느린 어택으로 부풀었다가 잦아드는 층 노이즈 */
+  function sfxCrowdSwell(big) {
+    var ac = getAC();
+    if (!ac) return;
+    try {
+      var t = ac.currentTime;
+      var dur = big ? 1.35 : 0.95;
+      var len = Math.floor(ac.sampleRate * dur);
+      var buf = ac.createBuffer(1, len, ac.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        var u = i / len;
+        var env = u < 0.22 ? Math.pow(u / 0.22, 1.6) : Math.pow(1 - (u - 0.22) / 0.78, 1.5);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+      var src = ac.createBufferSource();
+      src.buffer = buf;
+      var f = ac.createBiquadFilter();
+      f.type = "bandpass";
+      f.frequency.value = big ? 560 : 480;
+      f.Q.value = 0.55;
+      var g = ac.createGain();
+      g.gain.setValueAtTime(big ? 0.085 : 0.055, t);
+      src.connect(f); f.connect(g); g.connect(ac.destination);
+      src.start(t);
+      var src2 = ac.createBufferSource();
+      src2.buffer = buf;
+      var f2 = ac.createBiquadFilter();
+      f2.type = "bandpass";
+      f2.frequency.value = 1250;
+      f2.Q.value = 0.8;
+      var g2 = ac.createGain();
+      g2.gain.setValueAtTime(big ? 0.032 : 0.02, t);
+      src2.connect(f2); f2.connect(g2); g2.connect(ac.destination);
+      src2.start(t);
     } catch (e) {}
   }
 
@@ -2871,7 +3200,16 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     pkGo: document.getElementById("pkGo"),
     pkSkip: document.getElementById("pkSkip"),
     pkWinsVal: document.getElementById("pkWinsVal"),
-    cupStrip: document.getElementById("cupStrip")
+    cupStrip: document.getElementById("cupStrip"),
+    /* v11: 수비벽 · 키퍼 글린트 · 슛 품질 미터 · 스폰서 미션 */
+    statToastMain: document.getElementById("statToastMain"),
+    shotQuality: document.getElementById("shotQuality"),
+    sponsorStrip: document.getElementById("sponsorStrip"),
+    sponsorIcon: document.getElementById("sponsorIcon"),
+    sponsorText: document.getElementById("sponsorText"),
+    sponsorPips: document.getElementById("sponsorPips"),
+    defWall: document.getElementById("defWall"),
+    gkGlint: document.getElementById("gkGlint")
   };
 
   /* ---------- transfer offers ---------- */
@@ -3193,6 +3531,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     renderOffer();
     renderPkStrip();
     renderPkOffer();
+    renderSponsor();
 
     /* v5: 한 화면 선수 육성 4버튼 — 부상 중엔 고강도 훈련 잠금, 재활만 열림 */
     els.trShoot.textContent = state.shoot;
@@ -3436,6 +3775,9 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
   var keeperReadSide = null; // 이번 슛에서 키퍼가 미리 읽어둔 코스
   var keeperReadShown = false;
   var READ_DELAY_MS = 220;   // 차징 시작 후 키퍼가 읽고 먼저 몸을 날리는 시점
+  /* v11: 키퍼 텔레그래프 글린트 — 커밋 직전 다이빙 방향을 살짝 반짝 */
+  var keeperPlanSide = null;
+  var keeperTellShown = false;
 
   function applyKeeperLook(club) {
     try {
@@ -3491,7 +3833,9 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
 
   function defaultAimPoint() {
     /* v6: 하단 버튼 자동 조준은 '약간 치우친 코스'만 찍는다.
-       진짜 빈 구석(스위트 스팟)·특수 슛 각도는 골대를 직접 조준해야 나온다. */
+       진짜 빈 구석(스위트 스팟)·특수 슛 각도는 골대를 직접 조준해야 나온다.
+       v11: 수비벽이 있으면 벽 바깥쪽으로 살짝 더 치우치게 조준한다. */
+    if (shotCfg && shotCfg.wall) return { x: openSide() < 0 ? 152 : 208, y: 24 };
     return { x: openSide() < 0 ? 163 : 197, y: 27 };
   }
 
@@ -3550,6 +3894,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     var guessDelay = Math.max(0.95, 2.6 - ci * 0.09);
     var pk = !!(shotCtx && shotCtx.mode === "pk");
     var wx = upcomingWx || WEATHERS.sun; /* v10: 경기장 날씨/컨디션 */
+    /* v11: 하드 리그(프리미어리그 이상) 리그 경기 — 자유투 수비벽 4인 */
+    var wall = !isCup && !pk && ci >= 8;
     if (state.hard) { kMul *= 1.24; goodW *= 0.94; goldW *= 0.92; half *= 0.94; guessDelay /= 1.15; }
     if (isCup) {
       var r = shotCtx.round;
@@ -3622,7 +3968,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       isCup: !!isCup,
       derby: derby,
       pk: pk,
-      weather: wx
+      weather: wx,
+      wall: wall
     };
   }
 
@@ -3632,6 +3979,53 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
   var trailPts = [];
   var fxRunning = false;
   var freezeUntil = 0;
+  /* v11: 날씨 앰비언트 파티클 (비 · 강풍 · 야간 불빛) */
+  var ambientOn = false;
+  var wxParts = [];
+  var wxPartsFor = "";
+  function prefersReduced() {
+    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
+  }
+  function ambientWanted() {
+    if (prefersReduced()) return false;
+    if (!upcomingWx || upcomingWx.id === "sun") return false;
+    if (!els.panePlay || els.panePlay.hidden) return false;
+    if (document.hidden) return false;
+    return true;
+  }
+  function seedWxParts() {
+    var rect = els.fieldStage.getBoundingClientRect();
+    var w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+    var id = upcomingWx ? upcomingWx.id : "sun";
+    wxPartsFor = id;
+    wxParts = [];
+    var i;
+    if (id === "rain") {
+      for (i = 0; i < 34; i++) {
+        wxParts.push({ k: "drop", x: Math.random() * (w + 60) - 30, y: Math.random() * h, sp: 520 + Math.random() * 320, len: 9 + Math.random() * 9, sw: 10 + Math.random() * 14, a: 0.35 + Math.random() * 0.35 });
+      }
+      for (i = 0; i < 6; i++) {
+        wxParts.push({ k: "splash", x: Math.random() * w, y: h - 4 - Math.random() * 10, life: Math.random() * 0.5, max: 0.45 + Math.random() * 0.25, r: 3 + Math.random() * 4 });
+      }
+    } else if (id === "wind") {
+      for (i = 0; i < 9; i++) {
+        wxParts.push({ k: "gust", x: Math.random() * w, y: 16 + Math.random() * (h - 40), sp: 190 + Math.random() * 170, len: 26 + Math.random() * 36, amp: 3 + Math.random() * 5, ph: Math.random() * 6.28, a: 0.14 + Math.random() * 0.2 });
+      }
+      for (i = 0; i < 5; i++) {
+        wxParts.push({ k: "leaf", x: Math.random() * w, y: 20 + Math.random() * (h - 60), sp: 120 + Math.random() * 90, ph: Math.random() * 6.28, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 5, s: 2.2 + Math.random() * 2 });
+      }
+    } else if (id === "night") {
+      for (i = 0; i < 16; i++) {
+        wxParts.push({ k: "mote", x: Math.random() * w, y: 14 + Math.random() * (h - 50), vx: (Math.random() - 0.5) * 10, vy: -4 - Math.random() * 9, ph: Math.random() * 6.28, fq: 1.4 + Math.random() * 1.8, r: 1.1 + Math.random() * 1.6, a: 0.3 + Math.random() * 0.45 });
+      }
+    }
+  }
+  function syncWeatherFx() {
+    ambientOn = ambientWanted();
+    if (!ambientOn) { wxParts = []; wxPartsFor = ""; return; }
+    if (wxPartsFor !== (upcomingWx ? upcomingWx.id : "sun") || !wxParts.length) seedWxParts();
+    ensureFxLoop();
+  }
 
   function resizeFx() {
     var rect = els.fieldStage.getBoundingClientRect();
@@ -3639,6 +4033,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.fxCanvas.width = Math.max(1, Math.round(rect.width * dpr));
     els.fxCanvas.height = Math.max(1, Math.round(rect.height * dpr));
     fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (ambientOn) seedWxParts();
   }
 
   /* v4: goal SVG is zoomed (viewBox x 94..266) and letterboxed by preserveAspectRatio="meet" */
@@ -3716,18 +4111,98 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       var dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       var rect = els.fieldStage.getBoundingClientRect();
-      fxCtx.clearRect(0, 0, rect.width, rect.height);
+      var W = rect.width, H = rect.height;
+      fxCtx.clearRect(0, 0, W, H);
 
-      // Draw glowing comet trail
+      /* v11: 날씨 앰비언트 파티클 (비 · 강풍 · 야간 불빛) */
+      if (ambientOn) {
+        if (!wxParts.length || wxPartsFor !== (upcomingWx ? upcomingWx.id : "sun")) seedWxParts();
+        for (var wi = 0; wi < wxParts.length; wi++) {
+          var wp = wxParts[wi];
+          if (wp.k === "drop") {
+            wp.x -= wp.sw * dt; wp.y += wp.sp * dt;
+            if (wp.y > H + 12) { wp.y = -14; wp.x = Math.random() * (W + 60) - 10; }
+            if (wp.x < -20) wp.x += W + 40;
+            fxCtx.beginPath();
+            fxCtx.moveTo(wp.x, wp.y);
+            fxCtx.lineTo(wp.x - wp.sw * 0.035, wp.y - wp.len);
+            fxCtx.strokeStyle = "rgba(186, 228, 255, " + wp.a.toFixed(2) + ")";
+            fxCtx.lineWidth = 1.25;
+            fxCtx.lineCap = "round";
+            fxCtx.stroke();
+          } else if (wp.k === "splash") {
+            wp.life += dt;
+            if (wp.life >= wp.max) { wp.life = 0; wp.x = Math.random() * W; wp.y = H - 4 - Math.random() * 10; }
+            var sr = wp.life / wp.max;
+            fxCtx.beginPath();
+            fxCtx.ellipse(wp.x, wp.y, wp.r * (0.5 + sr), wp.r * 0.4 * (0.5 + sr), 0, 0, Math.PI * 2);
+            fxCtx.strokeStyle = "rgba(200, 238, 255, " + ((1 - sr) * 0.5).toFixed(2) + ")";
+            fxCtx.lineWidth = 1.1;
+            fxCtx.stroke();
+          } else if (wp.k === "gust") {
+            wp.x += wp.sp * dt;
+            if (wp.x > W + wp.len) { wp.x = -wp.len - Math.random() * 30; wp.y = 16 + Math.random() * (H - 40); }
+            wp.ph += dt * 2.2;
+            var gy = wp.y + Math.sin(wp.ph) * wp.amp;
+            fxCtx.beginPath();
+            fxCtx.moveTo(wp.x, gy);
+            fxCtx.quadraticCurveTo(wp.x + wp.len * 0.5, gy - 5, wp.x + wp.len, gy);
+            fxCtx.strokeStyle = "rgba(212, 255, 240, " + wp.a.toFixed(2) + ")";
+            fxCtx.lineWidth = 1.4;
+            fxCtx.lineCap = "round";
+            fxCtx.stroke();
+          } else if (wp.k === "leaf") {
+            wp.x += wp.sp * dt; wp.y += Math.sin(wp.x * 0.04 + wp.ph) * 18 * dt; wp.rot += wp.vr * dt;
+            if (wp.x > W + 10) { wp.x = -10; wp.y = 20 + Math.random() * (H - 60); }
+            fxCtx.save();
+            fxCtx.translate(wp.x, wp.y); fxCtx.rotate(wp.rot);
+            fxCtx.fillStyle = "rgba(196, 240, 176, 0.55)";
+            fxCtx.fillRect(-wp.s, -wp.s * 0.45, wp.s * 2, wp.s * 0.9);
+            fxCtx.restore();
+          } else if (wp.k === "mote") {
+            wp.ph += dt * wp.fq; wp.x += wp.vx * dt; wp.y += wp.vy * dt;
+            if (wp.y < 6) { wp.y = H - 20 - Math.random() * 20; wp.x = Math.random() * W; }
+            if (wp.x < -6) wp.x = W + 6; else if (wp.x > W + 6) wp.x = -6;
+            var ma = wp.a * (0.55 + 0.45 * Math.sin(wp.ph));
+            if (ma > 0) {
+              fxCtx.beginPath();
+              fxCtx.arc(wp.x, wp.y, wp.r, 0, Math.PI * 2);
+              fxCtx.fillStyle = "rgba(255, 226, 140, " + ma.toFixed(2) + ")";
+              fxCtx.fill();
+            }
+          }
+        }
+      }
+
+      // Draw glowing comet trail (v11: 리본 스트로크 + 화이트 코어)
       for (var t = trailPts.length - 1; t >= 0; t--) {
         var tp = trailPts[t];
         tp.life += dt;
         var ratio = 1 - tp.life / tp.maxLife;
         if (ratio <= 0) { trailPts.splice(t, 1); continue; }
-        fxCtx.beginPath();
-        fxCtx.arc(tp.x, tp.y, tp.r * ratio, 0, Math.PI * 2);
-        fxCtx.fillStyle = tp.color.replace("ALPHA", String((ratio * 0.72).toFixed(2)));
-        fxCtx.fill();
+        var alphaCol = tp.color.replace("ALPHA", String((ratio * 0.72).toFixed(2)));
+        if (tp.px !== undefined) {
+          fxCtx.beginPath();
+          fxCtx.moveTo(tp.px, tp.py);
+          fxCtx.lineTo(tp.x, tp.y);
+          fxCtx.lineCap = "round";
+          fxCtx.lineWidth = Math.max(0.7, tp.r * ratio * 1.85);
+          fxCtx.strokeStyle = alphaCol;
+          fxCtx.stroke();
+          if (tp.core) {
+            fxCtx.beginPath();
+            fxCtx.moveTo(tp.px, tp.py);
+            fxCtx.lineTo(tp.x, tp.y);
+            fxCtx.lineWidth = Math.max(0.5, tp.r * ratio * 0.7);
+            fxCtx.strokeStyle = tp.core.replace("ALPHA", String((ratio * 0.85).toFixed(2)));
+            fxCtx.stroke();
+          }
+        } else {
+          fxCtx.beginPath();
+          fxCtx.arc(tp.x, tp.y, tp.r * ratio, 0, Math.PI * 2);
+          fxCtx.fillStyle = alphaCol;
+          fxCtx.fill();
+        }
       }
 
       // Draw rings, sparks & confetti
@@ -3762,7 +4237,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
         fxCtx.restore();
       }
 
-      if (particles.length > 0 || trailPts.length > 0) {
+      if (particles.length > 0 || trailPts.length > 0 || (ambientOn && wxParts.length > 0)) {
         requestAnimationFrame(step);
       } else {
         fxRunning = false;
@@ -3772,8 +4247,44 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
   }
 
   function showToast(text) {
-    els.statToast.textContent = text;
+    if (els.statToastMain) els.statToastMain.textContent = text;
+    else els.statToast.textContent = text;
+    if (els.shotQuality) { els.shotQuality.hidden = true; els.shotQuality.innerHTML = ""; }
     els.statToast.className = "stat-toast";
+    void els.statToast.offsetWidth;
+    els.statToast.classList.add("pop");
+  }
+
+  /* v11: 골 결과 배너 안 슛 품질 미터 (파워 · 구석 정확도 · 콤보 보너스) */
+  function showShotQuality(info, isGoal) {
+    if (!isGoal || !els.shotQuality || !els.statToastMain) return;
+    var spots = [SWEETS.left, SWEETS.center, SWEETS.right];
+    var best = 999;
+    for (var i = 0; i < spots.length; i++) {
+      var dx = info.tx - spots[i].x, dy = info.ty - spots[i].y;
+      var dd = Math.sqrt(dx * dx + dy * dy);
+      if (dd < best) best = dd;
+    }
+    var acc = info.special ? 100 : Math.max(20, Math.min(100, Math.round(100 - best * 2.2)));
+    var pow = Math.max(0, Math.min(100, Math.round(info.power || 0)));
+    var s = state.streak;
+    var combo = s >= 2 ? ("×" + s) : "—";
+    var milestone = (s === 3 || s === 5 || s === 8 || s === 10 || (s > 10 && s % 5 === 0));
+    var chips = [
+      { ic: "⚡", k: "파워", v: pow + "%", hot: pow >= 70 },
+      { ic: "🎯", k: "구석", v: acc + "%", hot: acc >= 80 },
+      { ic: "🔥", k: "콤보", v: combo + (milestone ? "✦" : ""), hot: s >= 2 }
+    ];
+    els.shotQuality.innerHTML = "";
+    chips.forEach(function (c) {
+      var sp = document.createElement("span");
+      sp.className = "sq-chip" + (c.hot ? " hot" : "");
+      sp.textContent = c.ic + " " + c.k + " " + c.v;
+      els.shotQuality.appendChild(sp);
+    });
+    els.shotQuality.hidden = false;
+    els.statToast.classList.add("has-quality");
+    els.statToast.classList.remove("pop");
     void els.statToast.offsetWidth;
     els.statToast.classList.add("pop");
   }
@@ -3801,7 +4312,24 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.flashOverlay.classList.add("flash");
   }
 
-  /* ---------- keeper ---------- */
+  /* ---------- keeper (v11: 텔레그래프 글린트) ---------- */
+  function planKeeperSide() {
+    var aimSide = aimPoint.x < 170 ? -1 : aimPoint.x > 190 ? 1 : (Math.random() < 0.5 ? -1 : 1);
+    /* v6: 리그가 높을수록 키퍼의 눈치가 빨라진다 */
+    var eyeP = Math.min(0.92, 0.52 + shotCfg.ci * 0.02 + (state.hard ? 0.05 : 0));
+    return Math.random() < eyeP ? aimSide : (aimSide === 1 ? -1 : 1);
+  }
+  function glintTell(side, readMode) {
+    if (!els.gkGlint) return;
+    var gx = side < 0 ? 136 : side > 0 ? 224 : 180;
+    var gy = side === 0 ? 18 : 27;
+    els.gkGlint.setAttribute("transform", "translate(" + gx + "," + gy + ")");
+    els.gkGlint.classList.remove("flash", "read");
+    void els.gkGlint.getBoundingClientRect();
+    if (readMode) els.gkGlint.classList.add("read");
+    els.gkGlint.classList.add("flash");
+    try { beep(readMode ? 1568 : 1175, 0.05, "sine"); } catch (e) {}
+  }
   function updateKeeper(dt, now) {
     if (keeperState !== "patrol") return;
     keeperX += keeperDir * shotCfg.patrolSpeed * dt;
@@ -3811,6 +4339,20 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     var bobY = Math.sin(keeperPhase) * 2.2;
     var lean = keeperDir * 5;
     els.keeper.setAttribute("transform", "translate(" + keeperX.toFixed(1) + ", " + (42 + bobY).toFixed(1) + ") rotate(" + lean + ")");
+    /* v11: 커밋 직전(~165ms)에 다이빙 방향을 글린트로 살짝 알려준다 */
+    if (charging && !keeperTellShown) {
+      var readWill = keeperReadSide !== null && !keeperReadShown;
+      var tRemain = readWill ? (READ_DELAY_MS - (now - chargeT0)) : (shotCfg.guessDelay * 1000 - (now - chargeT0));
+      if (tRemain <= 165 && tRemain > 0) {
+        keeperTellShown = true;
+        if (readWill) {
+          glintTell(keeperReadSide, true);
+        } else {
+          if (keeperPlanSide === null) keeperPlanSide = planKeeperSide();
+          glintTell(keeperPlanSide, false);
+        }
+      }
+    }
     /* v6: 같은 코스를 또 노리면 키퍼가 읽고 먼저 몸을 날린다 */
     if (charging && keeperReadSide !== null && !keeperReadShown && now - chargeT0 > READ_DELAY_MS) {
       keeperReadShown = true;
@@ -3827,11 +4369,10 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     keeperState = "commit";
     if (side === -1 || side === 0 || side === 1) {
       keeperGuessSide = side;
+    } else if (keeperPlanSide !== null) {
+      keeperGuessSide = keeperPlanSide;   /* v11: 글린트로 미리 알려준 예측 방향 사용 */
     } else {
-      var aimSide = aimPoint.x < 170 ? -1 : aimPoint.x > 190 ? 1 : (Math.random() < 0.5 ? -1 : 1);
-      /* v6: 리그가 높을수록 키퍼의 눈치가 빨라진다 */
-      var eyeP = Math.min(0.92, 0.52 + shotCfg.ci * 0.02 + (state.hard ? 0.05 : 0));
-      keeperGuessSide = Math.random() < eyeP ? aimSide : (aimSide === 1 ? -1 : 1);
+      keeperGuessSide = planKeeperSide();
     }
     keeperCommitX = keeperGuessSide < 0 ? 128 : keeperGuessSide > 0 ? 232 : 180;
     els.keeper.classList.add("dive");
@@ -3950,6 +4491,11 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.fieldStage.classList.add("aiming");
     els.fieldStage.classList.toggle("clutch", shotCfg.clutch);
     els.fieldStage.classList.toggle("derby", !!shotCfg.derby);
+    /* v11: 수비벽 표시 · 글린트/텔레그래프 상태 리셋 */
+    if (els.defWall) { els.defWall.classList.remove("hit"); els.defWall.classList.toggle("show", !!shotCfg.wall); }
+    if (els.gkGlint) els.gkGlint.classList.remove("flash", "read");
+    keeperPlanSide = null;
+    keeperTellShown = false;
     els.goalSvg.classList.add("enabled", "spots-on");
     els.goalSvg.classList.remove("slowmo");
     els.goalWrap.classList.remove("zoom-punch");
@@ -4003,6 +4549,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
 
     var laneTxt = shotCfg.randomLane ? " 골드 존 위치 랜덤!" : "";
     var wxTxt = shotCfg.weather && shotCfg.weather.id !== "sun" ? " " + shotCfg.weather.icon + " " + shotCfg.weather.name + " 경기!" : "";
+    var wallTxt = shotCfg.wall ? " 🧱 수비벽!" : "";
     if (isPk) {
       els.shotTitle.textContent = "🥇 승부차기 " + (pkStreak + 1) + "번째 킥! 골드에서 떼거나 한 번 더 탭!";
       els.commentary.textContent = "🥇 승부차기 서든데스 " + (pkStreak + 1) + "/3 — 넣으면 연속 " + (pkStreak + 1) + "성공! 실패하면 즉시 종료!" + laneTxt + wxTxt;
@@ -4016,8 +4563,10 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     } else {
       els.shotTitle.textContent = "🎯 골드일 때 떼기 · 한 번 더 탭!";
       els.commentary.textContent = (shotCfg.clutch
-        ? "🔥 클러치 찬스! 골키퍼(" + club.gkn + ")를 속여라!" + laneTxt
-        : "🏟️ " + club.name + " 골키퍼(" + club.gkn + ") — 빈 구석은 골대를 직접 조준!" + laneTxt) + wxTxt;
+        ? "🔥 클러치 찬스! 골키퍼(" + club.gkn + ")를 속여라!" + laneTxt + wallTxt
+        : (shotCfg.wall
+          ? "🧱 수비벽! 골드 슛은 벽 위로, 아니면 구석!" + laneTxt
+          : "🏟️ " + club.name + " 골키퍼(" + club.gkn + ") — 빈 구석은 골대를 직접 조준!" + laneTxt)) + wxTxt;
     }
     els.shotHint.textContent = "게이지가 골드에 들어오면 손을 떼거나 한 번 더 탭하면 발사!";
     els.shotHint.classList.remove("warn");
@@ -4124,6 +4673,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.trajPath.setAttribute("opacity", "0");
     els.clutchChip.classList.remove("show");
     els.keeperTell.setAttribute("opacity", "0");
+    if (els.gkGlint) els.gkGlint.classList.remove("flash", "read");
+    if (els.defWall) els.defWall.classList.remove("hit");
     ["left", "center", "right"].forEach(function (k) { if (els.spots[k]) els.spots[k].classList.remove("hot"); });
     els.playerWrap.classList.remove("cheer", "dejected", "player-kick");
     els.keeper.classList.remove("beaten");
@@ -4165,9 +4716,12 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     var d = Math.abs(tx - kx);
     var woodBand = !perfect && (tx < 117 || tx > 243);
     var barBand = !perfect && ty <= 12;
+    /* v11: 자유투 수비벽 — 중앙 낮은 슛은 막힌다 (골드 슛은 벽 위로 넘어간다) */
+    var inWall = !!(cfg.wall && !weak && !perfect && tx > 164 && tx < 196 && ty >= 25);
     var outcome;
     if (woodBand) outcome = Math.random() < Math.max(0.22, 0.42 - cfg.ci * 0.012) ? "postIn" : "postOut";
     else if (barBand) outcome = Math.random() < 0.62 ? "barOut" : "goal";
+    else if (inWall) outcome = "wall";
     else if (weak) outcome = "save";
     else if (d < effR) outcome = "save";
     else if (d < effR + 8) outcome = "fingertip";
@@ -4185,6 +4739,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       endX = tx < 117 ? 112 : 248;
     } else if (outcome === "postIn") {
       endX = tx < 117 ? 122 : 238;
+    } else if (outcome === "wall") {
+      endX = Math.max(160, Math.min(200, tx)); endY = 57;
     } else if (outcome === "barOut") {
       endX = tx; endY = 8;
     }
@@ -4204,18 +4760,20 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       keeperX = ktx;
     }
 
-    var ctrlX, ctrlY, rotMax, trailColor, trailR, trailLife;
+    var ctrlX, ctrlY, rotMax, trailColor, trailR, trailLife, trailCore = null;
     if (special) {
       var sp = SPECIALS[special];
-      ctrlX = sp.ctrlX; ctrlY = sp.ctrlY; rotMax = sp.rot; trailColor = sp.trail; trailR = 11; trailLife = 0.36;
+      ctrlX = sp.ctrlX; ctrlY = sp.ctrlY; rotMax = sp.rot; trailColor = sp.trail; trailR = 12; trailLife = 0.4;
+      trailCore = "rgba(255, 255, 255, ALPHA)";
     } else if (perfect) {
       ctrlX = zone === "left" ? tx - 36 : zone === "right" ? tx + 36 : 180; ctrlY = 42; rotMax = 720;
-      trailColor = "rgba(255, 209, 102, ALPHA)"; trailR = 9; trailLife = 0.28;
+      trailColor = "rgba(255, 209, 102, ALPHA)"; trailR = 10; trailLife = 0.32;
+      trailCore = "rgba(255, 255, 255, ALPHA)";
     } else if (weak) {
       ctrlX = tx; ctrlY = 70; rotMax = 220; trailColor = "rgba(255, 255, 255, ALPHA)"; trailR = 5; trailLife = 0.16;
     } else {
       ctrlX = tx + (tx < 180 ? -20 : tx > 180 ? 20 : 0); ctrlY = 50; rotMax = 520;
-      trailColor = "rgba(255, 255, 255, ALPHA)"; trailR = 6.5; trailLife = 0.2;
+      trailColor = "rgba(255, 255, 255, ALPHA)"; trailR = 7; trailLife = 0.23;
     }
 
     var info = {
@@ -4238,15 +4796,16 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     spawnBurst(180, 92, ["#6cc47f", "#a3e0a8", "#ffffff"], perfect ? 14 : 8, 80);
     if (perfect) els.goalSvg.classList.add("slowmo");
 
-    var HITSTOP_KICK = perfect ? 96 : (cfg.derby ? 88 : 80);
+    var HITSTOP_KICK = perfect ? 108 : (cfg.derby ? 92 : 82);
     var kickTime = performance.now();
-    var freezeAtHit = outcome === "save" ? 80 : (outcome === "postOut" || outcome === "barOut") ? 95 : (perfect ? 130 : (cfg.derby ? 120 : 110));
+    var freezeAtHit = outcome === "wall" ? 74 : outcome === "save" ? 82 : (outcome === "postOut" || outcome === "barOut") ? 100 : (perfect ? 148 : (cfg.derby ? 128 : 114));
 
     setTimeout(function () {
       if (myFlight !== flightId) return;
       requestAnimationFrame(step);
     }, HITSTOP_KICK);
 
+    var prevTrail = null;
     function step(now) {
       if (myFlight !== flightId) return;
       var t = Math.min(1, Math.max(0, (now - kickTime - HITSTOP_KICK) / flightMs));
@@ -4260,7 +4819,12 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       els.ballShadow.setAttribute("cy", (95 - e * 46).toFixed(1));
       els.ballShadow.setAttribute("rx", (9 - e * 4).toFixed(1));
       var cp = svgToCanvasPt(bx, by);
-      trailPts.push({ x: cp.x, y: cp.y, r: trailR, life: 0, maxLife: trailLife, color: trailColor });
+      trailPts.push({
+        x: cp.x, y: cp.y,
+        px: prevTrail ? prevTrail.x : cp.x, py: prevTrail ? prevTrail.y : cp.y,
+        r: trailR, life: 0, maxLife: trailLife, color: trailColor, core: trailCore
+      });
+      prevTrail = cp;
       ensureFxLoop();
       if (special === "rocket") spawnSparks(cp, 2);
       else if (perfect && t > 0.2 && Math.random() < 0.5) spawnSparks(cp, 1);
@@ -4286,12 +4850,21 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
         spawnRing(ap.x, ap.y, "#ffe9a8", 10, 46, 0.45);
         spawnSparks({ x: ap.x, y: ap.y }, 14);
         els.ballShadow.setAttribute("opacity", "0");
+      } else if (info.outcome === "wall") {
+        spawnRing(ap.x, ap.y, "#cfd9dc", 8, 32, 0.3);
+        spawnSparks({ x: ap.x, y: ap.y }, 10);
+        els.ballShadow.setAttribute("opacity", "0");
+        if (els.defWall) {
+          els.defWall.classList.remove("hit");
+          void els.defWall.getBoundingClientRect();
+          els.defWall.classList.add("hit");
+        }
       } else {
         spawnRing(ap.x, ap.y, info.perfect ? "#ffd166" : "#ffffff", 12, 52, 0.34);
       }
       setTimeout(function () {
         if (myFlight !== flightId) return;
-        if (info.outcome === "postOut" || info.outcome === "barOut" || info.outcome === "save") reboundOut(info, myFlight);
+        if (info.outcome === "postOut" || info.outcome === "barOut" || info.outcome === "save" || info.outcome === "wall") reboundOut(info, myFlight);
         finishShot(info.outcome, info);
       }, freezeAtHit);
     }
@@ -4347,6 +4920,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.goalWrap.classList.add("zoom-punch");
     sfxGoal(!!info.perfect);
     sfxCheer(big || nightWx);
+    sfxNetRipple();
+    sfxCrowdSwell(big || nightWx);
     vibrate(info.perfect ? [35, 30, 90] : (derbyHit ? [30, 25, 70] : [25, 25, 45]));
     var colors = info.perfect ? ["#ffd166", "#fff3b0", "#ffffff", "#ff6b6b"] : (derbyHit ? ["#ffd166", "#ff6b6b", "#ffffff", "#ffef9a"] : ["#ffffff", "#ffd166", "#4cc9f0"]);
     spawnBurst(info.endX, info.endY, colors, info.perfect ? 46 : (derbyHit ? 36 : 26), info.perfect ? 190 : (derbyHit ? 170 : 145));
@@ -4363,6 +4938,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     if (ctx.mode === "league") finishLeagueShot(outcome, isGoal, info);
     else if (ctx.mode === "pk") finishPkShot(outcome, isGoal, info, ctx);
     else finishCupShot(outcome, isGoal, info, ctx);
+    /* v11: 골 결과 배너 안 슛 품질 미터 (파워 · 구석 정확도 · 콤보 보너스) */
+    if (isGoal) showShotQuality(info, isGoal);
     shotAnimating = false;
     els.goalSvg.classList.remove("slowmo");
     els.goalWrap.classList.remove("zoom-punch");
@@ -4404,6 +4981,9 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       els.keeper.setAttribute("transform", "translate(180, 42) rotate(0)");
       els.keeperTell.setAttribute("opacity", "0");
       els.keeperTell.classList.remove("read");
+      if (els.defWall) els.defWall.classList.remove("show", "hit");
+      /* v11: 게이지가 접히며 스폰서 스트립이 다시 보일 때 완료 플래시 */
+      if (sponsorJustDone) { sponsorJustDone = false; sponsorFlash(); }
       requestAnimationFrame(resizeFx);
     }, 760);
     /* v10: 결과 연출이 끝난 뒤 다음 경기 날씨를 새로 추첨 */
@@ -4524,6 +5104,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       /* v10: 날씨 골 보상 — 비/강풍은 확률로 보너스 골 +1 */
       weatherGoalBonus(true);
       applyStreakBonus();
+      /* v11: 스폰서 계약 미션 진행 */
+      updateSponsor(true, info);
       showCeremony(ceremonyForGoal(info));
     } else {
       state.streak = 0;
@@ -4549,6 +5131,12 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
         showBanner("크로스바 강타!! 아웃 😱", "save", "아쉽다! 다음 찬스!" + dipNote);
         els.commentary.textContent = "😱 크로스바 강타!! 골대 위로 튕겨 나왔다... 조금만 더 낮게!" + dipNote;
         pushLog("PK 실축 (크로스바 아웃)" + dipNote);
+      } else if (outcome === "wall") {
+        sfxSave();
+        vibrate([28, 22, 48]);
+        showBanner("🧱 수비벽에 막혔다!", "save", "골드 슛은 벽 위로! 구석을 노려라" + dipNote);
+        els.commentary.textContent = "🧱 수비벽에 막혔다! 골드 슛(벽 위로 넘기기)이나 왼쪽·오른쪽 구석을 직접 노려라!" + dipNote;
+        pushLog("🧱 수비벽에 막힘 (실축)" + dipNote);
       } else if (info.weak) {
         sfxSave();
         vibrate(45);
@@ -4623,6 +5211,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       if (info.perfect) state.shots.perfect += 1;
       if (info.special) state.shots[info.special] += 1;
       applyStreakBonus();
+      updateSponsor(true, info);
       showCeremony(ceremonyForGoal(info));
 
       cupRound = ctx.round + 1;
@@ -4726,6 +5315,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
         showBanner("🥇 " + pkStreak + "/3 성공!", "goal", leftN === 1 ? "마지막 킥!" : leftN + "번 남음");
         showCeremony([{ text: "🥇 승부차기 " + pkStreak + "/3 성공!", tone: "special" }]);
       }
+      updateSponsor(true, info);
     } else {
       /* 실패 → 즉시 종료 */
       var why = outcome === "postOut" ? "포스트 강타" : outcome === "barOut" ? "크로스바 아웃"
@@ -4780,6 +5370,12 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     pkStreak = 0;
     state.pkWeek = -1;
     state.duo = { derby: -1, pk: -1 };
+    /* v11: 스폰서 진행도 리셋 (완료 횟수는 커리어 기록처럼 유지) → 새 계약 기준값도 다시 잡는다 */
+    state.sponsor.prog = 0;
+    state.sponsor.season = 0;
+    state.sponsor.active = -1;
+    state.sponsor.base = 0;
+    ensureSponsor();
     shotActive = false;
     shotAnimating = false;
     shotCtx = null;
@@ -4807,6 +5403,10 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.fieldStage.classList.remove("aiming", "clutch", "derby");
     els.goalSvg.classList.remove("enabled", "spots-on", "slowmo");
     showCeremony([]);
+    if (els.defWall) els.defWall.classList.remove("show", "hit");
+    if (els.gkGlint) els.gkGlint.classList.remove("flash", "read");
+    keeperPlanSide = null;
+    keeperTellShown = false;
     els.keeper.classList.remove("dive");
     els.aimMarker.setAttribute("opacity", "0");
     els.trajPath.setAttribute("opacity", "0");
@@ -4881,6 +5481,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       /* 탭을 다시 열 때 지난 배너·토스트가 재생되지 않게, 키퍼도 제자리로 */
       els.goalBanner.className = "goal-banner";
       els.statToast.className = "stat-toast";
+      if (els.statToastMain) els.statToastMain.textContent = "슈팅 +3";
+      if (els.shotQuality) { els.shotQuality.hidden = true; els.shotQuality.innerHTML = ""; }
       if (!shotActive && !shotAnimating) {
         els.keeper.classList.remove("dive", "dive-left", "dive-right", "dive-center", "beaten", "reading");
         els.keeper.setAttribute("transform", "translate(180, 42) rotate(0)");
@@ -4888,6 +5490,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       }
       resizeFx();
     }
+    syncWeatherFx();
   }
 
   function openTrophy() {
@@ -4939,6 +5542,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     releaseCharge();
   });
   window.addEventListener("resize", resizeFx);
+  document.addEventListener("visibilitychange", syncWeatherFx);
   document.addEventListener("contextmenu", function (e) {
     if (charging) e.preventDefault();
   });
