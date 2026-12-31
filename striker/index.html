@@ -1559,6 +1559,123 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
   #defWall .wall-d, #defWall.hit .wall-d, #gkGlint.flash, .sponsor-strip.done-flash { animation: none; }
 }
 
+/* ============================================================
+   v12: 수비벽 점프 · 골망 리플 강화 · 골대 스파크 ·
+        빅매치 프레젠테이션 · 커리어 기록 카드 & 시즌 타임라인
+   ============================================================ */
+/* v12: 수비벽 점프 (골드 슛이 벽 위로 넘어갈 때) */
+#defWall.jump .wall-d { animation: wallJump 0.55s cubic-bezier(0.2, 0.85, 0.3, 1) both; }
+#defWall.jump .wall-d.d2 { animation-delay: 0.03s; }
+#defWall.jump .wall-d.d3 { animation-delay: 0.06s; }
+#defWall.jump .wall-d.d4 { animation-delay: 0.09s; }
+@keyframes wallJump {
+  0% { transform: translateY(0); }
+  20% { transform: translateY(-9px); }
+  46% { transform: translateY(-8px); }
+  72% { transform: translateY(-2.5px); }
+  88% { transform: translateY(0.8px); }
+  100% { transform: translateY(0); }
+}
+
+/* v12: 골드 슛 골망 리플 강화 + 골대 프레임 흔들림 */
+.goal-net.ripple-big { animation: netRippleBig 0.68s cubic-bezier(0.16, 0.84, 0.3, 1); transform-origin: center top; }
+@keyframes netRippleBig {
+  0% { transform: scaleY(1) scaleX(1) translateY(0); }
+  14% { transform: scaleY(1.30) scaleX(1.07) translateY(1.5px); }
+  32% { transform: scaleY(0.90) scaleX(0.975) translateY(-1px); }
+  50% { transform: scaleY(1.16) scaleX(1.03) translateY(0.8px); }
+  68% { transform: scaleY(0.95) scaleX(0.99); }
+  84% { transform: scaleY(1.05) scaleX(1.01); }
+  100% { transform: scaleY(1) scaleX(1) translateY(0); }
+}
+#goalFrame.frame-hit { animation: frameHit 0.32s ease-out; }
+@keyframes frameHit {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-1.4px, 0.6px); }
+  45% { transform: translate(1.2px, -0.5px); }
+  70% { transform: translate(-0.6px, 0.2px); }
+}
+
+/* v12: 빅매치 매치 프리뷰 배너 — 해설 자리(하단)를 잠시 덮는 compact 오버레이 */
+.match-preview {
+  display: none; position: absolute; left: 8px; right: 8px; bottom: 6px; z-index: 8;
+  flex-direction: column; justify-content: center; gap: 1px;
+  padding: 3px 10px 4px; border-radius: 12px; pointer-events: none; overflow: hidden;
+  background: linear-gradient(180deg, #3a0c0c, #160505);
+  border: 1.5px solid #ffd166; color: #fff6d6;
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.55), 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+.match-preview.show { display: flex; animation: mpIn 2.35s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.mp-row1 { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; overflow: hidden; min-width: 0; }
+.mp-title { font-family: "Black Han Sans", Jua, Pretendard, sans-serif; font-size: 13px; line-height: 1.1; letter-spacing: 0.01em; flex-shrink: 0; }
+.mp-stars { font-size: 10px; color: #ffd166; letter-spacing: -1px; flex-shrink: 0; }
+.mp-reward { margin-left: auto; flex-shrink: 0; font-family: "Barlow Condensed", Pretendard, sans-serif; font-size: 12px; font-weight: 800; color: #ffd166; }
+.mp-row2 { font-size: 11px; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+.match-preview.tier-cup { background: linear-gradient(180deg, #46340a, #191102); }
+.match-preview.tier-final {
+  background: linear-gradient(180deg, #5e0d12, #240412);
+  border-color: #fff6c2; box-shadow: 0 0 24px rgba(255, 140, 100, 0.8), 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+.match-preview.tier-pk { background: linear-gradient(180deg, #083349, #03131f); border-color: #4cc9f0; color: #e6f9ff; }
+.match-preview.tier-pk .mp-reward { color: #9ef7ff; }
+@keyframes mpIn {
+  0% { opacity: 0; transform: translateY(10px) scale(0.9); }
+  9% { opacity: 1; transform: translateY(0) scale(1.03); }
+  16% { transform: translateY(0) scale(1); }
+  80% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-6px) scale(0.97); }
+}
+.field-stage.bigmatch.tier-cup { border-color: #ffd166; box-shadow: inset 0 0 32px rgba(255, 209, 102, 0.22); }
+.field-stage.bigmatch.tier-pk { border-color: #4cc9f0; box-shadow: inset 0 0 32px rgba(76, 201, 240, 0.28); }
+.field-stage.bigmatch.tier-final { border-color: #fff6c2; box-shadow: inset 0 0 46px rgba(255, 90, 70, 0.42); animation: finalGlow 0.95s ease-in-out infinite; }
+@keyframes finalGlow { 0%, 100% { border-color: #fff6c2; } 50% { border-color: #ff8a6b; } }
+
+/* v12: 키보드 포커스 가시성 */
+button:focus-visible, a:focus-visible { outline: 3px solid #fff6c2; outline-offset: 2px; }
+
+/* v12: 커리어 기록 카드 (2x2) */
+.rec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.rec-card {
+  min-width: 0; background: rgba(9, 32, 18, 0.62); border: 1.5px solid var(--chalk-soft);
+  border-radius: 13px; padding: 8px 10px 9px; display: flex; flex-direction: column; gap: 5px;
+}
+.rc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
+.rc-label { font-size: 11.5px; font-weight: 800; opacity: 0.94; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-val { font-family: "Barlow Condensed", Pretendard, sans-serif; font-size: 18px; font-weight: 800; color: #ffd166; line-height: 1; white-space: nowrap; flex-shrink: 0; }
+.rc-track { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+.rc-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #2bb673, #ffd166); transition: width 0.3s ease; }
+.rc-sub { font-size: 10.5px; font-weight: 700; line-height: 1.28; color: #e9fff2; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* v12: 시즌 타임라인 */
+.hist-card {
+  background: rgba(9, 32, 18, 0.62); border: 1.5px solid var(--chalk-soft); border-radius: 14px;
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
+}
+.hist-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; }
+.hist-count { font-family: "Barlow Condensed", Pretendard, sans-serif; font-size: 13px; font-weight: 800; color: #ffd166; white-space: nowrap; }
+.hist-list { display: flex; flex-direction: column; gap: 6px; }
+.hist-row {
+  border-radius: 11px; padding: 6px 8px 7px; background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14); display: flex; flex-direction: column; gap: 4px; min-width: 0;
+}
+.hist-row.cur { border-color: rgba(255, 209, 102, 0.65); background: rgba(255, 209, 102, 0.12); }
+.hist-l1 { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; }
+.hist-age { font-size: 12px; font-weight: 800; color: #ffd166; flex-shrink: 0; }
+.hist-club { font-size: 11.5px; font-weight: 700; opacity: 0.92; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hist-marks { margin-left: auto; font-size: 11px; font-weight: 800; flex-shrink: 0; letter-spacing: -0.2px; }
+.hist-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.hchip {
+  font-size: 10.5px; font-weight: 800; line-height: 1.25; padding: 1px 6px 2px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #f2fff7;
+  white-space: nowrap; font-family: "Barlow Condensed", Pretendard, sans-serif;
+}
+.hist-note { font-size: 11px; font-weight: 700; line-height: 1.4; color: #e9fff2; opacity: 0.9; padding: 2px 2px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  #defWall.jump .wall-d, .goal-net.ripple-big, #goalFrame.frame-hit, .field-stage.bigmatch.tier-final { animation: none; }
+  .match-preview.show { animation: none; }
+}
+
 </style>
 </head>
 <body>
@@ -1908,6 +2025,11 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
         </div>
         <div class="commentary" id="commentary">17세 유스의 첫 주! 슛! 버튼을 누르면 게이지가 나타나요.</div>
         <span class="clutch-chip field-clutch" id="clutchChip">🔥 클러치 샷</span>
+        <!-- v12: 빅매치 매치 프리뷰 배너 (더비 · 챔스/월드컵 · 승부차기 마지막 킥) -->
+        <div class="match-preview" id="matchPreview" aria-live="polite">
+          <div class="mp-row1"><b class="mp-title" id="mpTitle">🔥 더비 매치</b><span class="mp-stars" id="mpStars">★★☆</span><span class="mp-reward" id="mpReward">보상 ×2</span></div>
+          <div class="mp-row2" id="mpOpp">vs 라이벌</div>
+        </div>
       </div>
 
       <!-- v11: 주간 스폰서·계약 미션 스트립 -->
@@ -1986,6 +2108,30 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
         <div class="stat-chip"><div class="sk">시야/패스</div><div class="sv" id="sVision">44</div><div class="sk-track"><div class="sk-fill" id="sVisionFill"></div></div></div>
       </div>
 
+      <!-- v12: 커리어 기록 카드 (최고 몸값 · 최다 연속 골 · 더비 전적 · 스폰서 보너스) -->
+      <div class="rec-grid" id="recGrid" aria-label="커리어 기록 카드">
+        <div class="rec-card">
+          <div class="rc-top"><span class="rc-label">💰 최고 몸값</span><b class="rc-val" id="recValueVal">0.1억</b></div>
+          <div class="rc-track"><div class="rc-fill" id="recValueFill"></div></div>
+          <div class="rc-sub" id="recValueSub">다음 목표 100억</div>
+        </div>
+        <div class="rec-card">
+          <div class="rc-top"><span class="rc-label">🔥 최다 연속 골</span><b class="rc-val" id="recStreakVal">0연속</b></div>
+          <div class="rc-track"><div class="rc-fill" id="recStreakFill"></div></div>
+          <div class="rc-sub" id="recStreakSub">다음 목표 3연속 골</div>
+        </div>
+        <div class="rec-card">
+          <div class="rc-top"><span class="rc-label">⚔️ 더비 전적</span><b class="rc-val" id="recDerbyVal">0승</b></div>
+          <div class="rc-track"><div class="rc-fill" id="recDerbyFill"></div></div>
+          <div class="rc-sub" id="recDerbySub">몸값 +0% / 최대 +10%</div>
+        </div>
+        <div class="rec-card">
+          <div class="rc-top"><span class="rc-label">📋 스폰서 보너스</span><b class="rc-val" id="recSponsorVal">0회</b></div>
+          <div class="rc-track"><div class="rc-fill" id="recSponsorFill"></div></div>
+          <div class="rc-sub" id="recSponsorSub">몸값 +0% / 최대 +20%</div>
+        </div>
+      </div>
+
       <div class="meta-cards">
         <div class="mini-card" id="seasonCard">
           <div class="mc-top">
@@ -2002,6 +2148,12 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
           </div>
           <div class="mc-sub" id="trophySub">리그 우승 0회 · 챔스 0회 · 월드컵 0회</div>
         </button>
+      </div>
+
+      <!-- v12: 시즌별 주요 기록 타임라인 -->
+      <div class="hist-card" id="histCard">
+        <div class="hist-head"><span>📜 커리어 타임라인</span><span class="hist-count" id="histCount">0시즌 완료</span></div>
+        <div class="hist-list" id="histList"></div>
       </div>
 
       <div class="cup-card" id="cupCard">
@@ -2162,6 +2314,15 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
   var CLUB_K1 = 4, CLUB_BUNDES = 6, CLUB_EPL = 8, CLUB_WC = 11, CLUB_BALLON = 12, CLUB_HALL = 18;
   var CLUB_CWC = 19, CLUB_SBALLON = 20, CLUB_GOAT = 21, CLUB_GALACTICO = 22, CLUB_IMMORTAL = 23, CLUB_GOD = 24;
 
+  /* v12: 빅매치 프리뷰 — 리그 단계별 라이벌 상대 이름 (25단계) */
+  var RIVALS = [
+    "옆 동네 번개 FC", "K5 서부 유나이티드", "K3 북부 스톰", "K리그2 항구 웨이브", "K리그1 수도 킹스",
+    "AFC 동방 드래곤", "분데스리가 뮌헨 레드", "세리에A 밀라노 아주로", "프리미어리그 런던 블루스", "라리가 마드리드 블랑코",
+    "월드클래스 XI 갤럭시", "월드컵 남미 챔피언", "발롱도르 레전드 XI", "축구의 신 판테온", "전설의 아이콘 아틀라스",
+    "불멸의 레전드 타이탄", "역대 최고 XI 오리온", "신화 올림푸스", "레전드 전당 불멸단", "클럽 월드컵 챔피언",
+    "슈퍼 발롱도르 XI", "월드 GOAT 챌린저", "갈락티코스 올스타", "불멸의 전설 군단", "축구의 신 (GOD) 이클립스"
+  ];
+
   /* v6: 리그별 게이지 밸런스 곡선 (ci 0..18 선형 보간) · v10: ci 19..24 확장
      - 하위(0~3):   굿 존 32→28%, 골드 11→9%
      - 중위(4~8):   굿 존 24→19%, 골드 8→6%
@@ -2225,10 +2386,12 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     wxGoals: "os_wx_goals",
     duo: "os_duo",
     /* v11 (new key; missing values default safely — 기존 os_* 키는 그대로 유지) */
-    sponsor: "os_sponsor"
+    sponsor: "os_sponsor",
+    /* v12 (new key; missing values default safely — 기존 os_* 키는 그대로 유지) */
+    history: "os_history"
   };
 
-  var SAVE_KEYS = ["week", "shoot", "pace", "vision", "stamina", "goals", "best", "sound", "injured", "streak", "logs", "clubIdx", "hard", "badges", "sgoals", "smiss", "titles", "shots", "cup", "injuryWeeks", "injuryName", "bestStreak", "derbyWins", "pkWins", "pkWeek", "wxGoals", "duo", "sponsor"];
+  var SAVE_KEYS = ["week", "shoot", "pace", "vision", "stamina", "goals", "best", "sound", "injured", "streak", "logs", "clubIdx", "hard", "badges", "sgoals", "smiss", "titles", "shots", "cup", "injuryWeeks", "injuryName", "bestStreak", "derbyWins", "pkWins", "pkWeek", "wxGoals", "duo", "sponsor", "history"];
 
   var SPECIALS = {
     banana: { name: "감아차기", banner: "감아차기 원더골!! 🍌", comm: "🍌 감아차기 환상 곡선! 골망 구석에 꽂혔다!", trail: "rgba(76, 201, 240, ALPHA)", ctrlX: 46, ctrlY: 28, flight: 340, rot: 900 },
@@ -2239,11 +2402,15 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
   var CUP = {
     ucl: {
       key: "u", seasonKey: "us", winKey: "uw", name: "UEFA 챔피언스리그", unlockIdx: CLUB_EPL,
+      /* v12: 빅매치 프리뷰용 아이콘·약칭·라운드별 상대 */
+      icon: "🏆", short: "챔스", rivals: ["FC 아틀란티스", "노르딕 유나이티드", "레알 솔라리스"],
       rounds: ["8강", "4강", "결승"], rw: [3, 2, 2],
       winBanner: "🏆 챔스 제패!!", winLog: "🏆 UEFA 챔피언스리그 제패!", winComm: "🏆 유럽의 왕좌에 올랐다!! 대륙 최강 등극!"
     },
     wc: {
       key: "w", seasonKey: "ws", winKey: "ww", name: "월드컵", unlockIdx: CLUB_WC,
+      /* v12: 빅매치 프리뷰용 아이콘·약칭·라운드별 상대 */
+      icon: "🌍", short: "월드컵", rivals: ["일본", "브라질", "프랑스", "아르헨티나"],
       rounds: ["16강", "8강", "4강", "결승"], rw: [4, 3, 3],
       winBanner: "🌍 월드컵 우승!!", winLog: "🌍 월드컵 우승! 국가의 영웅!", winComm: "🌍 월드컵 트로피를 들어올렸다!! 온 국민이 열광한다!"
     }
@@ -2365,6 +2532,54 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
 
   var state = loadState();
 
+  /* v12: 시즌 히스토리(os_history) — 없던 세이브는 지금 시점을 기준선으로 삼고, 로드 시에는 쓰지 않는다 */
+  function loadHistory() {
+    var season = seasonOf(state.week);
+    var h = getJson(KEYS.history, null);
+    if (!h || typeof h !== "object") h = {};
+    var rawSeasons = Array.isArray(h.seasons) ? h.seasons : [];
+    var clean = [];
+    for (var i = 0; i < rawSeasons.length && i < 40; i++) {
+      var r = rawSeasons[i];
+      if (!r || typeof r !== "object") continue;
+      var sIdx = Math.max(0, numOr(r.s, i));
+      clean.push({
+        s: sIdx,
+        age: Math.max(17, numOr(r.age, 17 + sIdx)),
+        club: Math.max(0, Math.min(CLUBS.length - 1, numOr(r.club, 0))),
+        goals: Math.max(0, numOr(r.goals, 0)),
+        best: Math.max(0.1, numOr(r.best, 0.1)),
+        streak: Math.max(0, numOr(r.streak, 0)),
+        derby: Math.max(0, numOr(r.derby, 0)),
+        sponsor: Math.max(0, numOr(r.sponsor, 0)),
+        pk: Math.max(0, numOr(r.pk, 0)),
+        title: r.title ? 1 : 0,
+        ucl: Math.max(0, numOr(r.ucl, 0)),
+        wc: Math.max(0, numOr(r.wc, 0))
+      });
+    }
+    var cur = h.cur && typeof h.cur === "object" ? h.cur : null;
+    var spDone = state.sponsor ? state.sponsor.done : 0;
+    if (!cur || numOr(cur.s, -1) !== season) {
+      cur = { s: season, goals0: state.goals, derby0: state.derbyWins, sponsor0: spDone, pk0: state.pkWins, streakMax: 0, best: state.best, ucl: 0, wc: 0 };
+    } else {
+      cur = {
+        s: season,
+        goals0: Math.max(0, numOr(cur.goals0, state.goals)),
+        derby0: Math.max(0, numOr(cur.derby0, state.derbyWins)),
+        sponsor0: Math.max(0, numOr(cur.sponsor0, spDone)),
+        pk0: Math.max(0, numOr(cur.pk0, state.pkWins)),
+        streakMax: Math.max(0, numOr(cur.streakMax, 0)),
+        best: Math.max(0.1, numOr(cur.best, state.best)),
+        ucl: Math.max(0, numOr(cur.ucl, 0)),
+        wc: Math.max(0, numOr(cur.wc, 0))
+      };
+    }
+    return { seasons: clean, cur: cur, saved: !!h.cur };
+  }
+  var hist = loadHistory();
+  var pendingFinalGoal = false;
+
   function put(key) {
     if (key === "logs") localStorage.setItem(KEYS.log, JSON.stringify(state.logs.slice(0, 4)));
     else if (key === "badges") localStorage.setItem(KEYS.badges, JSON.stringify(state.badges));
@@ -2373,6 +2588,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     else if (key === "wxGoals") localStorage.setItem(KEYS.wxGoals, JSON.stringify(state.wxGoals));
     else if (key === "duo") localStorage.setItem(KEYS.duo, JSON.stringify(state.duo));
     else if (key === "sponsor") localStorage.setItem(KEYS.sponsor, JSON.stringify(state.sponsor));
+    else if (key === "history") localStorage.setItem(KEYS.history, JSON.stringify(hist));
     else if (key === "clubIdx") localStorage.setItem(KEYS.club, String(state.clubIdx));
     else if (key === "sound") localStorage.setItem(KEYS.sound, state.sound ? "1" : "0");
     else localStorage.setItem(KEYS[key], String(state[key]));
@@ -2745,7 +2961,11 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     { id: "rain_goal", icon: "🌧️", name: "수중전 골", desc: "비 오는 경기에서 골 성공", test: function (c) { return c.wxGoals.rain >= 1; } },
     { id: "wind_goal", icon: "🌬️", name: "강풍 골", desc: "강풍 경기에서 골 성공", test: function (c) { return c.wxGoals.wind >= 1; } },
     { id: "stat140", icon: "💯", name: "스탯 140 달성", desc: "슈팅·스피드·시야 중 하나 140 달성", test: function (c) { return Math.max(c.shoot, c.pace, c.vision) >= 140; } },
-    { id: "derby_pk", icon: "⚔️", name: "더비+PK 동시 정복", desc: "같은 시즌에 더비 승리 + 승부차기 완료", test: function (c) { return c.duo.derby >= 0 && c.duo.derby === c.duo.pk; } }
+    { id: "derby_pk", icon: "⚔️", name: "더비+PK 동시 정복", desc: "같은 시즌에 더비 승리 + 승부차기 완료", test: function (c) { return c.duo.derby >= 0 && c.duo.derby === c.duo.pk; } },
+    /* v12: 더비 10승 · 스폰서 10회 · 결승전 골 (40 → 43종) */
+    { id: "derby_10", icon: "⚔️", name: "더비 지배자", desc: "더비 10승 달성 (몸값 +10%)", test: function (c) { return c.derbyWins >= 10; } },
+    { id: "sponsor_10", icon: "📋", name: "스폰서 총애", desc: "스폰서 계약 10회 완료 (몸값 +20%)", test: function (c) { return c.sponsorDone >= 10; } },
+    { id: "final_goal", icon: "🎬", name: "결승전 주인공", desc: "챔스·월드컵 결승에서 골 성공", test: function (c) { return !!c.finalGoal; } }
   ];
 
   function evaluateBadges(announce) {
@@ -2753,7 +2973,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     var ctx = {
       ovr: ovr, val: calcValue(ovr), clubIdx: curClubIdx(),
       derbyWins: state.derbyWins, pkWins: state.pkWins, wxGoals: state.wxGoals, duo: state.duo,
-      shoot: state.shoot, pace: state.pace, vision: state.vision
+      shoot: state.shoot, pace: state.pace, vision: state.vision,
+      sponsorDone: state.sponsor ? state.sponsor.done : 0, finalGoal: pendingFinalGoal
     };
     var newly = [];
     BADGES.forEach(function (b) {
@@ -2762,6 +2983,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       try { ok = !!b.test(ctx); } catch (e) { ok = false; }
       if (ok) { state.badges.push(b.id); newly.push(b); }
     });
+    pendingFinalGoal = false;
     if (newly.length && !announce) {
       put("badges");
     }
@@ -3059,6 +3281,31 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     } catch (e) {}
   }
 
+  /* v12: 빅매치 등장 스팅 — 낮게 울리는 스타디움 브라스 (guarded WebAudio) */
+  function sfxBigMatch(tier) {
+    var ac = getAC();
+    if (!ac) return;
+    try {
+      var t = ac.currentTime;
+      var notes = tier === "final" ? [196, 246.94, 293.66, 392] : [146.83, 185, 220];
+      notes.forEach(function (freq, i) {
+        var o = ac.createOscillator();
+        var g = ac.createGain();
+        var f = ac.createBiquadFilter();
+        o.type = "sawtooth";
+        o.frequency.value = freq;
+        f.type = "lowpass";
+        f.frequency.value = 900 + i * 180;
+        var st = t + i * 0.09;
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.linearRampToValueAtTime(i === 0 ? 0.075 : 0.052, st + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.42);
+        o.connect(f); f.connect(g); g.connect(ac.destination);
+        o.start(st); o.stop(st + 0.46);
+      });
+    } catch (e) {}
+  }
+
   var els = {
     ovrNum: document.getElementById("ovrNum"),
     clubName: document.getElementById("clubName"),
@@ -3209,7 +3456,29 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     sponsorText: document.getElementById("sponsorText"),
     sponsorPips: document.getElementById("sponsorPips"),
     defWall: document.getElementById("defWall"),
-    gkGlint: document.getElementById("gkGlint")
+    gkGlint: document.getElementById("gkGlint"),
+    /* v12: 빅매치 프리뷰 · 골대 프레임/그물 패턴 · 커리어 기록 카드 · 타임라인 */
+    matchPreview: document.getElementById("matchPreview"),
+    mpTitle: document.getElementById("mpTitle"),
+    mpStars: document.getElementById("mpStars"),
+    mpReward: document.getElementById("mpReward"),
+    mpOpp: document.getElementById("mpOpp"),
+    goalFrame: document.getElementById("goalFrame"),
+    netPattern: document.getElementById("netPattern"),
+    recValueVal: document.getElementById("recValueVal"),
+    recValueFill: document.getElementById("recValueFill"),
+    recValueSub: document.getElementById("recValueSub"),
+    recStreakVal: document.getElementById("recStreakVal"),
+    recStreakFill: document.getElementById("recStreakFill"),
+    recStreakSub: document.getElementById("recStreakSub"),
+    recDerbyVal: document.getElementById("recDerbyVal"),
+    recDerbyFill: document.getElementById("recDerbyFill"),
+    recDerbySub: document.getElementById("recDerbySub"),
+    recSponsorVal: document.getElementById("recSponsorVal"),
+    recSponsorFill: document.getElementById("recSponsorFill"),
+    recSponsorSub: document.getElementById("recSponsorSub"),
+    histCount: document.getElementById("histCount"),
+    histList: document.getElementById("histList")
   };
 
   /* ---------- transfer offers ---------- */
@@ -3410,8 +3679,31 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       pushLog("시즌 종료 — 리그 우승 실패 (" + sg + "/" + target + "골)");
       seasonMsg = "시즌 종료 (" + sg + "/" + target + "골) — 다음 시즌엔 우승!";
     }
+    /* v12: 지난 시즌 기록을 타임라인에 저장하고 새 시즌 기준선을 다시 잡는다 */
+    recordSeason(prevSeason, sg >= target);
     state.sgoals = 0;
     state.smiss = 0;
+  }
+
+  /* v12: 시즌 마감 기록 저장 (os_history) */
+  function recordSeason(prevSeason, won) {
+    var h = hist;
+    if (!h) return;
+    var c = h.cur || {};
+    var rec = {
+      s: prevSeason, age: 17 + prevSeason, club: curClubIdx(),
+      goals: Math.max(0, state.goals - (c.goals0 || 0)),
+      best: Math.max(state.best, c.best || 0, calcValue(calcOvr())),
+      streak: Math.max(c.streakMax || 0, state.streak || 0),
+      derby: Math.max(0, state.derbyWins - (c.derby0 || 0)),
+      sponsor: Math.max(0, state.sponsor.done - (c.sponsor0 || 0)),
+      pk: Math.max(0, state.pkWins - (c.pk0 || 0)),
+      title: won ? 1 : 0, ucl: c.ucl || 0, wc: c.wc || 0
+    };
+    h.seasons.push(rec);
+    if (h.seasons.length > 20) h.seasons = h.seasons.slice(-20);
+    h.cur = { s: prevSeason + 1, goals0: state.goals, derby0: state.derbyWins, sponsor0: state.sponsor.done, pk0: state.pkWins, streakMax: 0, best: rec.best, ucl: 0, wc: 0 };
+    put("history");
   }
 
   function advanceWeek() {
@@ -3440,6 +3732,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       state.best = val;
       put("best");
     }
+    if (hist && hist.cur && val > (hist.cur.best || 0)) hist.cur.best = val;
     els.ovrNum.textContent = ovr;
     if (bump) {
       els.ovrNum.classList.remove("bump");
@@ -3532,6 +3825,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     renderPkStrip();
     renderPkOffer();
     renderSponsor();
+    renderCareerHistory();
 
     /* v5: 한 화면 선수 육성 4버튼 — 부상 중엔 고강도 훈련 잠금, 재활만 열림 */
     els.trShoot.textContent = state.shoot;
@@ -3555,6 +3849,110 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       b.disabled = isRest ? locked : (locked || injuredNow);
     });
     refreshShootBtn();
+  }
+
+  /* ---------- v12: 커리어 기록 카드 & 시즌 타임라인 ---------- */
+  function nextMilestone(cur, list) {
+    for (var i = 0; i < list.length; i++) if (cur < list[i]) return list[i];
+    return list[list.length - 1];
+  }
+  function renderCareerHistory() {
+    if (!els.histList) return;
+    /* 기록 카드 1: 최고 몸값 (로그 스케일 진행 바 → 다음 목표까지) */
+    var vMil = [100, 1000, 10000];
+    var vNext = nextMilestone(state.best, vMil);
+    var vPrev = state.best >= 10000 ? 10000 : state.best >= 1000 ? 100 : state.best >= 100 ? 10 : 1;
+    var vPct;
+    if (state.best >= 10000) vPct = 100;
+    else {
+      var lo = Math.log(vPrev), hi = Math.log(vNext), lv = Math.log(Math.max(vPrev, state.best));
+      vPct = Math.max(0, Math.min(100, Math.round(((lv - lo) / (hi - lo)) * 100)));
+    }
+    els.recValueVal.textContent = formatValue(state.best);
+    els.recValueFill.style.width = vPct + "%";
+    els.recValueSub.textContent = state.best >= 10000 ? "👑 1조 돌파! 전설의 몸값" : ("다음 목표 " + formatValue(vNext));
+    /* 기록 카드 2: 최다 연속 골 */
+    var sMil = [3, 5, 8, 10, 15, 20, 30, 50];
+    var sNext = nextMilestone(state.bestStreak, sMil);
+    els.recStreakVal.textContent = state.bestStreak + "연속";
+    els.recStreakFill.style.width = Math.max(0, Math.min(100, Math.round((state.bestStreak / sNext) * 100))) + "%";
+    els.recStreakSub.textContent = state.bestStreak >= 50 ? "🔥 연속 골의 신!" : ("다음 목표 " + sNext + "연속 골");
+    /* 기록 카드 3: 더비 전적 (최대 +10% 상한까지) */
+    var dBonus = Math.min(10, state.derbyWins);
+    els.recDerbyVal.textContent = state.derbyWins + "승";
+    els.recDerbyFill.style.width = Math.min(100, dBonus * 10) + "%";
+    els.recDerbySub.textContent = "몸값 +" + dBonus + "%" + (state.derbyWins >= 10 ? " · 최대 달성!" : " / 최대 +10%");
+    /* 기록 카드 4: 스폰서 보너스 (최대 +20% 상한까지) */
+    var sDone = state.sponsor ? state.sponsor.done : 0;
+    var spBonus = Math.min(20, sDone * 2);
+    els.recSponsorVal.textContent = sDone + "회";
+    els.recSponsorFill.style.width = Math.min(100, sDone * 10) + "%";
+    els.recSponsorSub.textContent = "몸값 +" + spBonus + "%" + (sDone >= 10 ? " · 최대 달성!" : " / 최대 +20%");
+
+    /* 시즌 타임라인: 이번 시즌(실시간) + 마감한 시즌(최신순) */
+    var h = hist;
+    var rows = [];
+    rows.push({
+      cur: true, s: seasonOf(state.week), age: getAge(), club: curClubIdx(),
+      goals: Math.max(0, state.goals - (h.cur.goals0 || 0)),
+      best: Math.max(h.cur.best || 0, state.best),
+      streak: Math.max(h.cur.streakMax || 0, state.streak || 0),
+      derby: Math.max(0, state.derbyWins - (h.cur.derby0 || 0)),
+      sponsor: Math.max(0, sDone - (h.cur.sponsor0 || 0)),
+      pk: Math.max(0, state.pkWins - (h.cur.pk0 || 0)),
+      title: 0, ucl: h.cur.ucl || 0, wc: h.cur.wc || 0
+    });
+    var from = Math.max(0, h.seasons.length - 12);
+    for (var i = h.seasons.length - 1; i >= from; i--) rows.push(h.seasons[i]);
+    els.histList.innerHTML = "";
+    rows.forEach(function (r) {
+      var row = document.createElement("div");
+      row.className = "hist-row" + (r.cur ? " cur" : "");
+      var l1 = document.createElement("div");
+      l1.className = "hist-l1";
+      var age = document.createElement("b");
+      age.className = "hist-age";
+      age.textContent = r.cur ? (getAge() + "세 · 진행 중") : ((17 + r.s) + "세 시즌");
+      var club = document.createElement("span");
+      club.className = "hist-club";
+      club.textContent = (CLUBS[r.club] && CLUBS[r.club].name) || "";
+      var marks = "";
+      if (r.title) marks += "🏆";
+      if (r.ucl) marks += "🏆×" + r.ucl + " ";
+      if (r.wc) marks += "🌍×" + r.wc;
+      var mk = document.createElement("span");
+      mk.className = "hist-marks";
+      mk.textContent = marks.trim();
+      l1.appendChild(age); l1.appendChild(club); l1.appendChild(mk);
+      var l2 = document.createElement("div");
+      l2.className = "hist-chips";
+      var chips = ["⚽ " + r.goals + "골", "💰 " + formatValue(r.best), "🔥 " + r.streak + "연속"];
+      if (r.derby) chips.push("⚔️ " + r.derby + "승");
+      if (r.pk) chips.push("🥇 " + r.pk + "승");
+      if (r.sponsor) chips.push("📋 +" + Math.min(20, r.sponsor * 2) + "%");
+      chips.forEach(function (t) {
+        var c = document.createElement("span");
+        c.className = "hchip";
+        c.textContent = t;
+        l2.appendChild(c);
+      });
+      row.appendChild(l1); row.appendChild(l2);
+      els.histList.appendChild(row);
+    });
+    if (!h.seasons.length) {
+      var note = document.createElement("div");
+      note.className = "hist-note";
+      note.textContent = h.saved
+        ? "아직 마감한 시즌이 없어요. 시즌이 끝나면 이곳에 기록이 차곡차곡 쌓입니다!"
+        : "📜 시즌 타임라인은 이번 시즌부터 쌓여요. 통산 기록은 위 기록 카드에서 계속 볼 수 있어요!";
+      els.histList.appendChild(note);
+    } else if (h.seasons.length > 12) {
+      var more = document.createElement("div");
+      more.className = "hist-note";
+      more.textContent = "+ 이전 시즌 " + (h.seasons.length - 12) + "개 더 있음";
+      els.histList.appendChild(more);
+    }
+    els.histCount.textContent = h.seasons.length + "시즌 완료";
   }
 
   /* ---------- v5: 부상 결장 시스템 ---------- */
@@ -4100,6 +4498,118 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     ensureFxLoop();
   }
 
+  /* v12: 골대/크로스바 튕김 스파크 — 금속성 섬광 플래시 + 고속 파편 */
+  function spawnPostSparks(sx, sy) {
+    var cp = svgToCanvasPt(sx, sy);
+    for (var f = 0; f < 2; f++) {
+      particles.push({ flash: true, x: cp.x, y: cp.y, size: 13 + f * 10, life: -f * 0.05, maxLife: 0.26, color: "#fff6c2" });
+    }
+    for (var j = 0; j < 20; j++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = 90 + Math.random() * 250;
+      particles.push({
+        x: cp.x, y: cp.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30,
+        size: 2 + Math.random() * 2.4, life: 0, maxLife: 0.2 + Math.random() * 0.26,
+        color: j % 3 === 0 ? "#ffffff" : (j % 3 === 1 ? "#ffd166" : "#ffe9a8"),
+        rot: 0, vrot: 0, confetti: false
+      });
+    }
+    ensureFxLoop();
+  }
+  function frameHitFx() {
+    if (!els.goalFrame) return;
+    els.goalFrame.classList.remove("frame-hit");
+    void els.goalFrame.getBoundingClientRect();
+    els.goalFrame.classList.add("frame-hit");
+    setTimeout(function () { if (els.goalFrame) els.goalFrame.classList.remove("frame-hit"); }, 360);
+  }
+  /* v12: 골망 그물 패턴 흔들림 — 감쇠 진동으로 패턴 자체를 흔든다 */
+  var netWobbleTok = 0;
+  function startNetWobble(big) {
+    if (!els.netPattern) return;
+    var my = ++netWobbleTok;
+    if (prefersReduced()) { els.netPattern.setAttribute("patternTransform", "rotate(45)"); return; }
+    var dur = big ? 0.72 : 0.42;
+    var amp = big ? 1 : 0.45;
+    var t0 = performance.now();
+    function wob(now) {
+      if (my !== netWobbleTok) return;
+      var u = (now - t0) / (dur * 1000);
+      if (u >= 1) { els.netPattern.setAttribute("patternTransform", "rotate(45)"); return; }
+      var k = 1 - u;
+      var ang = 45 + Math.sin(u * Math.PI * 7) * 14 * k * amp;
+      var dx = Math.sin(u * Math.PI * 8 + 0.8) * 2.4 * k * amp;
+      var dy = Math.cos(u * Math.PI * 6) * 2.8 * k * amp;
+      els.netPattern.setAttribute("patternTransform", "translate(" + dx.toFixed(2) + " " + dy.toFixed(2) + ") rotate(" + ang.toFixed(2) + ")");
+      requestAnimationFrame(wob);
+    }
+    requestAnimationFrame(wob);
+  }
+  function resetNetFx() {
+    netWobbleTok++;
+    if (els.netPattern) els.netPattern.setAttribute("patternTransform", "rotate(45)");
+    if (els.goalNet) els.goalNet.classList.remove("ripple", "ripple-big");
+    if (els.goalFrame) els.goalFrame.classList.remove("frame-hit");
+  }
+  /* v12: 관중 웨이브 파티클 — 스탠드 위를 물결치며 가로지르는 색색의 응원 라이트 */
+  function spawnCrowdWave(n) {
+    if (prefersReduced()) return;
+    var rect = els.fieldStage.getBoundingClientRect();
+    var W = Math.max(1, rect.width), H = Math.max(1, rect.height);
+    var cols = ["#ffd166", "#ffffff", "#ff6b6b", "#4cc9f0", "#9ef7ff"];
+    for (var i = 0; i < n; i++) {
+      var dir = i % 2 === 0 ? 1 : -1;
+      particles.push({
+        wave: true,
+        x0: dir > 0 ? -12 - Math.random() * 40 : W + 12 + Math.random() * 40,
+        y0: 14 + Math.random() * Math.min(H * 0.46, 190),
+        vx: dir * (170 + Math.random() * 130),
+        amp: 5 + Math.random() * 9,
+        ph: Math.random() * Math.PI * 2,
+        size: 2.2 + Math.random() * 2.2,
+        life: 0, maxLife: 1.25 + Math.random() * 0.55,
+        color: cols[i % cols.length]
+      });
+    }
+    ensureFxLoop();
+  }
+  /* v12: 스타디움 카메라 플래시 — 관중석 곳곳에서 터지는 흰 섬광 */
+  function spawnCameraFlashes(n) {
+    if (prefersReduced()) return;
+    var rect = els.fieldStage.getBoundingClientRect();
+    var W = Math.max(1, rect.width), H = Math.max(1, rect.height);
+    for (var i = 0; i < n; i++) {
+      particles.push({
+        flash: true,
+        x: 12 + Math.random() * (W - 24),
+        y: 12 + Math.random() * Math.min(H * 0.42, 170),
+        size: 10 + Math.random() * 12,
+        life: -(Math.random() * 0.9),
+        maxLife: 0.28 + Math.random() * 0.22,
+        color: "#ffffff"
+      });
+    }
+    ensureFxLoop();
+  }
+  /* v12: 특수 슛 커브 리본 — 베지어 곡선을 따라 지연 생성되는 발광 트레일 점 */
+  function spawnCurveRibbon(ctrlX, ctrlY, endX, endY, color, kind) {
+    if (prefersReduced()) return;
+    var n = 26;
+    var span = kind === "rocket" ? 0.16 : 0.26;
+    for (var i = 1; i <= n; i++) {
+      var t = i / n;
+      var bx = (1 - t) * (1 - t) * 180 + 2 * (1 - t) * t * ctrlX + t * t * endX;
+      var by = (1 - t) * (1 - t) * 86 + 2 * (1 - t) * t * ctrlY + t * t * endY;
+      var cp = svgToCanvasPt(bx, by);
+      trailPts.push({
+        x: cp.x, y: cp.y,
+        r: i % 3 === 0 ? 5.4 : 3.6, life: 0, maxLife: 0.3 + t * 0.14,
+        delay: 0.02 + t * span, color: color, core: "rgba(255,255,255,ALPHA)", glow: true
+      });
+    }
+    ensureFxLoop();
+  }
+
   function freezeFx(ms) { freezeUntil = performance.now() + ms; }
 
   function ensureFxLoop() {
@@ -4174,14 +4684,24 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
         }
       }
 
-      // Draw glowing comet trail (v11: 리본 스트로크 + 화이트 코어)
+      // Draw glowing comet trail (v12: 지연 커브 리본 + 글로우 + 화이트 코어)
       for (var t = trailPts.length - 1; t >= 0; t--) {
         var tp = trailPts[t];
+        if (tp.delay > 0) { tp.delay -= dt; continue; }
         tp.life += dt;
         var ratio = 1 - tp.life / tp.maxLife;
         if (ratio <= 0) { trailPts.splice(t, 1); continue; }
         var alphaCol = tp.color.replace("ALPHA", String((ratio * 0.72).toFixed(2)));
         if (tp.px !== undefined) {
+          if (tp.glow) {
+            fxCtx.beginPath();
+            fxCtx.moveTo(tp.px, tp.py);
+            fxCtx.lineTo(tp.x, tp.y);
+            fxCtx.lineCap = "round";
+            fxCtx.lineWidth = Math.max(1.2, tp.r * ratio * 3.4);
+            fxCtx.strokeStyle = tp.color.replace("ALPHA", String((ratio * 0.22).toFixed(2)));
+            fxCtx.stroke();
+          }
           fxCtx.beginPath();
           fxCtx.moveTo(tp.px, tp.py);
           fxCtx.lineTo(tp.x, tp.y);
@@ -4198,10 +4718,22 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
             fxCtx.stroke();
           }
         } else {
+          if (tp.glow) {
+            fxCtx.beginPath();
+            fxCtx.arc(tp.x, tp.y, Math.max(0.5, tp.r * ratio * 1.9), 0, Math.PI * 2);
+            fxCtx.fillStyle = tp.color.replace("ALPHA", String((ratio * 0.2).toFixed(2)));
+            fxCtx.fill();
+          }
           fxCtx.beginPath();
-          fxCtx.arc(tp.x, tp.y, tp.r * ratio, 0, Math.PI * 2);
+          fxCtx.arc(tp.x, tp.y, Math.max(0.4, tp.r * ratio), 0, Math.PI * 2);
           fxCtx.fillStyle = alphaCol;
           fxCtx.fill();
+          if (tp.core) {
+            fxCtx.beginPath();
+            fxCtx.arc(tp.x, tp.y, Math.max(0.4, tp.r * ratio * 0.45), 0, Math.PI * 2);
+            fxCtx.fillStyle = tp.core.replace("ALPHA", String((ratio * 0.9).toFixed(2)));
+            fxCtx.fill();
+          }
         }
       }
 
@@ -4209,8 +4741,37 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       for (var i = particles.length - 1; i >= 0; i--) {
         var p = particles[i];
         p.life += dt;
+        if (p.life < 0) continue;
         if (p.life >= p.maxLife) { particles.splice(i, 1); continue; }
         var alpha = 1 - p.life / p.maxLife;
+        if (p.wave) {
+          var wt = p.life / p.maxLife;
+          var wx = p.x0 + p.vx * p.life;
+          var wy = p.y0 + Math.sin(p.ph + p.life * 5.2) * p.amp;
+          var wa = Math.sin(Math.PI * wt);
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, wa * 0.92);
+          fxCtx.fillStyle = p.color;
+          fxCtx.beginPath();
+          fxCtx.arc(wx, wy, p.size, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.restore();
+          continue;
+        }
+        if (p.flash) {
+          var fr = p.size * (1 + (1 - alpha) * 0.5);
+          var fg = fxCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, fr);
+          fg.addColorStop(0, "rgba(255,255,255," + (alpha * 0.95).toFixed(2) + ")");
+          fg.addColorStop(0.35, "rgba(255,246,210," + (alpha * 0.5).toFixed(2) + ")");
+          fg.addColorStop(1, "rgba(255,246,210,0)");
+          fxCtx.save();
+          fxCtx.fillStyle = fg;
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, fr, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.restore();
+          continue;
+        }
         if (p.ring) {
           var rr = p.r0 + (p.r1 - p.r0) * (1 - alpha * alpha);
           fxCtx.save();
@@ -4468,6 +5029,87 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     return startMatch(false);
   }
 
+  /* ---------- v12: 빅매치 프레젠테이션 (더비 · 챔스/월드컵 · 승부차기 마지막 킥) ---------- */
+  function buildBigMatch(cfg, isCup, isPk) {
+    var ci = cfg.ci;
+    var res = { on: false, tier: "", title: "", opp: "", reward: "", stars: 0, mult: 1 };
+    if (isCup && shotCtx && CUP[shotCtx.mode]) {
+      var c = CUP[shotCtx.mode];
+      var r = shotCtx.round || 0;
+      var isFinal = r === c.rounds.length - 1;
+      res.on = true;
+      res.tier = isFinal ? "final" : "cup";
+      res.title = (c.icon || "🏆") + " " + (c.short || c.name) + " " + c.rounds[r];
+      res.opp = "vs " + ((c.rivals && c.rivals[r]) || "숙적");
+      res.stars = isFinal ? 3 : (r === c.rounds.length - 2 ? 2 : 1);
+      res.reward = isFinal
+        ? ("우승 보상 슈팅+" + c.rw[0] + "·스피드+" + c.rw[1] + "·시야+" + c.rw[2])
+        : ((c.rounds[r + 1] || "우승") + " 진출 도전");
+      return res;
+    }
+    if (isPk) {
+      var pr = (shotCtx && shotCtx.round) || 0;
+      if (pr >= 2) {
+        res.on = true;
+        res.tier = "pk";
+        res.title = "🥇 승부차기 마지막 킥";
+        res.opp = "vs " + (RIVALS[ci] || "상대 골키퍼");
+        res.stars = 2;
+        res.reward = "완료 시 몸값 +5%";
+      }
+      return res;
+    }
+    if (cfg.derby) {
+      res.on = true;
+      res.tier = "derby";
+      res.title = "🔥 더비 매치";
+      res.opp = "vs " + (RIVALS[ci] || "라이벌");
+      res.stars = 2;
+      res.mult = 2;
+      res.reward = "보상 ×2";
+      return res;
+    }
+    return res;
+  }
+  var mpTok = 0, mpTimer = null;
+  function applyBigStage(big) {
+    if (!els.fieldStage) return;
+    els.fieldStage.classList.remove("bigmatch", "tier-cup", "tier-final", "tier-pk");
+    if (!big || !big.on) {
+      mpTok++;
+      if (mpTimer) { clearTimeout(mpTimer); mpTimer = null; }
+      if (els.matchPreview) els.matchPreview.classList.remove("show");
+      return;
+    }
+    els.fieldStage.classList.add("bigmatch");
+    if (big.tier === "cup" || big.tier === "final" || big.tier === "pk") els.fieldStage.classList.add("tier-" + big.tier);
+  }
+  function resetBigStage() {
+    mpTok++;
+    if (mpTimer) { clearTimeout(mpTimer); mpTimer = null; }
+    if (els.fieldStage) els.fieldStage.classList.remove("bigmatch", "tier-cup", "tier-final", "tier-pk");
+    if (els.matchPreview) els.matchPreview.classList.remove("show");
+  }
+  function showMatchPreview(big) {
+    if (!els.matchPreview) return;
+    mpTok++;
+    if (mpTimer) { clearTimeout(mpTimer); mpTimer = null; }
+    els.matchPreview.className = "match-preview tier-" + big.tier;
+    els.mpTitle.textContent = big.title;
+    els.mpStars.textContent = big.stars >= 3 ? "★★★" : big.stars === 2 ? "★★☆" : "★☆☆";
+    els.mpReward.textContent = big.reward;
+    els.mpOpp.textContent = big.opp;
+    els.matchPreview.setAttribute("aria-label", big.title + " · " + big.opp + " · " + big.reward);
+    void els.matchPreview.offsetWidth;
+    els.matchPreview.classList.add("show");
+    var my = mpTok;
+    mpTimer = setTimeout(function () {
+      if (my !== mpTok) return;
+      if (els.matchPreview) els.matchPreview.classList.remove("show");
+      mpTimer = null;
+    }, 2380);
+  }
+
   function startMatch(isCup, isPk) {
     if (shotActive || shotAnimating || getAge() >= 36) return false;
     if (isCup && !cupMode) return false;
@@ -4492,8 +5134,19 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.fieldStage.classList.toggle("clutch", shotCfg.clutch);
     els.fieldStage.classList.toggle("derby", !!shotCfg.derby);
     /* v11: 수비벽 표시 · 글린트/텔레그래프 상태 리셋 */
-    if (els.defWall) { els.defWall.classList.remove("hit"); els.defWall.classList.toggle("show", !!shotCfg.wall); }
+    if (els.defWall) { els.defWall.classList.remove("hit", "jump"); els.defWall.classList.toggle("show", !!shotCfg.wall); }
     if (els.gkGlint) els.gkGlint.classList.remove("flash", "read");
+    /* v12: 빅매치(더비·챔스/월드컵·승부차기 마지막 킥) 프레젠테이션 + 골대/골망 FX 리셋 */
+    shotCfg.big = buildBigMatch(shotCfg, !!isCup, !!isPk);
+    applyBigStage(shotCfg.big);
+    resetNetFx();
+    if (shotCfg.big.on) {
+      showMatchPreview(shotCfg.big);
+      flashStage();
+      spawnCrowdWave(shotCfg.big.tier === "final" ? 34 : 24);
+      spawnCameraFlashes(shotCfg.big.tier === "final" ? 14 : 8);
+      sfxBigMatch(shotCfg.big.tier);
+    }
     keeperPlanSide = null;
     keeperTellShown = false;
     els.goalSvg.classList.add("enabled", "spots-on");
@@ -4674,7 +5327,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.clutchChip.classList.remove("show");
     els.keeperTell.setAttribute("opacity", "0");
     if (els.gkGlint) els.gkGlint.classList.remove("flash", "read");
-    if (els.defWall) els.defWall.classList.remove("hit");
+    if (els.defWall) els.defWall.classList.remove("hit", "jump");
     ["left", "center", "right"].forEach(function (k) { if (els.spots[k]) els.spots[k].classList.remove("hot"); });
     els.playerWrap.classList.remove("cheer", "dejected", "player-kick");
     els.keeper.classList.remove("beaten");
@@ -4795,6 +5448,15 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     spawnSparks(kp, perfect ? 10 : 5);
     spawnBurst(180, 92, ["#6cc47f", "#a3e0a8", "#ffffff"], perfect ? 14 : 8, 80);
     if (perfect) els.goalSvg.classList.add("slowmo");
+    /* v12: 골드 슛이 수비벽을 넘을 때 — 수비벽 4인 점프 + 흙먼지 */
+    if (cfg.wall && perfect && els.defWall) {
+      els.defWall.classList.remove("jump", "hit");
+      void els.defWall.getBoundingClientRect();
+      els.defWall.classList.add("jump");
+      spawnBurst(180, 64, ["#e8edf0", "#cfd9dc", "#ffffff"], 10, 70);
+    }
+    /* v12: 특수 슛(감아차기·대포알·파넨카) 커브 리본 — 궤적을 따라 빛나는 곡선 아크 */
+    if (special) spawnCurveRibbon(ctrlX, ctrlY, endX, endY, trailColor, special);
 
     var HITSTOP_KICK = perfect ? 108 : (cfg.derby ? 92 : 82);
     var kickTime = performance.now();
@@ -4819,11 +5481,22 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       els.ballShadow.setAttribute("cy", (95 - e * 46).toFixed(1));
       els.ballShadow.setAttribute("rx", (9 - e * 4).toFixed(1));
       var cp = svgToCanvasPt(bx, by);
+      var glowTrail = !!special;
       trailPts.push({
         x: cp.x, y: cp.y,
         px: prevTrail ? prevTrail.x : cp.x, py: prevTrail ? prevTrail.y : cp.y,
-        r: trailR, life: 0, maxLife: trailLife, color: trailColor, core: trailCore
+        r: trailR, life: 0, maxLife: trailLife, color: trailColor, core: trailCore, glow: glowTrail
       });
+      if (glowTrail && prevTrail) {
+        var ddx = cp.x - prevTrail.x, ddy = cp.y - prevTrail.y;
+        if (ddx * ddx + ddy * ddy > 16) {
+          var mx = (cp.x + prevTrail.x) / 2, my = (cp.y + prevTrail.y) / 2;
+          trailPts.push({
+            x: mx, y: my, px: prevTrail.x, py: prevTrail.y,
+            r: trailR * 0.85, life: 0, maxLife: trailLife, color: trailColor, core: trailCore, glow: true
+          });
+        }
+      }
       prevTrail = cp;
       ensureFxLoop();
       if (special === "rocket") spawnSparks(cp, 2);
@@ -4843,12 +5516,16 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
         els.ballShadow.setAttribute("opacity", "0");
         els.ball.setAttribute("transform", "translate(" + info.endX.toFixed(1) + ", " + info.endY.toFixed(1) + ") scale(0.58) rotate(0)");
       } else if (info.outcome === "postOut") {
-        spawnRing(ap.x, ap.y, "#ffe9a8", 10, 46, 0.45);
-        spawnSparks({ x: ap.x, y: ap.y }, 16);
+        spawnRing(ap.x, ap.y, "#ffe9a8", 10, 50, 0.45);
+        /* v12: 포스트 튕김 — 금속 스파크 + 골대 프레임 흔들림 */
+        spawnPostSparks(info.endX < 180 ? 109 : 251, info.endY);
+        frameHitFx();
         els.ballShadow.setAttribute("opacity", "0");
       } else if (info.outcome === "barOut") {
-        spawnRing(ap.x, ap.y, "#ffe9a8", 10, 46, 0.45);
-        spawnSparks({ x: ap.x, y: ap.y }, 14);
+        spawnRing(ap.x, ap.y, "#ffe9a8", 10, 50, 0.45);
+        /* v12: 크로스바 튕김 — 금속 스파크 + 골대 프레임 흔들림 */
+        spawnPostSparks(info.tx, 7.5);
+        frameHitFx();
         els.ballShadow.setAttribute("opacity", "0");
       } else if (info.outcome === "wall") {
         spawnRing(ap.x, ap.y, "#cfd9dc", 8, 32, 0.3);
@@ -4861,6 +5538,11 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
         }
       } else {
         spawnRing(ap.x, ap.y, info.perfect ? "#ffd166" : "#ffffff", 12, 52, 0.34);
+        /* v12: 포스트 맞고 골인 — 포스트 스파크 + 골대 프레임 흔들림 */
+        if (info.outcome === "postIn") {
+          spawnPostSparks(info.tx < 180 ? 109 : 251, info.ty);
+          frameHitFx();
+        }
       }
       setTimeout(function () {
         if (myFlight !== flightId) return;
@@ -4891,6 +5573,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
 
   function applyStreakBonus() {
     var s = state.streak;
+    /* v12: 이번 시즌 최다 연속 골 기록 (시즌 타임라인용) */
+    if (hist && hist.cur && s > (hist.cur.streakMax || 0)) hist.cur.streakMax = s;
     /* v8: 최고 연속 골 기록 갱신 */
     if (s > state.bestStreak) state.bestStreak = s;
     var txt = null;
@@ -4912,9 +5596,12 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     var big = !!info.perfect || outcome === "fingertip" || outcome === "postIn" || derbyHit;
     flashStage();
     shakeStage(big);
-    els.goalNet.classList.remove("ripple");
+    /* v12: 골드 슛(퍼펙트)은 골망 리플 강화 + 그물 패턴 흔들림 */
+    var netBig = !!info.perfect;
+    els.goalNet.classList.remove("ripple", "ripple-big");
     void els.goalNet.offsetWidth;
-    els.goalNet.classList.add("ripple");
+    els.goalNet.classList.add(netBig ? "ripple-big" : "ripple");
+    startNetWobble(netBig);
     els.goalWrap.classList.remove("zoom-punch");
     void els.goalWrap.offsetWidth;
     els.goalWrap.classList.add("zoom-punch");
@@ -4927,6 +5614,12 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     spawnBurst(info.endX, info.endY, colors, info.perfect ? 46 : (derbyHit ? 36 : 26), info.perfect ? 190 : (derbyHit ? 170 : 145));
     var ap = svgToCanvasPt(info.endX, info.endY);
     spawnRing(ap.x, ap.y, big ? "#ffd166" : "#ffffff", 14, 70, 0.4);
+    if (netBig) spawnRing(ap.x, ap.y, "#fff6c2", 8, 96, 0.5);
+    /* v12: 빅매치 골 — 관중 웨이브 + 카메라 플래시 한 번 더 */
+    if (shotCfg && shotCfg.big && shotCfg.big.on) {
+      spawnCrowdWave(shotCfg.big.tier === "final" ? 40 : 28);
+      spawnCameraFlashes(shotCfg.big.tier === "final" ? 10 : 6);
+    }
   }
 
   function finishShot(outcome, info) {
@@ -4981,7 +5674,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       els.keeper.setAttribute("transform", "translate(180, 42) rotate(0)");
       els.keeperTell.setAttribute("opacity", "0");
       els.keeperTell.classList.remove("read");
-      if (els.defWall) els.defWall.classList.remove("show", "hit");
+      if (els.defWall) els.defWall.classList.remove("show", "hit", "jump");
+      resetBigStage();
       /* v11: 게이지가 접히며 스폰서 스트립이 다시 보일 때 완료 플래시 */
       if (sponsorJustDone) { sponsorJustDone = false; sponsorFlash(); }
       requestAnimationFrame(resizeFx);
@@ -5189,6 +5883,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       var sp = info.special ? SPECIALS[info.special] : null;
       var fake = !!info.fake;
       var tipTxt = outcome === "fingertip" ? "😱 손끝 스침! " : outcome === "postIn" ? "😱 포스트 맞고 " : "";
+      /* v12: 결승전 골 — '결승전 주인공' 배지 플래그 */
+      if (ctx.round === c.rounds.length - 1) pendingFinalGoal = true;
       if (info.perfect) {
         var coreTxt = sp ? sp.banner : (info.autoShot ? "강슛 골!! ⚡" : "원더골!! 🔥");
         var bannerTxt = tipTxt
@@ -5346,6 +6042,11 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     state.shoot = Math.min(STAT_CAP, state.shoot + c.rw[0]);
     state.pace = Math.min(STAT_CAP, state.pace + c.rw[1]);
     state.vision = Math.min(STAT_CAP, state.vision + c.rw[2]);
+    /* v12: 이번 시즌 컵 우승 기록 (시즌 타임라인용) */
+    if (hist && hist.cur) {
+      if (c.key === "u") hist.cur.ucl = (hist.cur.ucl || 0) + 1;
+      else if (c.key === "w") hist.cur.wc = (hist.cur.wc || 0) + 1;
+    }
   }
 
   function resetGame() {
@@ -5389,6 +6090,8 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     keeperReadShown = false;
     power = 0; powerDir = 1;
     seasonMsg = null;
+    /* v12: 새 커리어 시작 — 이번 시즌 기준선을 지금 값으로 다시 잡는다 (지난 시즌 타임라인은 보존) */
+    hist.cur = { s: 0, goals0: 0, derby0: state.derbyWins, sponsor0: state.sponsor.done, pk0: state.pkWins, streakMax: 0, best: state.best, ucl: 0, wc: 0 };
     saveState();
     els.resetConfirm.classList.remove("show");
     els.retireBox.classList.remove("show");
@@ -5403,8 +6106,10 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
     els.fieldStage.classList.remove("aiming", "clutch", "derby");
     els.goalSvg.classList.remove("enabled", "spots-on", "slowmo");
     showCeremony([]);
-    if (els.defWall) els.defWall.classList.remove("show", "hit");
+    if (els.defWall) els.defWall.classList.remove("show", "hit", "jump");
     if (els.gkGlint) els.gkGlint.classList.remove("flash", "read");
+    resetBigStage();
+    resetNetFx();
     keeperPlanSide = null;
     keeperTellShown = false;
     els.keeper.classList.remove("dive");
@@ -5481,6 +6186,7 @@ html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior:
       /* 탭을 다시 열 때 지난 배너·토스트가 재생되지 않게, 키퍼도 제자리로 */
       els.goalBanner.className = "goal-banner";
       els.statToast.className = "stat-toast";
+      if (!shotActive && els.matchPreview) els.matchPreview.classList.remove("show");
       if (els.statToastMain) els.statToastMain.textContent = "슈팅 +3";
       if (els.shotQuality) { els.shotQuality.hidden = true; els.shotQuality.innerHTML = ""; }
       if (!shotActive && !shotAnimating) {
